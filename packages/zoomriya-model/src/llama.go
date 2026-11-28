@@ -153,8 +153,9 @@ func llamaArgs(cfg Config, model, vision string) []string {
 	// answer after a quiet hour is as quick as the rest. Its unit
 	// allows it (LimitMEMLOCK=infinity); without that, llama.cpp only
 	// warns and goes on.
+	// (This llama.cpp names it --load-mode mmap+mlock; there is no --mlock.)
 	if cfg.Lock {
-		args = append(args, "--mlock")
+		args = append(args, "--load-mode", "mmap+mlock")
 	}
 	if vision != "" {
 		args = append(args, "--mmproj", vision, "--no-mmproj-offload")
