@@ -225,7 +225,20 @@ type toolBody struct {
 	Arguments map[string]any `json:"arguments"`
 	Declined  bool           `json:"declined"`
 	Earlier   []Step         `json:"earlier"`
+	// Also: tools that only read, picked with this one for the same
+	// question (the Myira app's F-1), run at the same time.
+	Also []alsoTool `json:"also"`
 }
+
+type alsoTool struct {
+	App       string         `json:"app"`
+	Name      string         `json:"name"`
+	Title     string         `json:"title"`
+	Arguments map[string]any `json:"arguments"`
+}
+
+// mostSteps: tools for one question, as the Myira app allows (MOST_STEPS).
+const mostSteps = 3
 
 func (s *Server) myiraTool(w http.ResponseWriter, r *http.Request, _ Listener, se *Session) {
 	var b toolBody
@@ -236,24 +249,51 @@ func (s *Server) myiraTool(w http.ResponseWriter, r *http.Request, _ Listener, s
 	if b.Lang != "fr" {
 		b.Lang = "en"
 	}
-	if findTool(b.App, b.Name) == nil || len(b.Earlier) > 2 {
+	if findTool(b.App, b.Name) == nil || len(b.Earlier) > mostSteps-1 {
 		writeProblem(w, problem(http.StatusBadRequest, "bad_request"))
 		return
 	}
 	login := se.Login()
-	result, failed := "", false
-	if !b.Declined {
-		result, failed = s.RunTool(login.Member.Username, b.App, b.Name, b.Lang, b.Arguments)
+	byTheApp := b.ConversationID != nil && b.QuestionID != nil && s.whoAnswers(r.Context(), login) == byApp
+	// Only reading tools go along, never past mostSteps in all.
+	var also []alsoTool
+	if byTheApp && !b.Declined {
+		for _, other := range b.Also {
+			tool := findTool(other.App, other.Name)
+			if tool == nil || tool.Writes || len(b.Earlier)+len(also)+1 >= mostSteps {
+				continue
+			}
+			also = append(also, other)
+		}
 	}
-	step := Step{App: b.App, Name: b.Name, Title: b.Title, Arguments: b.Arguments, Result: result, IsError: failed, Declined: b.Declined}
-	if b.ConversationID != nil && b.QuestionID != nil && s.whoAnswers(r.Context(), login) == byApp {
+	steps := make([]Step, len(also)+1)
+	var wg sync.WaitGroup
+	for i, one := range append([]alsoTool{{b.App, b.Name, b.Title, b.Arguments}}, also...) {
+		steps[i] = Step{App: one.App, Name: one.Name, Title: one.Title, Arguments: one.Arguments, Declined: i == 0 && b.Declined}
+		if steps[i].Declined {
+			continue
+		}
+		wg.Add(1)
+		go func(i int, one alsoTool) {
+			defer wg.Done()
+			steps[i].Result, steps[i].IsError = s.RunTool(login.Member.Username, one.App, one.Name, b.Lang, one.Arguments)
+		}(i, one)
+	}
+	wg.Wait()
+	step := steps[0]
+	if byTheApp {
+		earlier := append(orNone(b.Earlier), steps[1:]...)
+		events := []map[string]any{}
+		for _, other := range steps[1:] {
+			events = append(events, stepEvent(other))
+		}
 		s.passOn(w, r, login, "/ask/tool", map[string]any{
 			"conversation_id": *b.ConversationID, "question_id": *b.QuestionID,
 			"app": step.App, "name": step.Name, "title": step.Title, "result": step.Result,
 			"is_error": step.IsError, "declined": step.Declined, "lang": b.Lang,
-			"arguments": orEmpty(step.Arguments), "earlier": orNone(b.Earlier),
+			"arguments": orEmpty(step.Arguments), "earlier": earlier,
 			"tools": Offers(), "tz": nilIfEmpty(b.TZ),
-		}, stepEvent(step))
+		}, append(events, stepEvent(step))...)
 		return
 	}
 	s.osMyira().FromTool(w, r, login, b, step)

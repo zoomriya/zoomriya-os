@@ -28,6 +28,9 @@ RestartSec=3
 TimeoutStopSec=30
 # The model takes about its file size in memory, and its vision file more.
 MemoryMax=8G
+# Kept in memory (llama-server --mlock, model-faster.md W-3): never swapped,
+# so the first answer after a quiet hour is not slow.
+LimitMEMLOCK=infinity
 # The box's other work goes first.
 Nice=5
 # Offline, always: no network at all. It reaches only ZOOMRIYA ID's socket,

@@ -71,11 +71,23 @@ func (a *API) claims(w http.ResponseWriter, r *http.Request) (Claims, bool) {
 	return claims, true
 }
 
+// askerKey: the checked token's subject, kept on the request for the queue's
+// fair share (never stored or logged).
+type askerKey struct{}
+
+func asker(r *http.Request) string {
+	sub, _ := r.Context().Value(askerKey{}).(string)
+	return sub
+}
+
 func (a *API) member(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if _, ok := a.claims(w, r); ok {
-			next(w, r)
+		claims, ok := a.claims(w, r)
+		if !ok {
+			return
 		}
+		sub, _ := claims["sub"].(string)
+		next(w, r.WithContext(context.WithValue(r.Context(), askerKey{}, sub)))
 	}
 }
 
@@ -176,6 +188,9 @@ func (a *API) complete(w http.ResponseWriter, r *http.Request) {
 		detail(w, http.StatusUnprocessableEntity, invalid)
 		return
 	}
+	if options.Priority == Interactive {
+		options.Member = asker(r)
+	}
 	answer, err := a.engine.Complete(r.Context(), payload.Messages, options)
 	if err != nil {
 		answerError(w, err)
@@ -196,6 +211,9 @@ func (a *API) completeStream(w http.ResponseWriter, r *http.Request) {
 	if invalid != "" {
 		detail(w, http.StatusUnprocessableEntity, invalid)
 		return
+	}
+	if options.Priority == Interactive {
+		options.Member = asker(r)
 	}
 	if err := a.engine.Ready(); err != nil {
 		answerError(w, err)

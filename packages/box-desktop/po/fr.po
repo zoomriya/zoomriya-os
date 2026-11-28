@@ -5,6 +5,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: fr\n"
 
+#: App.svelte:34
+#, fuzzy
+msgid "Test build, not for families"
+msgstr "Version de test, pas pour les familles"
+
 #: components/Confirm.svelte:55 tools/MyCodes.svelte:67
 #, fuzzy
 msgid "Your password"
@@ -25,7 +30,7 @@ msgstr "Masquer le mot de passe"
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:280 pages/MyiraPanel.svelte:280 pages/Window.svelte:63
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:63
 #, fuzzy
 msgid "Close"
 msgstr "Fermer"
@@ -370,32 +375,32 @@ msgstr "Activité de la famille"
 msgid "System log"
 msgstr "Journal système"
 
-#: lib/desk.svelte.ts:720
+#: lib/desk.svelte.ts:724
 #, fuzzy
 msgid "Restart the box?"
 msgstr "Redémarrer la box ?"
 
-#: lib/desk.svelte.ts:721
+#: lib/desk.svelte.ts:725
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "Tout s'arrête une minute ou deux, puis redémarre."
 
-#: lib/desk.svelte.ts:722 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:726 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "Redémarrage"
 
-#: lib/desk.svelte.ts:734
+#: lib/desk.svelte.ts:738
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "Éteindre la box ?"
 
-#: lib/desk.svelte.ts:735
+#: lib/desk.svelte.ts:739
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "Toutes les apps s'arrêtent et les sauvegardes sont suspendues jusqu'à ce que quelqu'un appuie sur le bouton d'alimentation."
 
-#: lib/desk.svelte.ts:736
+#: lib/desk.svelte.ts:740
 #, fuzzy
 msgid "Shut down"
 msgstr "Éteindre"
@@ -1635,117 +1640,117 @@ msgstr "Si quelqu'un est blessé ou en danger, appelez tout de suite le numéro 
 msgid "If someone is hurt or in danger, call {number} now."
 msgstr "Si quelqu'un est blessé ou en danger, appelez tout de suite le {number}."
 
-#: pages/MyiraPanel.svelte:216
+#: pages/MyiraPanel.svelte:219
 #, fuzzy
 msgid "In {tool}: "
 msgstr "Dans {tool} : "
 
-#: pages/MyiraPanel.svelte:270 pages/MyiraPanel.svelte:294 pages/TopBar.svelte:87 pages/TopBar.svelte:87
+#: pages/MyiraPanel.svelte:273 pages/MyiraPanel.svelte:297 pages/TopBar.svelte:87 pages/TopBar.svelte:87
 #, fuzzy
 msgid "Myira"
 msgstr "Myira"
 
-#: pages/MyiraPanel.svelte:273
+#: pages/MyiraPanel.svelte:276
 #, fuzzy
 msgid "Myira for ZOOMRIYA OS"
 msgstr "Myira pour ZOOMRIYA OS"
 
-#: pages/MyiraPanel.svelte:275 pages/MyiraPanel.svelte:275
+#: pages/MyiraPanel.svelte:278 pages/MyiraPanel.svelte:278
 #, fuzzy
 msgid "History"
 msgstr "Historique"
 
-#: pages/MyiraPanel.svelte:279 pages/MyiraPanel.svelte:279
+#: pages/MyiraPanel.svelte:282 pages/MyiraPanel.svelte:282
 #, fuzzy
 msgid "New chat"
 msgstr "Nouvelle discussion"
 
-#: pages/MyiraPanel.svelte:285
+#: pages/MyiraPanel.svelte:288
 #, fuzzy
 msgid "No chats yet."
 msgstr "Aucune discussion pour l'instant."
 
-#: pages/MyiraPanel.svelte:295
+#: pages/MyiraPanel.svelte:298
 #, fuzzy
 msgid "for ZOOMRIYA OS"
 msgstr "pour ZOOMRIYA OS"
 
-#: pages/MyiraPanel.svelte:297
+#: pages/MyiraPanel.svelte:300
 #, fuzzy
 msgid "Ask me anything, about the box or anything else."
 msgstr "Posez-moi vos questions, sur la box ou sur tout le reste."
 
-#: pages/MyiraPanel.svelte:297
+#: pages/MyiraPanel.svelte:300
 #, fuzzy
 msgid "Ask me about the box: storage, drives, backups, updates, the network and more."
 msgstr "Posez-moi vos questions sur la box : stockage, disques, sauvegardes, mises à jour, réseau et plus."
 
-#: pages/MyiraPanel.svelte:299
+#: pages/MyiraPanel.svelte:302
 #, fuzzy
 msgid "Asking about {tool}"
 msgstr "À propos de {tool}"
 
-#: pages/MyiraPanel.svelte:307
+#: pages/MyiraPanel.svelte:310
 #, fuzzy
 msgid "Copying from the USB stick… {percent}%"
 msgstr "Copie depuis la clé USB… {percent} %"
 
-#: pages/MyiraPanel.svelte:307
+#: pages/MyiraPanel.svelte:310
 #, fuzzy
 msgid "Downloading… {percent}%"
 msgstr "Téléchargement… {percent} %"
 
-#: pages/MyiraPanel.svelte:313
+#: pages/MyiraPanel.svelte:316
 #, fuzzy
 msgid "From a USB stick"
 msgstr "Depuis une clé USB"
 
-#: pages/MyiraPanel.svelte:314 pages/Widgets.svelte:94 tools/Resources.svelte:44
+#: pages/MyiraPanel.svelte:317 pages/Widgets.svelte:94 tools/Resources.svelte:44
 #, fuzzy
 msgid "Download"
 msgstr "Réception"
 
-#: pages/MyiraPanel.svelte:317
+#: pages/MyiraPanel.svelte:320
 #, fuzzy
 msgid "No USB stick with the model was found."
 msgstr "Aucune clé USB avec le modèle n'a été trouvée."
 
-#: pages/MyiraPanel.svelte:319
+#: pages/MyiraPanel.svelte:322
 #, fuzzy
 msgid "Copy from {stick}"
 msgstr "Copier depuis {stick}"
 
-#: pages/MyiraPanel.svelte:333 pages/SignIn.svelte:181
+#: pages/MyiraPanel.svelte:336 pages/SignIn.svelte:181
 #, fuzzy
 msgid "Not now"
 msgstr "Plus tard"
 
-#: pages/MyiraPanel.svelte:334
+#: pages/MyiraPanel.svelte:337
 #, fuzzy
 msgid "Confirm"
 msgstr "Confirmer"
 
-#: pages/MyiraPanel.svelte:339
+#: pages/MyiraPanel.svelte:342
 #, fuzzy
 msgid "Myira is answering"
 msgstr "Myira répond"
 
-#: pages/MyiraPanel.svelte:340
+#: pages/MyiraPanel.svelte:343
 #, fuzzy
 msgid "From Help: {name}"
 msgstr "Tiré de l'Aide : {name}"
 
-#: pages/MyiraPanel.svelte:342
+#: pages/MyiraPanel.svelte:345
 #, fuzzy
 msgid "Open {tool}"
 msgstr "Ouvrir {tool}"
 
-#: pages/MyiraPanel.svelte:353 pages/MyiraPanel.svelte:353
+#: pages/MyiraPanel.svelte:356 pages/MyiraPanel.svelte:356
 #, fuzzy
 msgid "Ask Myira…"
 msgstr "Demander à Myira…"
 
-#: pages/MyiraPanel.svelte:354 pages/MyiraPanel.svelte:354
+#: pages/MyiraPanel.svelte:357 pages/MyiraPanel.svelte:357
 #, fuzzy
 msgid "Send"
 msgstr "Envoyer"

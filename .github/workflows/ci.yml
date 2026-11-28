@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         # lib/localhttp: the sockets the model service and Box Desktop use.
-        module: [packages/zoomriya-agent/src, packages/zoomriya-model/src, packages/zoomriya-weather/src, lib/localhttp]
+        module: [packages/zoomriya-agent/src, packages/zoomriya-model/src, packages/zoomriya-weather/src, packages/zoomriya-bench/src, lib/localhttp]
     defaults:
       run:
         working-directory: ${{ matrix.module }}

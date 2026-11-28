@@ -352,6 +352,9 @@ type sessionAnswer struct {
 	OS       string `json:"os"`
 	// HasPicture: the family's own background is on the box.
 	HasPicture bool `json:"has_picture"`
+	// TestBuild: a prototype's test image (scripts/build-image.sh --test):
+	// every screen says so, so it never reaches a family unnoticed.
+	TestBuild bool `json:"test_build,omitempty"`
 	// Setup: the box isn't set up yet; its own screen shows the first setup.
 	Setup bool `json:"setup,omitempty"`
 }
@@ -359,7 +362,7 @@ type sessionAnswer struct {
 func (s *Server) answer(se *Session, l Listener) sessionAnswer {
 	_, err := os.Stat(s.Store.Picture())
 	a := sessionAnswer{Side: l.String(), Box: s.Store.Box(), Language: s.Places.BoxLanguage(),
-		OS: s.Places.OSName(), HasPicture: err == nil, Setup: !s.SetUp()}
+		OS: s.Places.OSName(), HasPicture: err == nil, Setup: !s.SetUp(), TestBuild: s.Places.TestBuild()}
 	if se != nil {
 		if login := se.Login(); login != nil {
 			m := login.Member

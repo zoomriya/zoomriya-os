@@ -6,8 +6,8 @@
 // /describe, /model).
 //
 // It has no assistant of its own: no prompts, no tools, no memory. It checks
-// who is asking (a ZOOMRIYA ID token), queues the answers one at a time by
-// priority, lets an admin choose the model, and forgets every question as soon
+// who is asking (a ZOOMRIYA ID token), queues the answers by priority, a few
+// members at once, lets an admin choose the model, and forgets every question as soon
 // as it is answered. Nothing sent here is stored or logged.
 package main
 
@@ -20,6 +20,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -46,7 +47,15 @@ type Config struct {
 	// service knows.
 	Server       string
 	ServerSocket string
-	Context      int
+	// Context: the one context all slots share (--kv-unified), in tokens.
+	Context int
+	// Slots: answers llama-server writes at once (--parallel); Members: how
+	// many of them may be members' (the rest: tool choices, an app's work).
+	Slots, Members int
+	// Cache: the type of the model's cache (q8_0: half the memory of f16).
+	Cache string
+	// Lock: keep the model in memory (--mlock).
+	Lock bool
 	// GPULayers: how many of the model's layers go to the graphics chip
 	// (Vulkan): all of them by default; 0 keeps the model on the CPU. With
 	// no graphics chip llama.cpp uses the CPU whatever this says.
@@ -63,13 +72,28 @@ func env(name, fallback string) string {
 }
 
 func configFromEnv() Config {
-	context, err := strconv.Atoi(env("ZOOMRIYA_MODEL_CONTEXT", "8192"))
+	context, err := strconv.Atoi(env("ZOOMRIYA_MODEL_CONTEXT", "16384"))
 	if err != nil || context < 512 {
-		context = 8192
+		context = 16384
 	}
 	gpu, err := strconv.Atoi(env("ZOOMRIYA_MODEL_GPU_LAYERS", "99"))
 	if err != nil || gpu < 0 {
 		gpu = 99
+	}
+	// The box's own settings for its memory and chip (H-5); each one can
+	// still be set in the environment.
+	fit := settingsFor(memoryBytes("/proc/meminfo"), gpu > 0)
+	slots, err := strconv.Atoi(env("ZOOMRIYA_MODEL_SLOTS", strconv.Itoa(fit.Slots)))
+	if err != nil || slots < 1 || slots > 16 {
+		slots = fit.Slots
+	}
+	members, err := strconv.Atoi(env("ZOOMRIYA_MODEL_MEMBERS", strconv.Itoa(fit.Members)))
+	if err != nil || members < 1 {
+		members = fit.Members
+	}
+	cache := env("ZOOMRIYA_MODEL_CACHE", "q8_0")
+	if cache != "q8_0" && cache != "f16" {
+		cache = "q8_0"
 	}
 	return Config{
 		Socket:       env("ZOOMRIYA_MODEL_SOCKET", localhttp.SocketPath("model.sock")),
@@ -80,6 +104,10 @@ func configFromEnv() Config {
 		Server:       env("ZOOMRIYA_MODEL_SERVER", "/usr/lib/zoomriya-model/llama-server"),
 		ServerSocket: env("ZOOMRIYA_MODEL_SERVER_SOCKET", "/run/zoomriya-model/llama.sock"),
 		Context:      context,
+		Slots:        slots,
+		Members:      min(members, slots),
+		Cache:        cache,
+		Lock:         env("ZOOMRIYA_MODEL_MLOCK", "true") != "false",
 		GPULayers:    gpu,
 		Preload:      env("ZOOMRIYA_MODEL_PRELOAD", "true") != "false",
 	}
@@ -89,6 +117,7 @@ func main() {
 	log.SetFlags(0)
 	cfg := configFromEnv()
 	engine := NewEngine(cfg, startLlamaServer(cfg))
+	engine.WarmUp = true
 	idBase, idClient, err := localhttp.Client(cfg.IDAPI, 5*time.Second)
 	if err != nil {
 		log.Fatalf("ZOOMRIYA_ID_URL: %v", err)
@@ -138,4 +167,43 @@ func main() {
 func fileExists(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.Mode().IsRegular()
+}
+
+// Fit: how many answers at once suit the box (H-5, model-faster.md §5).
+type Fit struct{ Slots, Members int }
+
+// settingsFor: from the box's memory and whether the model is on its
+// graphics chip. Starting points, to be replaced by the M6's measurements
+// (T-2, T-5): a CPU writes several answers at once less well than the chip.
+func settingsFor(memory int64, chip bool) Fit {
+	const gb = 1 << 30
+	switch {
+	case memory > 0 && memory < 12*gb:
+		return Fit{Slots: 3, Members: 2}
+	case !chip:
+		return Fit{Slots: 4, Members: 2}
+	case memory >= 28*gb:
+		return Fit{Slots: 8, Members: 3}
+	}
+	return Fit{Slots: 6, Members: 3}
+}
+
+// memoryBytes: MemTotal from /proc/meminfo, or 0 when it can't be read.
+func memoryBytes(path string) int64 {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(raw), "\n") {
+		if rest, ok := strings.CutPrefix(line, "MemTotal:"); ok {
+			fields := strings.Fields(rest)
+			if len(fields) >= 1 {
+				kb, err := strconv.ParseInt(fields[0], 10, 64)
+				if err == nil {
+					return kb * 1024
+				}
+			}
+		}
+	}
+	return 0
 }

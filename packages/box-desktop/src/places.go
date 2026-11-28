@@ -108,6 +108,12 @@ var homeLocales = map[string]string{
 
 func (p *Places) path(rel string) string { return filepath.Join(p.Root, rel) }
 
+// TestBuild: the image is a prototype's test build (model-faster.md §8.3).
+func (p *Places) TestBuild() bool {
+	_, err := os.Stat(p.path("etc/zoomriya/test-build"))
+	return err == nil
+}
+
 func (p *Places) load() {
 	p.once.Do(func() {
 		p.catalogs = map[string]map[string]string{}

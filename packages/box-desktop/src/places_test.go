@@ -66,3 +66,16 @@ func TestReadMOOnThisMachine(t *testing.T) {
 		t.Errorf("Germany in German: %q", got)
 	}
 }
+
+func TestATestBuildSaysSo(t *testing.T) {
+	root := t.TempDir()
+	p := &Places{Root: root}
+	if p.TestBuild() {
+		t.Fatal("a family's image said it was a test build")
+	}
+	os.MkdirAll(filepath.Join(root, "etc/zoomriya"), 0o755)
+	os.WriteFile(filepath.Join(root, "etc/zoomriya/test-build"), nil, 0o644)
+	if !p.TestBuild() {
+		t.Error("a test build did not say so")
+	}
+}

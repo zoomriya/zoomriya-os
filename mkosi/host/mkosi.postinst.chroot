@@ -3,9 +3,30 @@
 # dependencies are all in mkosi.conf's Packages=, so dpkg needs no network.
 # (mkosi's PackageDirectories= would do this, but mkosi 25 sometimes skips
 # indexing the local repository when the copy lands in the same clock tick.)
-# The installer's package goes on the USB stick only (mkosi/installer).
+# The installer's package goes on the USB stick only (mkosi/installer), and
+# the bench into test images only (below).
 set -e
-dpkg -i $(ls "$SRCDIR"/packages/*.deb | grep -v /zoomriya-installer_)
+dpkg -i $(ls "$SRCDIR"/packages/*.deb | grep -v /zoomriya-installer_ | grep -v /zoomriya-bench_)
+
+# A prototype's test image (scripts/build-image.sh --test, model-faster.md
+# §8.3), never a family's: the bench, a tester account with sudo for the
+# text console (Ctrl+Alt+F2; Ctrl+Alt+F1 back to Box Desktop), and the mark
+# every Box Desktop screen shows. A normal build fails if any of it is there.
+if [ "${ZOOMRIYA_TEST_BUILD:-}" = 1 ]; then
+    dpkg -i "$SRCDIR"/packages/zoomriya-bench_*.deb
+    useradd --create-home --shell /bin/bash --groups sudo tester
+    echo "tester:${ZOOMRIYA_TEST_PASSWORD:?the tester password}" | chpasswd
+    install -d -m 0700 /etc/zoomriya-bench
+    cat > /etc/zoomriya-bench/members <<'MEMBERS'
+# The test members zoomriya-bench asks as: one "username password" a line.
+# Make them in Box Desktop's People after the first setup (10, for "load
+# 10"), without a second step, each with a password of their own.
+MEMBERS
+    chmod 0600 /etc/zoomriya-bench/members
+    mkdir -p /etc/zoomriya
+    echo "Test build, not for families. Built $(date -u +%Y-%m-%d)." > /etc/zoomriya/test-build
+    systemctl enable getty@tty2.service
+fi
 
 # OS updates over HTTPS, so nothing the box fetches travels in the clear.
 # mkosi writes Debian's sources with http://; apt has HTTPS built in.

@@ -30,7 +30,7 @@
 		return _(SAY[event.say] ?? SAY.unavailable);
 	}
 
-	interface Tool { app: string; name: string; title: string; arguments: Record<string, unknown>; writes: boolean }
+	interface Tool { app: string; name: string; title: string; arguments: Record<string, unknown>; writes: boolean; also?: { app: string; name: string; title: string; arguments: Record<string, unknown> }[] }
 	interface Said {
 		who: 'you' | 'myira';
 		text: string;
@@ -174,11 +174,14 @@
 				} else if (event.type === 'text') {
 					mine.text += event.text;
 					void scrolled();
+				} else if (event.type === 'reset') {
+					// Myira took her words back (a fact the tool didn't send): the checked answer follows.
+					mine.text = '';
 				} else if (event.type === 'step') {
 					const { type: _type, ...step } = event;
 					steps.push(step);
 				} else if (event.type === 'tool') {
-					picked = { app: event.app, name: event.name, title: event.title, arguments: event.arguments ?? {}, writes: !!event.writes };
+					picked = { app: event.app, name: event.name, title: event.title, arguments: event.arguments ?? {}, writes: !!event.writes, also: event.also ?? [] };
 				} else if (event.type === 'done') {
 					if (event.say) mine.text = fixedWords(event);
 					else if (event.answer) mine.text = event.answer;
@@ -227,7 +230,7 @@
 		await answer('/api/myira/tool', {
 			question: lastQuestion, lang: lang(), tz: zone(), conversation_id: conversation, question_id: questionId,
 			app: tool.app, name: tool.name, title: tool.title, arguments: tool.arguments, declined,
-			earlier: steps.slice(-2)
+			earlier: steps.slice(-2), also: tool.also ?? []
 		});
 	}
 

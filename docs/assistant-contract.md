@@ -38,8 +38,9 @@ One JSON object a line (`application/x-ndjson`), in this order:
 | --- | --- | --- |
 | `route` | `conversation_id`, `question_id`, `mode`, `fixed` | First: the chat the answer belongs to (null for the OS's own Myira, which keeps none) |
 | `text` | `text` | A piece of the answer, as it is written |
-| `step` | `app`, `name`, `title`, `arguments`, `result`, `is_error`, `declined` | From `box-desktopd`, first in the answer to a tool: what came of it, which the panel sends back as `earlier` if Myira picks another tool for the same request (at most three) |
-| `tool` | `app`, `name`, `title`, `arguments`, `writes` | A tool picked: the panel has `box-desktopd` run it, after the admin confirms a change on its card, then sends what came of it to `ask/tool` |
+| `reset` | | The words so far are taken back (a number, time or date in them that the tool's result did not hold); the answer written by code follows as `text` |
+| `step` | `app`, `name`, `title`, `arguments`, `result`, `is_error`, `declined` | From `box-desktopd`, first in the answer to a tool, one for each tool run (the `also` tools first): what came of it, which the panel sends back as `earlier` if Myira picks another tool for the same request (at most three) |
+| `tool` | `app`, `name`, `title`, `arguments`, `writes`, and optionally `also` (tools that only read: `app`, `name`, `title`, `arguments`) | A tool picked: the panel has `box-desktopd` run it, after the admin confirms a change on its card, then sends what came of it to `ask/tool`. The `also` tools are needed for the same question: the panel sends them back with the tool, `box-desktopd` runs them at the same time and passes their results on as `earlier` (only tools that read, at most three steps in all) |
 | `done` | `answer`, `choices`, `tool`, and from the OS's own Myira `say`, `source`, `open` | Last |
 | `error` | `detail`, or `say` | The answer stopped |
 

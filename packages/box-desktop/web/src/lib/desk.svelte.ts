@@ -154,6 +154,8 @@ interface SessionAnswer {
 	has_picture: boolean;
 	locked?: boolean;
 	setup?: boolean;
+	/** A prototype's test image: every screen says so. */
+	test_build?: boolean;
 }
 
 export const DEFAULT_THEME = 'midnight';
@@ -194,6 +196,7 @@ class Desk {
 	/** Changes when the family's own picture does, so it's drawn again. */
 	pictureStamp = $state(Date.now());
 	osName = $state('ZOOMRIYA OS');
+	testBuild = $state(false);
 	boxName = $state('');
 	/** The windows in the order they were opened (the top bar's), and front to back. */
 	windows = $state<Win[]>([]);
@@ -261,6 +264,7 @@ class Desk {
 		this.side = answer.side;
 		this.box = answer.box;
 		this.osName = answer.os || 'ZOOMRIYA OS';
+		this.testBuild = !!answer.test_build;
 		this.hasPicture = answer.has_picture;
 		await useLanguage(answer.language);
 		if (answer.setup) {

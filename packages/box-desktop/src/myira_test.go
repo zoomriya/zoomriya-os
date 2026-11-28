@@ -360,3 +360,39 @@ func TestTheModelRequestReachesTheAgent(t *testing.T) {
 		t.Errorf("the agent was asked %v", got)
 	}
 }
+
+func TestToolsThatOnlyReadRunTogether(t *testing.T) {
+	app := &fakeApp{on: true}
+	b := myiraBox(t, &fakeModel{loaded: true}, app)
+	w, _ := b.do("POST", "/api/myira/tool", map[string]any{
+		"question": "Is the disk full, and did the backup run?", "conversation_id": 7, "question_id": 3,
+		"app": "box", "name": "storage", "title": "Storage",
+		"also": []map[string]any{
+			{"app": "box", "name": "backups", "title": "Backups"},
+			{"app": "box", "name": "set_maintenance_hour", "arguments": map[string]any{"hour": "04:30"}}, // changes: never
+			{"app": "box", "name": "network", "title": "Network"},                                        // past three steps
+		},
+		"earlier": []map[string]any{{"app": "box", "name": "updates", "title": "Updates", "result": "{}"}},
+	})
+	if w.Code != 200 {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	var shown []string
+	for _, event := range events(t, w) {
+		if event["type"] == "step" {
+			shown = append(shown, event["name"].(string))
+		}
+	}
+	if strings.Join(shown, ",") != "backups,storage" {
+		t.Errorf("steps shown: %v", shown)
+	}
+	app.mu.Lock()
+	defer app.mu.Unlock()
+	earlier, _ := app.last["earlier"].([]any)
+	if app.path != "/ask/tool" || app.last["name"] != "storage" || len(earlier) != 2 {
+		t.Fatalf("passed on %s %v", app.path, app.last)
+	}
+	if step := earlier[1].(map[string]any); step["name"] != "backups" || step["result"] == "" {
+		t.Errorf("the backups step went on as %v", step)
+	}
+}

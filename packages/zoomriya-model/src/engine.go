@@ -95,6 +95,8 @@ type Engine struct {
 	cfg   Config
 	start Starter
 	Turns *Turns
+	// WarmUp: ask one tiny question after each load (W-4; the service sets it).
+	WarmUp bool
 	// client: to llama-server when its Running has none; answers take as
 	// long as they take.
 	client *http.Client
@@ -109,7 +111,7 @@ type Engine struct {
 }
 
 func NewEngine(cfg Config, start Starter) *Engine {
-	return &Engine{cfg: cfg, start: start, Turns: NewTurns(), client: &http.Client{}, status: "idle"}
+	return &Engine{cfg: cfg, start: start, Turns: NewTurns(cfg.Slots, cfg.Members), client: &http.Client{}, status: "idle"}
 }
 
 // ---- the installed models and the admin's choice -----------------------------------
@@ -228,8 +230,8 @@ func (e *Engine) replace(file string) error {
 	oldFile := ""
 	if old != nil {
 		oldFile = old.File
-		// Let an answer under way finish first.
-		release, _ := e.Turns.Take(context.Background(), Interactive)
+		// Let every answer under way finish first.
+		release, _ := e.Turns.TakeAll(context.Background())
 		e.mu.Lock()
 		e.current = nil
 		e.mu.Unlock()
@@ -268,6 +270,9 @@ func (e *Engine) use(running *Running) {
 	e.mu.Lock()
 	e.current = running
 	e.mu.Unlock()
+	if e.WarmUp {
+		go e.warmUp(running)
+	}
 	go func() {
 		<-running.Done
 		e.mu.Lock()
@@ -284,6 +289,31 @@ func (e *Engine) use(running *Running) {
 			}
 		}
 	}()
+}
+
+// warmUp asks the model one tiny question as soon as it is loaded (W-4), so
+// the graphics chip's shaders and the model's pages are ready before the
+// first member asks. As background work: a member who asks first goes first.
+func (e *Engine) warmUp(running *Running) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	release, err := e.Turns.Take(ctx, Background, "")
+	if err != nil {
+		return
+	}
+	defer release()
+	e.mu.Lock()
+	same := e.current == running
+	e.mu.Unlock()
+	if !same {
+		return
+	}
+	response, err := e.ask(ctx, running, chatBody([]Message{{"user", "Hello"}}, Options{MaxTokens: 1}, false))
+	if err != nil {
+		return
+	}
+	_, _ = io.Copy(io.Discard, response.Body)
+	response.Body.Close()
 }
 
 // StartLoading loads file from ModelsDir in the background.
@@ -517,6 +547,9 @@ type Options struct {
 	MaxTokens   int
 	Stop        []string
 	Priority    string
+	// Member: who asked (their ZOOMRIYA ID), for a fair share; "" for an
+	// app's own work.
+	Member string
 	// Schema: the answer must be JSON fitting it (llama.cpp's grammar).
 	Schema map[string]any
 }
@@ -577,12 +610,12 @@ func (e *Engine) ask(ctx context.Context, running *Running, body map[string]any)
 }
 
 // turn waits for the model and checks it is still the one that was asked.
-func (e *Engine) turn(ctx context.Context, priority string) (*Running, func(), error) {
+func (e *Engine) turn(ctx context.Context, priority, member string) (*Running, func(), error) {
 	running, err := e.ready()
 	if err != nil {
 		return nil, nil, err
 	}
-	release, err := e.Turns.Take(ctx, priority)
+	release, err := e.Turns.Take(ctx, priority, member)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -612,7 +645,7 @@ type completion struct {
 
 // Complete: one answer, forgotten straight after.
 func (e *Engine) Complete(ctx context.Context, messages []Message, o Options) (string, error) {
-	running, release, err := e.turn(ctx, o.Priority)
+	running, release, err := e.turn(ctx, o.Priority, o.Member)
 	if err != nil {
 		return "", err
 	}
@@ -641,7 +674,7 @@ func (e *Engine) Ready() error {
 // Stream: the answer as the model writes it, a few characters at a time,
 // each handed to emit. A cancelled ctx (the asker went away) stops the model.
 func (e *Engine) Stream(ctx context.Context, messages []Message, o Options, emit func(string) error) error {
-	running, release, err := e.turn(ctx, o.Priority)
+	running, release, err := e.turn(ctx, o.Priority, o.Member)
 	if err != nil {
 		return err
 	}
@@ -696,7 +729,7 @@ func (e *Engine) Describe(ctx context.Context, jpegDataURI, prompt string, maxTo
 	if !running.Sees {
 		return "", "", errNoVision
 	}
-	running, release, err := e.turn(ctx, priority)
+	running, release, err := e.turn(ctx, priority, "")
 	if err != nil {
 		return "", "", err
 	}

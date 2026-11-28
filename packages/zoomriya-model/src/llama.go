@@ -36,47 +36,7 @@ func startLlamaServer(cfg Config) Starter {
 		if err != nil {
 			return nil, err
 		}
-		// Half the cores: the box has other work, and llama.cpp gains little
-		// from hyper-threads.
-		threads := strconv.Itoa(max(1, runtime.NumCPU()/2))
-		args := []string{
-			"--model", model,
-			// A host ending in .sock: llama-server listens on that socket.
-			"--host", cfg.ServerSocket,
-			"--ctx-size", strconv.Itoa(cfg.Context),
-			// On the graphics chip when the box has one (build: Vulkan).
-			"--n-gpu-layers", strconv.Itoa(cfg.GPULayers),
-			"--threads", threads, "--threads-batch", threads,
-			"--batch-size", "1024",
-			// Still one answer at a time (the front decides whose), but two
-			// caches sharing the one context (--kv-unified): Myira's tool
-			// choice and her answer each keep their own prompt's beginning,
-			// so a family question reuses both (about 1.4 s of reading
-			// instead of 5 s) and one never wipes the other's. A long prompt
-			// still gets the whole context; the other cache refills after.
-			"--parallel", "2",
-			"--kv-unified",
-			// Gemma's sliding-window layers kept whole (about 0.25 GB more),
-			// so a new question can reuse the model's reading of the rules
-			// every prompt begins with (Myira puts them first): about 0.7 s
-			// to read instead of 6 s on the box's CPU. Without it llama.cpp
-			// can't rewind those layers and reads every prompt from the top.
-			"--swa-full",
-			// The model's own chat template (Gemma 4's), as the apps had.
-			"--jinja",
-			// An answer, never the model's thinking.
-			"--reasoning", "off",
-			// Nothing kept or shown: no web page, no slots (they hold the
-			// prompts), no prompt cache beyond the one answer's own.
-			"--no-webui", "--no-slots", "--cache-ram", "0",
-			"--offline",
-			"--log-verbosity", "1",
-		}
-		if vision != "" {
-			args = append(args, "--mmproj", vision, "--no-mmproj-offload")
-		} else {
-			args = append(args, "--no-mmproj")
-		}
+		args := llamaArgs(cfg, model, vision)
 		cmd := exec.Command(cfg.Server, args...)
 		cmd.Env = append(os.Environ(), "LLAMA_API_KEY="+hex.EncodeToString(key))
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
@@ -143,4 +103,63 @@ func waitHealthy(base string, transport http.RoundTripper, done <-chan struct{},
 			}
 		}
 	}
+}
+
+// llamaArgs: llama-server's command line for a model and its vision file.
+func llamaArgs(cfg Config, model, vision string) []string {
+	// Half the cores: the box has other work, and llama.cpp gains little
+	// from hyper-threads.
+	threads := strconv.Itoa(max(1, runtime.NumCPU()/2))
+	args := []string{
+		"--model", model,
+		// A host ending in .sock: llama-server listens on that socket.
+		"--host", cfg.ServerSocket,
+		"--ctx-size", strconv.Itoa(cfg.Context),
+		// On the graphics chip when the box has one (build: Vulkan).
+		"--n-gpu-layers", strconv.Itoa(cfg.GPULayers),
+		"--threads", threads, "--threads-batch", threads,
+		"--batch-size", "1024",
+		// Several answers at once (cfg.Slots; the front decides whose),
+		// written in one batch, all sharing the one context
+		// (--kv-unified): each request keeps its own prompt's beginning,
+		// so Myira's tool choice and her answer, and each member's next
+		// question, reuse what was read (about 1.4 s of reading instead of
+		// 5 s) and one never wipes another's. A long prompt can still use
+		// the whole context when the others are short.
+		"--parallel", strconv.Itoa(cfg.Slots),
+		"--kv-unified",
+		// The cache at q8_0 takes half the memory of f16, so the larger
+		// shared context costs what 8192 tokens did; quantized caches
+		// need flash attention.
+		"--cache-type-k", cfg.Cache, "--cache-type-v", cfg.Cache,
+		"--flash-attn", "on",
+		// Gemma's sliding-window layers kept whole (about 0.25 GB more),
+		// so a new question can reuse the model's reading of the rules
+		// every prompt begins with (Myira puts them first): about 0.7 s
+		// to read instead of 6 s on the box's CPU. Without it llama.cpp
+		// can't rewind those layers and reads every prompt from the top.
+		"--swa-full",
+		// The model's own chat template (Gemma 4's), as the apps had.
+		"--jinja",
+		// An answer, never the model's thinking.
+		"--reasoning", "off",
+		// Nothing kept or shown: no web page, no slots (they hold the
+		// prompts), no prompt cache beyond the one answer's own.
+		"--no-webui", "--no-slots", "--cache-ram", "0",
+		"--offline",
+		"--log-verbosity", "1",
+	}
+	// The model kept in memory (W-3): never swapped out, so the first
+	// answer after a quiet hour is as quick as the rest. Its unit
+	// allows it (LimitMEMLOCK=infinity); without that, llama.cpp only
+	// warns and goes on.
+	if cfg.Lock {
+		args = append(args, "--mlock")
+	}
+	if vision != "" {
+		args = append(args, "--mmproj", vision, "--no-mmproj-offload")
+	} else {
+		args = append(args, "--no-mmproj")
+	}
+	return args
 }
