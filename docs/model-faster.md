@@ -76,7 +76,7 @@ A slot is capacity, not a speed promise. With more people, total output rises, b
 | H-1 | **32 GB dual channel**: 2 × 16 GB DDR5-5600 (best; check the BIOS runs 5600) or a matching 4800 stick; never mixed speeds | Up to ~2× memory speed if single channel now; more slots |
 | H-2 | **Graphics memory**: BIOS UMA size and the kernel GTT limit (`ttm.pages_limit`) | Bigger context and more slots on the 760M (measure) |
 | H-3 | **Power and heat**: BIOS performance mode, fan curve, `amd-pstate` performance, clear vents | Steady speed under load (measure) |
-| H-4 | **Model files**: Q4_0 vs Q4_K_M vs Unsloth UD-Q4_K_XL vs Q5 | Fastest file that passes the 10 rule checks (measure) |
+| H-4 | **Model files**: Google's QAT Q4_0 (not a plain Q4_0) vs Q4_K_M vs Unsloth UD-Q4_K_XL vs IQ4_XS vs Q5. IQ quants are often slower on CPU and Vulkan, so smaller is not enough | Fastest file that passes the 10 rule checks (measure) |
 | H-5 | **Settings chosen by the box**: CPU only, 760M + 16 GB, 760M + 32 GB, picked from detected hardware. **Built 28 November 2026** as starting points (under 12 GB: 3 slots, 2 members; CPU only: 4, 2; 16 GB: 6, 3; 32 GB: 8, 3), each still set by the environment; the M6's numbers replace them | Each box runs its fastest tested settings |
 
 | Setting | 16 GB | 32 GB |
