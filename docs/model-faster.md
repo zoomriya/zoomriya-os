@@ -76,7 +76,7 @@ A slot is capacity, not a speed promise. With more people, total output rises, b
 | H-1 | **32 GB dual channel**: 2 × 16 GB DDR5-5600 (best; check the BIOS runs 5600) or a matching 4800 stick; never mixed speeds | Up to ~2× memory speed if single channel now; more slots |
 | H-2 | **Graphics memory**: BIOS UMA size and the kernel GTT limit (`ttm.pages_limit`) | Bigger context and more slots on the 760M (measure) |
 | H-3 | **Power and heat**: BIOS performance mode, fan curve, `amd-pstate` performance, clear vents | Steady speed under load (measure) |
-| H-4 | **Model files**: Google's QAT Q4_0 (not a plain Q4_0) vs Q4_K_M vs Unsloth UD-Q4_K_XL vs IQ4_XS vs Q5. IQ quants are often slower on CPU and Vulkan, so smaller is not enough | Fastest file that passes the 10 rule checks (measure) |
+| H-4 | **Model files**: Google's QAT Q4_0 (not a plain Q4_0) vs Q4_K_M vs Unsloth UD-Q4_K_XL vs IQ4_XS vs Q5. IQ quants are often slower on CPU and Vulkan, so smaller is not enough. E2B QAT Q4_0 (`google/gemma-4-E2B-it-qat-q4_0-gguf`) about 6% faster than Q4_K_M on a CPU, answers as good (§6.1) | Fastest file that passes the 10 rule checks (confirm on the M6) |
 | H-5 | **Settings chosen by the box**: CPU only, 760M + 16 GB, 760M + 32 GB, picked from detected hardware. **Built 28 November 2026** as starting points (under 12 GB: 3 slots, 2 members; CPU only: 4, 2; 16 GB: 6, 3; 32 GB: 8, 3), each still set by the environment; the M6's numbers replace them | Each box runs its fastest tested settings |
 
 | Setting | 16 GB | 32 GB |
@@ -94,8 +94,29 @@ One chat model only (Gemma 4 E2B or E4B). These only help it write faster.
 
 | # | Model | Size | Licence | Use |
 |---|---|---|---|---|
-| S-1 | Gemma's own MTP drafter (if published) | ~100 MB | Apache-2.0 | Faster writing (measure) |
+| S-1 | Gemma's own MTP drafter: `google/gemma-4-E2B-it-assistant`, and `…-qat-q4_0-unquantized-assistant` for the QAT file (published April 2026; we convert it ourselves) | 98 MB (q8_0) | Apache-2.0 | Faster writing on the 760M? Slower on the CPU (§6.1). **Built 10 December 2026**, off by default: installed beside its model as `drafter-<model file>`, `ZOOMRIYA_MODEL_DRAFT` = words guessed ahead (0 off, up to 4) |
 | S-6 | E2B drafts for E4B (32 GB only) | ~3 GB | Apache-2.0 | Keep only if faster with 3+ askers (measure) |
+
+### 6.1 Tried on the development PC (10 December 2026, E2B)
+
+i9-12900HK, CPU only, 6 threads, the box's llama-server flags (6 slots, 16,384 shared, `q8_0` cache, `--swa-full`, no vision file). zoomriya-bench's 10 questions and rules, `temperature 0`, 1 person then 3 at once, two rounds in opposite order. Drafter: `--spec-type draft-mtp --spec-draft-model <file> --spec-draft-n-max N`.
+
+| Setup | 1 person, tok/s | 3 at once, tok/s each | Guesses kept | Memory |
+|---|---:|---:|---:|---:|
+| Q4_K_M (today) | 20.6 | 12.3 | — | 4.48 GiB |
+| QAT Q4_0 | 21.9 | **13.1** | — | 4.49 GiB |
+| QAT Q4_0 + QAT drafter, 1 ahead | 21.3 | 11.1 | 51% | 4.73 GiB |
+| QAT Q4_0 + QAT drafter, 2 ahead | 20.1 | 10.8 | 40% | 4.75 GiB |
+| QAT Q4_0 + QAT drafter, 3 ahead | 20.3 | 7.7 | 30% | 4.74 GiB |
+| Q4_K_M + drafter, 2 ahead | 20.3 | 10.1 | 45% | 4.70 GiB |
+
+| Finding | Detail |
+|---|---|
+| QAT Q4_0 | About 6% faster than Q4_K_M with 1 person and with 3, same memory. Answers read as well or better (fractions, bedtime and the polite rewrite clearer; none worse) |
+| Drafter on the CPU | No gain with 1 person, 15–40% slower with 3; Myira's short answers keep only 30–51% of its guesses. The CPU is already busy with the batch, so checking guesses costs more than they save |
+| Same answers | QAT with the QAT drafter gave the very same answers as without (10 of 10). Q4_K_M with the plain drafter changed 4 of 10 slightly (batched sums round differently) |
+| Conversion | Our pinned llama.cpp's `convert_hf_to_gguf.py`; Google's tokenizer files need `transformers` 5 (the pinned 4.57 fails) |
+| Still to measure on the M6 | Copy the drafter to `/data/models/llms/drafter-gemma-4-E2B-it-Q4_K_M.gguf`; `zoomriya-bench model` runs `draft-1` and `draft-2` with 1 and 3 people on Vulkan; QAT Q4_0 with Google's QAT vision file (941 MiB). Keep the drafter only if it is not slower with 3 |
 
 ## 7. Tools and licences
 
@@ -150,7 +171,7 @@ Built 28 November 2026: `scripts/build-image.sh --test` (password from `ZOOMRIYA
 | `zoomriya-bench all` | Every test in §8.1 |
 | `zoomriya-bench load 3` | 3 test members (also 1, 5, 10) ask through the real path |
 | `zoomriya-bench heat` | T-10 |
-| `zoomriya-bench model` | T-5, T-7 |
+| `zoomriya-bench model` | T-5, T-7 (slots, cache, context, CPU only, drafter 1 and 2 ahead) |
 | `zoomriya-bench cold` | T-9 |
 
 Results go to `/data/bench/<date>/` and a USB stick if plugged in, with the image, BIOS and RAM (`box.json`, read by `zoomriya-bench` from the firmware's tables).

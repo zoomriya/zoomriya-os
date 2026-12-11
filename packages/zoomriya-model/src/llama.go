@@ -36,7 +36,11 @@ func startLlamaServer(cfg Config) Starter {
 		if err != nil {
 			return nil, err
 		}
-		args := llamaArgs(cfg, model, vision)
+		drafter := ""
+		if cfg.Draft > 0 {
+			drafter = DrafterFor(model)
+		}
+		args := llamaArgs(cfg, model, vision, drafter)
 		cmd := exec.Command(cfg.Server, args...)
 		cmd.Env = append(os.Environ(), "LLAMA_API_KEY="+hex.EncodeToString(key))
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
@@ -105,8 +109,9 @@ func waitHealthy(base string, transport http.RoundTripper, done <-chan struct{},
 	}
 }
 
-// llamaArgs: llama-server's command line for a model and its vision file.
-func llamaArgs(cfg Config, model, vision string) []string {
+// llamaArgs: llama-server's command line for a model, its vision file and
+// its drafter ("" for none).
+func llamaArgs(cfg Config, model, vision, drafter string) []string {
 	// Half the cores: the box has other work, and llama.cpp gains little
 	// from hyper-threads.
 	threads := strconv.Itoa(max(1, runtime.NumCPU()/2))
@@ -156,6 +161,16 @@ func llamaArgs(cfg Config, model, vision string) []string {
 	// (This llama.cpp names it --load-mode mmap+mlock; there is no --mlock.)
 	if cfg.Lock {
 		args = append(args, "--load-mode", "mmap+mlock")
+	}
+	// The model's own drafter (S-1) guesses cfg.Draft words ahead and the
+	// model checks them in one step: the same answer, sooner when most
+	// guesses are kept. Its cache on the same chip and of the same type.
+	if drafter != "" {
+		args = append(args,
+			"--spec-type", "draft-mtp", "--spec-draft-model", drafter,
+			"--spec-draft-n-max", strconv.Itoa(cfg.Draft),
+			"--spec-draft-ngl", strconv.Itoa(cfg.GPULayers),
+			"--cache-type-k-draft", cfg.Cache, "--cache-type-v-draft", cfg.Cache)
 	}
 	if vision != "" {
 		args = append(args, "--mmproj", vision, "--no-mmproj-offload")

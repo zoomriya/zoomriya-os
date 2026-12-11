@@ -209,6 +209,9 @@ var Variants = []Variant{
 	{"slots-6-f16", []string{"ZOOMRIYA_MODEL_SLOTS=6", "ZOOMRIYA_MODEL_CACHE=f16"}},
 	{"slots-6-ctx-32k", []string{"ZOOMRIYA_MODEL_SLOTS=6", "ZOOMRIYA_MODEL_CONTEXT=32768"}},
 	{"cpu-only", []string{"ZOOMRIYA_MODEL_GPU_LAYERS=0"}},
+	// The model's drafter (S-1; drafter-<model file> must be installed).
+	{"draft-1", []string{"ZOOMRIYA_MODEL_DRAFT=1"}},
+	{"draft-2", []string{"ZOOMRIYA_MODEL_DRAFT=2"}},
 }
 
 const dropIn = "/run/systemd/system/zoomriya-model.service.d/zoomriya-bench.conf"

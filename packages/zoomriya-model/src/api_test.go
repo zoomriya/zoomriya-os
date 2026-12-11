@@ -297,6 +297,25 @@ func TestEachGemmaGetsItsOwnVisionFile(t *testing.T) {
 	}
 }
 
+func TestEachModelGetsItsOwnDrafter(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range []string{"gemma-4-E2B-it-Q4_K_M.gguf", "gemma-4-E2B-it-QAT-Q4_0.gguf", "drafter-gemma-4-E2B-it-Q4_K_M.gguf"} {
+		os.WriteFile(filepath.Join(dir, f), []byte("gguf"), 0o644)
+	}
+	if got := DrafterFor(filepath.Join(dir, "gemma-4-E2B-it-Q4_K_M.gguf")); filepath.Base(got) != "drafter-gemma-4-E2B-it-Q4_K_M.gguf" {
+		t.Errorf("Q4_K_M: %q", got)
+	}
+	if got := DrafterFor(filepath.Join(dir, "gemma-4-E2B-it-QAT-Q4_0.gguf")); got != "" {
+		t.Errorf("the QAT file got another file's drafter: %q", got)
+	}
+	e := NewEngine(Config{ModelsDir: dir, Slots: 1, Members: 1}, nil)
+	for _, option := range e.AvailableModels() {
+		if option.File == "drafter-gemma-4-E2B-it-Q4_K_M.gguf" {
+			t.Errorf("a drafter offered as a chat model")
+		}
+	}
+}
+
 func TestAStreamHoldsTheModelUntilItEnds(t *testing.T) {
 	h := newHarness(t, "gemma-4-E2B-it-Q4_K_M.gguf")
 	h.load("gemma-4-E2B-it-Q4_K_M.gguf")

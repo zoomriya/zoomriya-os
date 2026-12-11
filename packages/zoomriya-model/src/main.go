@@ -62,6 +62,9 @@ type Config struct {
 	GPULayers int
 	// Preload: load the chosen model at start, so the first answer is quick.
 	Preload bool
+	// Draft: words the model's own drafter guesses ahead (MTP, S-1), when
+	// one is installed beside the model (DrafterFor); 0: no drafter.
+	Draft int
 }
 
 func env(name, fallback string) string {
@@ -91,6 +94,11 @@ func configFromEnv() Config {
 	if err != nil || members < 1 {
 		members = fit.Members
 	}
+	// Off until the M6 shows it faster with 3 people asking (model-faster.md §6.1).
+	draft, err := strconv.Atoi(env("ZOOMRIYA_MODEL_DRAFT", "0"))
+	if err != nil || draft < 0 || draft > 4 {
+		draft = 0
+	}
 	cache := env("ZOOMRIYA_MODEL_CACHE", "q8_0")
 	if cache != "q8_0" && cache != "f16" {
 		cache = "q8_0"
@@ -110,6 +118,7 @@ func configFromEnv() Config {
 		Lock:         env("ZOOMRIYA_MODEL_MLOCK", "true") != "false",
 		GPULayers:    gpu,
 		Preload:      env("ZOOMRIYA_MODEL_PRELOAD", "true") != "false",
+		Draft:        draft,
 	}
 }
 

@@ -72,6 +72,17 @@ func VisionFor(modelPath string) string {
 	return ""
 }
 
+// DrafterFor: the model's own drafter (Gemma 4's MTP assistant, converted
+// by us), installed beside it as drafter-<the model's file name>, so each
+// model file gets the drafter made for it (the QAT file the QAT drafter).
+func DrafterFor(modelPath string) string {
+	drafter := filepath.Join(filepath.Dir(modelPath), "drafter-"+filepath.Base(modelPath))
+	if fileExists(drafter) {
+		return drafter
+	}
+	return ""
+}
+
 // Running is a started llama-server with its model loaded.
 type Running struct {
 	// Base: its address; Key: the key it asks for, known only to this service.
@@ -129,8 +140,8 @@ func (e *Engine) AvailableModels() []ModelOption {
 	options := []ModelOption{}
 	for _, path := range paths {
 		name := filepath.Base(path)
-		if strings.HasPrefix(name, "mmproj-") {
-			continue // a vision file, not a chat model
+		if strings.HasPrefix(name, "mmproj-") || strings.HasPrefix(name, "drafter-") {
+			continue // a vision file or a drafter, not a chat model
 		}
 		info, err := os.Stat(path)
 		if err != nil || !info.Mode().IsRegular() {

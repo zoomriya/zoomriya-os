@@ -57,3 +57,12 @@ func TestAWarmUpQuestionAfterLoading(t *testing.T) {
 	}
 	t.Fatal("no warm-up question after loading")
 }
+
+func TestTheDrafterIsOffUnlessSet(t *testing.T) {
+	for value, want := range map[string]int{"": 0, "1": 1, "2": 2, "9": 0, "-1": 0, "x": 0} {
+		t.Setenv("ZOOMRIYA_MODEL_DRAFT", value)
+		if got := configFromEnv().Draft; got != want {
+			t.Errorf("ZOOMRIYA_MODEL_DRAFT=%q: %d, want %d", value, got, want)
+		}
+	}
+}
