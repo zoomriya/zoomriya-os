@@ -49,8 +49,8 @@ var (
 // KnownModels: friendly names for the models we ship; any other .gguf is
 // listed by its file name.
 var KnownModels = map[string][2]string{
-	"gemma-4-E2B-it-Q4_K_M.gguf": {"Gemma 4 E2B", "Faster replies and less memory. Good for everyday questions."},
-	"gemma-4-E4B-it-Q4_K_M.gguf": {"Gemma 4 E4B", "Smarter and better at multi-step requests, but slower and needs more memory."},
+	"gemma-4-E2B-it-Q4_K_M.gguf": {"Gemma 4 E2B", "Faster, for everyday questions."},
+	"gemma-4-E4B-it-Q4_K_M.gguf": {"Gemma 4 E4B", "Smarter at multi-step requests, but slower."},
 }
 
 // DefaultStop: Gemma 4 ends a turn with <turn|>.
