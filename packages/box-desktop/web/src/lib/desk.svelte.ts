@@ -96,6 +96,8 @@ export interface Prefs {
 	dock: string[];
 	shortcuts: string[];
 	notifications: { off: string[]; read_until: string };
+	/** The widgets' first card: the tab last shown. */
+	widget_tab: 'health' | 'cpu' | 'network';
 }
 
 export interface SavedWindow {
@@ -164,7 +166,7 @@ export function defaultPrefs(): Prefs {
 	return {
 		version: 1, theme: DEFAULT_THEME, accent: DEFAULT_ACCENT, keyboard: '', handed: 'right',
 		mouse: { speed: 0, accel: true, natural: false }, windows: [], dock: [], shortcuts: [],
-		notifications: { off: [], read_until: '' }
+		notifications: { off: [], read_until: '' }, widget_tab: 'health'
 	};
 }
 
@@ -224,7 +226,7 @@ class Desk {
 	health = $state<Answer>({});
 	network = $state<Answer>({});
 	resources = $state<Answer>({});
-	/** The town's weather, as zoomriya-weather keeps it (WeatherWidget). */
+	/** The town's weather, as zoomriya-weather keeps it (WeatherMenu, in the top bar). */
 	weather = $state<Answer>({});
 	cpuHistory = $state<number[]>([]);
 	netHistory = $state<[number, number][]>([]);

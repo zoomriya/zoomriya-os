@@ -807,7 +807,7 @@ arbitrary commands:
 | `keyboard`, `keyboard-set` | The layout of a keyboard plugged into the box, in Debian's `/etc/default/keyboard`, from a fixed list |
 | `logs` | Box events, the audit log and admins' sign-ins, filtered, with no family content, a hundred entries at a time, newest first |
 | `shutdown` | Shut the box down |
-| `advanced-access` | Turn advanced access on or off; list, add and remove its keys ([§7.1](#71-advanced-access)) |
+| `advanced-access` | Turn advanced access on or off; list, add and remove its keys; turn the console on the box's screen on (with its password) or off ([§7.1](#71-advanced-access)) |
 | `backups` | The box's backup ([§6.10](#610-backups)): its state (the drive and whether it's plugged in, the last backup and its problems, a backup or restore running and its step, the nightly backup and the next one, the apps in it); `drives` (USB drives it could use, and whether each has backups); `setup` (the drive; makes the key); `key`; `now`; `nightly`; `app` (in or left out); `list` (the backups on a drive); `check` (with the backup key: what would come back); `restore`. Setup, key and restore need the password again |
 | `model` | Myira's model ([Box Desktop §4](box-desktop.md#myira), BD-17): what's there and how far a download or copy has got; download it (as its own unit, `zoomriya-agent model-fetch`, run as `zoomriya-model-fetch`, the account of the model's declared connection, so the firewall decides); find it on the USB sticks; copy it from one (`zoomriya-agent model-copy`). Each file checked against its size and SHA-256 before it's put in `/data/models/llms` |
 | `language-set` | The box's language: English or French only for now ([Box Desktop §5](box-desktop.md#5-words)); any other is refused |
@@ -874,6 +874,25 @@ running ZOOMRIYA OS on their own mini PC. Off by default.
   admin's sessions. Turning it on or off sends an `access` notification.
 - **No support account.** ZOOMRIYA support never signs in
   ([§7.2](#72-getting-help-the-diagnostics-bundle)).
+
+**The console on the box's screen** (decided 13 December 2026). A text
+sign-in at the box, for an admin with a keyboard and monitor plugged in, such
+as when the network or Box Desktop is broken and SSH can't reach the box. A
+command line in Box Desktop's own web page was weighed and not taken: Box
+Desktop's server can't run a command, and a web shell would make any page bug
+or stolen session root on the box.
+
+| What | How |
+|---|---|
+| Off by default | No sign-in prompt on any text console: logind's `NAutoVTs=0` and `ReserveVT=0` (zoomriya-base), and `admin` has no password (`!*`) |
+| Turning it on | Control Panel › Security › Advanced access, "Console on the box's screen": a console password of its own (8 to 256 characters, typed twice, never the ZOOMRIYA ID password), then the admin's password again. Turning it on again changes the password |
+| Signing in | At the box: **Ctrl+Alt+F2**, `admin` and the console password; **Ctrl+Alt+F1** goes back to Box Desktop. `admin` has `sudo` |
+| At the box only | sshd stays key-only (`AuthenticationMethods publickey`), so the password never works over the network; it is separate from SSH, which keeps its own switch |
+| Kept outside the OS snapshot | The password's hash in `/data/zoomriya-os/console/on.json` (root only); `zoomriya-ssh-apply.service` puts `admin`'s password and `getty@tty2` back at each start, so restoring the OS doesn't undo it |
+| Turning it off | `admin` back to no password, `getty@tty2` stopped, `admin`'s sessions on tty2 ended (SSH's are left) |
+| Seen and audited | Box Desktop's pill says "Advanced access is on" while either is on; turning it on or off and changing the password send an `access` notification; the diagnostics bundle says whether it is on |
+| Reset | Reset the system and Erase everything turn it off |
+| Test images | A prototype's test image keeps its own `tester` sign-in on tty2 ([model-faster.md §8.3](model-faster.md)); turning the console off leaves that running |
 
 ### 7.2 Getting help: the diagnostics bundle
 

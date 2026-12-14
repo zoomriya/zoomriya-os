@@ -347,6 +347,11 @@ func (a *Agent) makeDiagnostics(include []string, note string) (string, error) {
 	} else {
 		access.WriteString("Advanced access: off.\n")
 	}
+	if on := a.consoleIsOn(); on != nil {
+		fmt.Fprintf(&access, "Console on the box's screen: on since %s, turned on by %s.\n", on.Since, on.By)
+	} else {
+		access.WriteString("Console on the box's screen: off.\n")
+	}
 	used := a.lastSignIns()
 	fmt.Fprintf(&access, "Keys: %d. Sign-ins over SSH: %d keys used.\n", len(a.accessKeys()), len(used))
 	for fingerprint, at := range used {
@@ -501,6 +506,9 @@ func (a *Agent) diagnosticChecks(answers map[string]Response, failed []string) [
 	}
 	if a.accessIsOn() != nil {
 		add("advanced-access", "info", "Advanced access is on: changes by hand are possible.")
+	}
+	if a.consoleIsOn() != nil {
+		add("console", "info", "The console on the box's screen is on: changes by hand are possible.")
 	}
 	rank := map[string]int{"error": 0, "warning": 1, "info": 2}
 	sort.SliceStable(checks, func(i, j int) bool { return rank[checks[i].Severity] < rank[checks[j].Severity] })

@@ -9,6 +9,7 @@
 	import Password from '../components/Password.svelte';
 	import Spinner from '../components/Spinner.svelte';
 	import Backdrop from './Backdrop.svelte';
+	import CardBlur from '../components/CardBlur.svelte';
 
 	let now = $state(new Date());
 	const timer = setInterval(() => (now = new Date()), 1000);
@@ -37,7 +38,8 @@
 <div class="lock-column">
 	<div class="lock-time">{clockTime(now)}</div>
 	<div class="lock-date">{longDate(now)}</div>
-	<form class="glass-card lock-card" onsubmit={(e) => { e.preventDefault(); unlock(); }}>
+	<form class="glass-card blur-card lock-card" onsubmit={(e) => { e.preventDefault(); unlock(); }}>
+		<CardBlur />
 		<span class="avatar lock-avatar">{initials(desk.member?.name ?? '')}</span>
 		<div class="lock-who">{desk.member?.name}</div>
 		<Password bind:value={password} placeholder={_('Password')} disabled={busy} autofocus enter={unlock} />

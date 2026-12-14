@@ -45,7 +45,7 @@ const (
 var passwordPlaces = []struct{ What, Tool, Section string }{
 	{"Erase everything, reset the system, or restore the OS to an earlier restore point", "control", "restore"},
 	{"Restart or shut down the box", "control", "restarts"},
-	{"Turn on advanced access (SSH) or add an SSH key", "control", "access"},
+	{"Turn on advanced access (SSH), add an SSH key, or turn on the console on the box's screen", "control", "access"},
 	{"Make someone an admin or not, or turn an account off or on", "control", "people"},
 }
 

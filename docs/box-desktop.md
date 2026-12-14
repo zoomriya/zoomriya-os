@@ -83,7 +83,7 @@ The taskbar runs along the top of the screen:
 
 | Left | Middle | Right |
 | --- | --- | --- |
-| The main menu button, the ZOOMRIYA mark | One button per open window; click to bring it forward or minimise it | A restart that's needed; notifications; the sound's volume; the network cable, connected or not (it opens Network); the widgets; the clock |
+| The main menu button, the ZOOMRIYA mark | One button per open window; click to bring it forward or minimise it | A restart that's needed; notifications; the sound's volume; the network cable, connected or not (it opens Network); the widgets; the weather, its icon and temperature, with the details in a dropdown; the clock |
 
 The main menu shows each tool as a large icon, with a search box. Any
 tool can be dragged to the desktop as a shortcut. Its foot shows who is signed
@@ -176,7 +176,8 @@ shortcuts and widgets, so their layout is ready at their next sign-in.
 
 Widgets appear in a panel on the right, which can be hidden. They show box
 health, CPU and memory, storage space, network, backups and updates. Admins
-choose which widgets to show and in what order. Each widget opens its related
+choose which widgets to show and in what order. Box health, CPU and memory, and Network share one card,
+with a tab each; Box Desktop remembers each admin's last tab. Each widget opens its related
 tool when clicked. Box events appear in Notifications and in full in Log
 Center.
 
@@ -288,7 +289,7 @@ Each row explains its purpose in plain language.
 | Security | Security & Privacy | Security updates (automatic, the last installed, Check now to install them at once; never off); the firewall, what it lets in and why in plain words, read only (no opening ports by hand, [Design §8](design.md#8-hardening)); the last file integrity check and what changed, AppArmor, Secure Boot; Privacy: that the box reports nothing about the family, every host on the internet it connects to and why, and under it **Sent in the Last 7 Days**: what actually went out, by app and where, with how often and when last, kept current every 15 seconds while the page is open | `security`, `security-check-now`, `outbound` |
 | | Sign-in codes | A code by email after the password, a choice for each person, admins too; the admin turns their own on (password and address, then the emailed code), changes the address or turns it off. **The family's email**: the email account the family owns that sends the codes (address and password; the server, port and SSL/TLS or STARTTLS are guessed from the address, More settings shows them), Send a test, Change, Remove (turns everyone's codes off). Nothing goes through ZOOMRIYA, no text messages. A device that passed the code is remembered for 30 days | ZOOMRIYA ID `GET/PUT/DELETE /mail`, `POST /mail/test`, `/auth/second-step/setup`, `/auth/me/second-step/off`, as the signed-in admin |
 | | Notifications | Each kind of notification on or off, for this admin, and See past notifications (Log Center) | none (Box Desktop's own) |
-| | Advanced access | SSH for admins: on (the password again) or off; the keys, each with its fingerprint, when it was added and last used, and Remove; Add from a USB stick or Paste a key (the password again); the command and the box's host key fingerprint; what hand changes mean ([Design §7.1](design.md#71-advanced-access)) | `advanced-access` |
+| | Advanced access | SSH for admins: on (the password again) or off; the keys, each with its fingerprint, when it was added and last used, and Remove; Add from a USB stick or Paste a key (the password again); the command and the box's host key fingerprint; what hand changes mean; the console on the box's screen: on (a console password, then the password again), Change password, or off ([Design §7.1](design.md#71-advanced-access)) | `advanced-access` |
 | Box | System Info | The ZOOMRIYA mark and the box's name; Family Hub's address with Open on a phone (its QR code); its name, model and serial, System OS (os-release's `PRETTY_NAME`, "ZOOMRIYA OS 1 Alpha", and the factory image), security updates until when (os-release's `SUPPORT_END`), the processor, memory, disk capacity, temperature, how long it's run, the time zone, who's signed in; and under Details: Debian's point release, `zoomriya-base`, the factory image, the kernel. Last in the list | `status`, `resources`, `storage`, `setup-status` |
 
 **People** is ZOOMRIYA ID's: Box Desktop asks ZOOMRIYA ID on the box
@@ -410,7 +411,7 @@ Box Desktop: the Myira panel (this repository)
 | The OS's own Myira | Answers questions about the box: storage, drives, backups, restore points, updates, people, network, remote access, sound and the screen. How-tos come word for word from Support Center's Help, each with a button to the tool and section; the box's state from the OS's tools (below). Written for this repository; it holds no other Myira's code or words |
 | A question that isn't about the box | Without the Myira app, one fixed reply: "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more." No link, no other app named. With the app, the question is simply answered |
 | The OS's tools (its skill) | Served by `box-desktopd` in the apps' tool shape (name, description, input schema, whether it changes something): reading the box's health, storage, backups, updates, network and remote access; changing what the tools change without the password again (an update's time, a backup now, the volume), each on a card the admin confirms. Always on for an admin |
-| Never through Myira | What asks for the password again (§7): Erase everything, Reset the system, Restore to this point, Shut down, advanced access, SSH keys, making or removing an admin, turning an account off. Myira opens that tool's section instead |
+| Never through Myira | What asks for the password again (§7): Erase everything, Reset the system, Restore to this point, Shut down, advanced access, the console, SSH keys, making or removing an admin, turning an account off. Myira opens that tool's section instead |
 | Tools are called by the panel | Whichever Myira answers, it can only pick one of the OS's tools; the panel calls it through `box-desktopd` as the admin and sends back what came of it. The Myira app never reaches into the OS, and the OS's tools are offered only in this panel (not to AI apps through `/mcp`). Changed 14 November 2026: an admin's full Myira on `/myira` may also **read** the box (the Myira app's Roadmap §16), never change it; changes stay in this panel, after Confirm |
 | Chats | The OS's own Myira keeps none: the panel's chat is gone when it is closed. With the Myira app, the panel shows the admin's own Myira chats, the same as on `/myira`, kept by the app |
 | The model | The box's one model service, part of ZOOMRIYA OS (`zoomriya-model`, `packages/zoomriya-model`): llama.cpp's `llama-server` (MIT, release v1.0.0, every CPU variant, the right one chosen when it starts) and a small Go front, `zoomriya-modeld`, on its socket `/run/zoomriya/model.sock` (no TCP port, [design §8.3](design.md#83-sockets-not-ports)), with the API the apps already use (`/myira/api/v1/complete`, `/complete/stream`, `/describe`, `/model`, `/model/current`). The front checks each asker's ZOOMRIYA ID token, answers up to 3 members at once (a member waiting first, then one of the apps' own jobs, then overnight jobs once the box is quiet; [model-faster.md](model-faster.md) §3), lets an admin choose the model and starts `llama-server` again if it stops. `llama-server` listens on a socket only the service can open (`/run/zoomriya-model/llama.sock`), behind a key made at each start; no web page, no slots page, no prompt cache kept. Nothing asked is stored or logged, and the service can't reach the internet. It replaces the apps' own model service, so the box still loads one model, shared. The model files (Gemma 4, Apache-2.0, [Licences](licences.md)) are in `/data/models/llms` |
@@ -580,8 +581,9 @@ Successful sign-ins and refusals are recorded in the journal and shown in Log
 Center's Sign-ins.
 
 **Risky actions ask for the password again**: Erase everything, Reset the
-system, Restore to this point, Shut down, turning on advanced access, adding an
-SSH key, making or removing an admin, and turning an account off. Box Desktop
+system, Restore to this point, Shut down, turning on advanced access or the
+console, adding an SSH key, making or removing an admin, and turning an
+account off. Box Desktop
 checks the password with a fresh ZOOMRIYA ID sign-in, then drops that session
 without signing out, since signing out would end every session of that
 admin's, including this desktop's and their phone's. Erase everything also
@@ -608,7 +610,8 @@ needs the setup code from the sticker.
 ## 9. What it doesn't do
 
 - **No terminal.** A command line is only through advanced access's SSH, from
-  the home network ([Design §7.1](design.md#71-advanced-access)).
+  the home network, or the console on the box's own screen (Ctrl+Alt+F2), both
+  off until an admin turns them on ([Design §7.1](design.md#71-advanced-access)).
 - **No files.** Photos and Vault keep the family's files; Box Desktop never
   shows their content, only how much space they take.
 - **No app settings, and no children's settings.** An app's settings stay

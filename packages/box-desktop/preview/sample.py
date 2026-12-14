@@ -76,6 +76,8 @@ class FakeBoxAgent(FakeAgent):
         self.fixes_until = 0.0  # Check now's security fixes, for a few seconds
         # Advanced access: off, with one key added.
         self.access_on = False
+        # The console on the box's screen (console.go): off.
+        self.console: dict[str, Any] = {"on": False, "since": None, "by": None, "tty": "tty2"}
         self.keys: list[dict[str, Any]] = [
             {"name": "Anna's laptop", "type": "ED25519", "bits": 256,
              "fingerprint": "SHA256:q8fV2mH0bWQyZ3Rk9cNnXlP1sE4uJ7aD6tY5rB2oKiM",
@@ -95,7 +97,8 @@ class FakeBoxAgent(FakeAgent):
     def access(self) -> dict[str, Any]:
         return {"on": self.access_on, "since": "2026-11-08T09:00:00Z" if self.access_on else None,
                 "by": "amma" if self.access_on else None, "keys": list(self.keys), "user": "admin",
-                "address": "zoomriya-7k2q.local", "host_key": "SHA256:Hk3vYt1Qm9wLx2Rb7cPz0sN4uE6aJ8dF5gT2yK1oWiQ"}
+                "address": "zoomriya-7k2q.local", "host_key": "SHA256:Hk3vYt1Qm9wLx2Rb7cPz0sN4uE6aJ8dF5gT2yK1oWiQ",
+                "console": dict(self.console)}
 
     def _internet(self, op: str, fields: dict[str, Any]) -> dict[str, Any]:
         state = self.internet_state
@@ -194,7 +197,7 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
                     "last_update_check": "2026-11-03T03:30:00Z", "model": "ASUS NUC 14 Pro",
                     "serial": "G6RVH40712", "debian": "13.2", "base": "13.0.0",
                     "kernel": "6.12.115+deb13.1-amd64",
-                    "advanced_access": self.access_on}
+                    "advanced_access": self.access_on or self.console["on"]}
         if op == "resources":
             return {"cpu_percent": 6.5, "memory_total_bytes": 16 << 30, "memory_used_bytes": 5 << 30,
                     # Rising and falling, so the preview's graphs move.
@@ -303,6 +306,15 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
             action = fields.get("action")
             if action in ("on", "off"):
                 self.access_on = action == "on"
+            elif action == "console-on":
+                password = fields.get("password") or ""
+                if len(password) < 8 or len(password) > 256 or ":" in password:
+                    raise AgentError("The console password must be 8 to 256 characters, without a colon.")
+                if not self.console["on"]:
+                    self.console = {"on": True, "since": datetime.now(timezone.utc).isoformat(),
+                                    "by": fields.get("by", ""), "tty": "tty2"}
+            elif action == "console-off":
+                self.console = {"on": False, "since": None, "by": None, "tty": "tty2"}
             elif action == "key-add":
                 if "PRIVATE" in fields.get("key", ""):
                     raise AgentError("That's a private key. Paste the .pub file instead.")

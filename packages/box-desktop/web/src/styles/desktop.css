@@ -267,7 +267,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 /* --- The top bar: a slim strip of frosted glass over the wallpaper ------------- */
 .topbar {
   position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 500;
-  display: flex; align-items: center; padding: 0 8px;
+  display: flex; align-items: center; gap: 6px; padding: 0 8px;
   background: var(--bar-glass);
   backdrop-filter: blur(30px) saturate(1.6);
   box-shadow: inset 0 -1px 0 var(--bar-edge), 0 1px 12px rgba(0, 0, 0, 0.12);
@@ -279,7 +279,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .bar-button:hover { background: var(--hover); }
 .bar-button.on { background: var(--pressed); }
 .menu-button { min-width: 38px; }
-.divider { width: 1px; height: 16px; background: var(--hairline); margin: 0 4px; flex: none; }
+/* A phone's narrow bar: a little less room between the icons. */
+@media (max-width: 480px) { .topbar { gap: 2px; } }
+.divider { width: 1px; height: 16px; background: var(--hairline); margin: 0 2px; flex: none; }
 .tabs { flex: 1; display: flex; gap: 4px; overflow: hidden; min-width: 0; }
 .tab {
   min-height: 32px; padding: 0 12px 0 6px; border-radius: 8px; border: none; background: transparent;
@@ -288,7 +290,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .tab:hover { background: var(--hover); }
 .tab.active { background: var(--tab-active); color: var(--text); box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 3px rgba(0, 0, 0, 0.12); }
 .pill {
-  min-height: 26px; padding: 0 10px; margin-right: 6px; border-radius: 999px; border: none;
+  min-height: 26px; padding: 0 10px; border-radius: 999px; border: none;
   background: var(--warn-bg); color: var(--warn); font-size: 12px; font-weight: 600;
 }
 .pill.busy { background: var(--selected); color: var(--accent); }
@@ -296,7 +298,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   position: absolute; top: 1px; right: 1px; background: #d70015; color: #ffffff; border-radius: 999px;
   font-size: 9px; font-weight: 700; padding: 0 3px; min-width: 13px; line-height: 13px; text-align: center;
 }
-.clock { padding: 0 4px 0 8px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: pre; }
+.clock { padding: 0 4px 0 4px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: pre; }
 
 /* --- The main menu ------------------------------------------------------------- */
 .menu-body { padding: 16px; width: 552px; display: flex; flex-direction: column; gap: 14px; }
@@ -499,11 +501,25 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .lock-column { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .lock-time { color: #ffffff; font-size: 84px; font-weight: 300; letter-spacing: -0.02em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); line-height: 1; }
 .lock-date { color: rgba(255, 255, 255, 0.92); font-size: 18px; font-weight: 500; margin-bottom: 18px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); }
-.lock-card { padding: 26px 28px 18px; width: 360px; }
+.lock-card { padding: 26px 28px 18px; width: min(360px, calc(100vw - 32px)); }
 .lock-avatar { width: 64px; height: 64px; font-size: 24px; align-self: center; }
 .lock-who { font-weight: 600; font-size: 17px; text-align: center; margin-bottom: 4px; }
 .signin-place { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; overflow: auto; }
-.signin-card { width: 400px; max-width: 100%; }
+/* Sign-in and the lock screen: only what is under the card is blurred,
+   strongly, and the card is near-solid, so its words read over any picture.
+   The blur is a copy of the background inside the card (CardBlur), placed
+   where the screen's corner is, so it lines up with the page's.
+   backdrop-filter isn't used, as WebKit drawing in software (the box's own
+   screen) ignores it. */
+.signin-card { width: min(400px, calc(100vw - 32px)); }
+.blur-card { position: relative; isolation: isolate; overflow: hidden;
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--text); }
+.card-blur { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.card-blur > div { position: absolute; width: 100vw; height: 100vh; transform: scale(1.08);
+  background-size: cover; background-position: center; filter: blur(28px); }
+.card-blur::after { content: ''; position: absolute; inset: 0; background: rgba(250, 251, 253, 0.86); }
+:root.midnight .card-blur::after { background: rgba(16, 19, 30, 0.86); }
+.signin-card .lead { color: var(--text); }
 
 /* --- Finish: the web's own refinements over the native look ------------------- */
 body {

@@ -32,6 +32,8 @@ type fakeBox struct {
 	answers map[string]string
 	// What journalctl prints, whatever it's asked.
 	journal string
+	// What each command run with input was given (chpasswd's lines).
+	inputs []string
 }
 
 func newFakeBox(t *testing.T) (*Agent, *fakeBox) {
@@ -41,8 +43,14 @@ func newFakeBox(t *testing.T) (*Agent, *fakeBox) {
 	box.write("etc/debian_version", "13.2\n")
 	box.write("proc/uptime", "93784.21 180000.00\n")
 	box.write("proc/sys/kernel/osrelease", "6.12.115+deb13.1-amd64\n")
-	agent := &Agent{Root: box.root, Run: box.run}
+	agent := &Agent{Root: box.root, Run: box.run, RunInput: box.runInput}
 	return agent, box
+}
+
+// runInput records the command and what it was given, and answers as run.
+func (b *fakeBox) runInput(input, name string, args ...string) ([]byte, error) {
+	b.inputs = append(b.inputs, input)
+	return b.run(name, args...)
 }
 
 func (b *fakeBox) write(rel, content string) {

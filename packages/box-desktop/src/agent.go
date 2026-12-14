@@ -58,7 +58,7 @@ var agentRules = map[string]Rule{
 	"held":                  {},
 	"held-release":          {Password: true},
 	"diagnostics":           {},
-	"advanced-access":       {PasswordActions: []string{"on", "key-add"}},
+	"advanced-access":       {PasswordActions: []string{"on", "key-add", "console-on"}},
 	"apps":                  {PasswordActions: []string{"restore", "remove", "install"}},
 	"pictures":              {},
 	// Choosing the drive and showing the backup key, and bringing a backup

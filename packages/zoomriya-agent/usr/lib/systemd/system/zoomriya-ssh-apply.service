@@ -1,8 +1,9 @@
 # SSH as advanced access says (design §7.1): at each start, and each time the
 # firewall is loaded again, which empties its remote_access chain. Open while
-# an admin has it on, shut otherwise.
+# an admin has it on, shut otherwise. The console on the box's screen too:
+# admin's console password and tty2's sign-in while it's on, neither otherwise.
 [Unit]
-Description=ZOOMRIYA advanced access, as set
+Description=ZOOMRIYA advanced access and console, as set
 Documentation=https://github.com/zoomriya/zoomriya-os/blob/main/docs/design.md#71-advanced-access
 After=nftables.service local-fs.target
 PartOf=nftables.service

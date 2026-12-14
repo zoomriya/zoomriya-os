@@ -1,12 +1,14 @@
 <script lang="ts">
 	// Control Panel › Advanced access (access.py): SSH for the box's admins, by
-	// key only, from the home network only; off unless an admin turns it on.
+	// key only, from the home network only; and the console on the box's own
+	// screen, with a password of its own. Each off unless an admin turns it on.
 	import { ask, type Answer } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
 	import { day } from '../lib/format';
 	import { _, fill } from '../lib/i18n.svelte';
 	import Group from '../components/Group.svelte';
 	import Row from '../components/Row.svelte';
+	import ConsolePassword from './ConsolePassword.svelte';
 	import KeysFromUsb from './KeysFromUsb.svelte';
 	import PasteKey from './PasteKey.svelte';
 
@@ -15,6 +17,7 @@
 	let problem = $state('');
 	let busy = $state(false);
 	const keys = $derived((access?.keys ?? []) as Answer[]);
+	const consoleOn = $derived(!!access?.console?.on);
 
 	async function load(): Promise<void> {
 		try {
@@ -48,6 +51,20 @@
 		});
 	}
 
+	async function consoleOff(): Promise<void> {
+		busy = true;
+		try {
+			await ask('advanced-access', { action: 'console-off' });
+			changed();
+		} catch (e) {
+			problem = (e as Error).message;
+		} finally {
+			busy = false;
+		}
+	}
+
+	const consolePassword = (changing: boolean) => desk.sheet(ConsolePassword, { changing, done: changed });
+
 	async function removeKey(key: Answer): Promise<void> {
 		try {
 			await ask('advanced-access', { action: 'key-remove', fingerprint: key.fingerprint });
@@ -72,6 +89,24 @@
 			<Group title={_('Advanced access')} icon="terminal" lead={_('SSH, for admins who want a command line.')}>
 				<Row big icon="lock" title={_('Off')} sub={keys.length ? _('No one can sign in over SSH.') : _('Add a key first.')}>
 					{#snippet ends()}<button class="primary" disabled={!keys.length} onclick={turnOn}>{_('Turn on')}</button>{/snippet}
+				</Row>
+			</Group>
+		{/if}
+		<!-- The console on the box's own screen: a text sign-in on tty2. -->
+		{#if consoleOn}
+			<Group attention>
+				<Row big icon="keyboard" role="warn" title={_('Console is on')}
+					sub={fill(_('At the box, press Ctrl+Alt+F2 and sign in as {user}. Ctrl+Alt+F1 goes back.'), { user: 'admin' })}>
+					{#snippet ends()}
+						<button onclick={() => consolePassword(true)} disabled={busy}>{_('Change password')}</button>
+						<button class="primary" onclick={consoleOff} disabled={busy}>{_('Turn off')}</button>
+					{/snippet}
+				</Row>
+			</Group>
+		{:else}
+			<Group title={_("Console on the box's screen")} icon="keyboard" lead={_('A text sign-in at the box, for when the network is down.')}>
+				<Row big icon="lock" title={_('Off')} sub={_('No one can sign in at the box.')}>
+					{#snippet ends()}<button class="primary" onclick={() => consolePassword(false)}>{_('Turn on')}</button>{/snippet}
 				</Row>
 			</Group>
 		{/if}
@@ -102,7 +137,8 @@
 		<Group title={_('Good to know')} icon="alert">
 			<Row icon="maintenance" title={_('Changes by hand are yours')} sub={_('Updates and restores may undo them.')} />
 			<Row icon="router" title={_('Home network only')} sub={_('Never from the internet or ZOOMRIYA Connect.')} />
-			<Row icon="reset" title={_('Reset removes the keys')} sub={_('Resetting the box turns this off and removes the keys.')} />
+			<Row icon="keyboard" title={_('Console: at the box only')} sub={_('Its password never works over the network.')} />
+			<Row icon="reset" title={_('Reset removes the keys')} sub={_('Resetting the box turns both off and removes the keys.')} />
 		</Group>
 	{/if}
 	{#if problem}<p class="error">{problem}</p>{/if}

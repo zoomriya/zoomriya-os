@@ -83,7 +83,8 @@ type Request struct {
 	Include []string `json:"include,omitempty"`
 	Note    *string  `json:"note,omitempty"`
 	// advanced-access: Action "on", "off", "key-add" (Key, a public key, and
-	// Name), "key-remove" (Fingerprint) or "usb-keys".
+	// Name), "key-remove" (Fingerprint), "usb-keys", "console-on" (Password,
+	// the console's own) or "console-off".
 	// pictures: Action "usb", or "read" (Device and Name, the picture's place
 	// on that stick).
 	// backups: no Action for the backup's state; "drives"; "setup" (Device);
@@ -338,7 +339,7 @@ func (a *Agent) status() (Response, error) {
 		"last_update_check":    a.modified("var/lib/apt/periodic/unattended-upgrades-stamp"),
 		"restore_points":       points,
 		"always_on":            a.alwaysOn(),
-		"advanced_access":      a.accessIsOn() != nil,
+		"advanced_access":      a.anyAccessOn(),
 	}, nil
 }
 

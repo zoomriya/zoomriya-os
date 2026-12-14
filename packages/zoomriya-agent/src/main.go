@@ -18,7 +18,7 @@
 // `zoomriya-agent watch` writes the notifications (watch.go); `zoomriya-agent
 // release-holds` lets go of the holds a restore left once Debian has a newer
 // fix (holds.go); `zoomriya-agent ssh-apply` opens or closes SSH as advanced
-// access says (access.go); `zoomriya-agent app-job install DEVICE FILE BY`
+// access says (access.go), and the console on the box's screen (console.go); `zoomriya-agent app-job install DEVICE FILE BY`
 // installs an app from a USB stick (apps.go); `zoomriya-agent backup-job
 // run|restore` makes a backup or brings one back (backuprun.go).
 package main

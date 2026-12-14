@@ -56,8 +56,13 @@ func defaultPrefs() Prefs {
 		"dock":          []any{},
 		"shortcuts":     []any{},
 		"notifications": map[string]any{"off": []any{}, "read_until": ""},
+		// The widgets' first card: the tab last shown (Widgets.svelte).
+		"widget_tab": "health",
 	}
 }
+
+// widgetTabs: the tabs of the widgets' first card.
+var widgetTabs = []string{"health", "cpu", "network"}
 
 type Store struct {
 	Folder string
@@ -100,6 +105,9 @@ func checkPrefs(saved map[string]any) Prefs {
 	prefs["shortcuts"] = uniqueMatching(prefs["shortcuts"], shortcut, ShortcutsMax)
 	if h, _ := prefs["handed"].(string); h != "right" && h != "left" {
 		prefs["handed"] = "right"
+	}
+	if t, _ := prefs["widget_tab"].(string); !slices.Contains(widgetTabs, t) {
+		prefs["widget_tab"] = "health"
 	}
 	if _, ok := prefs["keyboard"].(string); !ok {
 		prefs["keyboard"] = ""

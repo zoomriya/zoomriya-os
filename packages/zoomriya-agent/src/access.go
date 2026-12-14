@@ -114,7 +114,9 @@ func (a *Agent) saveKeys(keys []AccessKey) error {
 
 // advancedAccess: no action for how it is; "on", "off"; "key-add" (Key and
 // Name), "key-remove" (Fingerprint); "usb-keys" reads the keys on the USB
-// sticks plugged in, to add with key-add.
+// sticks plugged in, to add with key-add; "console-on" (Password, the
+// console's own) and "console-off" for the console on the box's screen
+// (console.go).
 func (a *Agent) advancedAccess(req Request) (Response, error) {
 	str := func(p *string) string {
 		if p == nil {
@@ -190,6 +192,10 @@ func (a *Agent) advancedAccess(req Request) (Response, error) {
 			return nil, err
 		}
 		return a.accessStatus(), nil
+	case "console-on":
+		return a.consoleTurnOn(req)
+	case "console-off":
+		return a.consoleTurnOff(req)
 	case "usb-keys":
 		found, err := a.usbKeys()
 		if err != nil {
@@ -197,7 +203,7 @@ func (a *Agent) advancedAccess(req Request) (Response, error) {
 		}
 		return Response{"found": found}, nil
 	}
-	return nil, refuse("Turn advanced access on or off, or add or remove a key?")
+	return nil, refuse("Turn advanced access or the console on or off, or add or remove a key?")
 }
 
 // keyName: what the admin typed, else the key's comment, else its type; on
@@ -271,6 +277,11 @@ func (a *Agent) accessStatus() Response {
 	if on := a.accessIsOn(); on != nil {
 		resp["on"], resp["since"], resp["by"] = true, on.Since, on.By
 	}
+	console := Response{"on": false, "since": nil, "by": nil, "tty": consoleTTY}
+	if on := a.consoleIsOn(); on != nil {
+		console["on"], console["since"], console["by"] = true, on.Since, on.By
+	}
+	resp["console"] = console
 	return resp
 }
 
@@ -347,12 +358,19 @@ func (a *Agent) closeSSH() error {
 }
 
 // sshApply puts SSH as advanced access says: at each start and each firewall
-// reload (zoomriya-ssh-apply.service), which empties remote_access.
+// reload (zoomriya-ssh-apply.service), which empties remote_access; and the
+// console on the box's screen as it says (console.go).
 func (a *Agent) sshApply() error {
+	var err error
 	if a.accessIsOn() != nil {
-		return a.openSSH()
+		err = a.openSSH()
+	} else {
+		err = a.closeSSH()
 	}
-	return a.closeSSH()
+	if cerr := a.consoleApply(); err == nil {
+		err = cerr
+	}
+	return err
 }
 
 func sshApplyJob() int {
@@ -363,12 +381,21 @@ func sshApplyJob() int {
 	return 0
 }
 
-// accessReset: Reset the system and Erase everything leave no keys and SSH off.
+// accessReset: Reset the system and Erase everything leave no keys, SSH off
+// and the console off.
 func (a *Agent) accessReset() error {
 	if err := os.RemoveAll(a.path(accessDir)); err != nil {
 		return err
 	}
+	if err := a.consoleReset(); err != nil {
+		return err
+	}
 	return a.closeSSH()
+}
+
+// anyAccessOn: SSH or the console is on, for Box Desktop's pill.
+func (a *Agent) anyAccessOn() bool {
+	return a.accessIsOn() != nil || a.consoleIsOn() != nil
 }
 
 func writeFileAtomic(path string, data []byte, mode os.FileMode) error {

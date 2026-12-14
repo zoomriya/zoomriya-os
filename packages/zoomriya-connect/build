@@ -16,6 +16,21 @@ if [ ! -f "$src/connectd/Cargo.toml" ]; then
     exit 1
 fi
 
+# Rust where rustup puts it, when the shell's PATH doesn't have it already
+# (rustup adds ~/.cargo/bin only to the shells it set up).
+if ! command -v cargo >/dev/null 2>&1; then
+    for dir in "${CARGO_HOME:-$HOME/.cargo}/bin" "$HOME/.cargo/bin"; do
+        if [ -x "$dir/cargo" ]; then
+            PATH="$dir:$PATH"
+            break
+        fi
+    done
+fi
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "zoomriya-connect: Rust's cargo isn't installed; install it with rustup (https://rustup.rs)" >&2
+    exit 1
+fi
+
 lib="$1/usr/lib/zoomriya-connect"
 mkdir -p "$lib"
 cd "$src"

@@ -143,7 +143,7 @@ func (s *Server) townsIn(w http.ResponseWriter, r *http.Request, l Listener, _ *
 	writeJSON(w, http.StatusOK, s.Places.Towns(region, r.URL.Query().Get("q")))
 }
 
-// weather: what zoomriya-weather kept, for the widget; {"state": "none"}
+// weather: what zoomriya-weather kept, for the top bar's weather; {"state": "none"}
 // before a town is chosen.
 func (s *Server) weather(w http.ResponseWriter, r *http.Request, l Listener, _ *Session) {
 	data, err := os.ReadFile(s.Places.path(weatherFile))

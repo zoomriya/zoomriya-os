@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The top bar (app.py's top_bar): the main menu, one tab per open window,
 	// a restart that's needed, notifications, the volume, the network cable,
-	// the widgets and the clock.
+	// the widgets, the weather and the clock.
 	import { onDestroy } from 'svelte';
 	import { post, get } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
@@ -14,6 +14,7 @@
 	import MyiraMark from '../components/MyiraMark.svelte';
 	import Tile from '../components/Tile.svelte';
 	import MainMenu from './MainMenu.svelte';
+	import WeatherMenu from './WeatherMenu.svelte';
 
 	let now = $state(new Date());
 	const timer = setInterval(() => (now = new Date()), 1000);
@@ -139,5 +140,6 @@
 		onclick={() => (desk.widgetsShown = !desk.widgetsShown)}>
 		<Icon name="widgets" px={20} />
 	</button>
+	<WeatherMenu />
 	<span class="clock">{topBarClock(now)}</span>
 </header>

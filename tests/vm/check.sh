@@ -656,6 +656,24 @@ check "sshd stopped" inactive "$(systemctl is-active ssh.service)"
 ssh_as admin true >/dev/null 2>&1 && fail "off: admin can't sign in" "signed in" || pass "off: admin can't sign in"
 check "remove the key" ok "$(act "{\"op\": \"advanced-access\", \"by\": \"test-admin\", \"action\": \"key-remove\", \"fingerprint\": \"$(ssh-keygen -lf "$testdir/admin.pub" | cut -d' ' -f2)\"}")"
 
+# The console on the box's screen (design §7.1): no sign-in prompt on any
+# text console at first; on, admin's console password works on tty2; off,
+# admin has no password again and tty2 is quiet.
+check "no sign-in prompt on tty2 at first" inactive "$(systemctl is-active getty@tty2.service)"
+check "no reserved sign-in prompt on tty6" inactive "$(systemctl is-active autovt@tty6.service)"
+check "admin has no password at first" '!*' "$(getent shadow admin | cut -d: -f2)"
+check "a short console password is refused" refused "$(act '{"op": "advanced-access", "by": "test-admin", "action": "console-on", "password": "short"}')"
+check "console on" ok "$(act '{"op": "advanced-access", "by": "test-admin", "action": "console-on", "password": "a long console password"}')"
+check "tty2's sign-in prompt" active "$(systemctl is-active getty@tty2.service)"
+hash=$(getent shadow admin | cut -d: -f2)
+check "admin's console password works" 1 "$(perl -e 'print crypt($ARGV[0], $ARGV[1]) eq $ARGV[1] ? 1 : 0' 'a long console password' "$hash")"
+check "SSH is still off" inactive "$(systemctl is-active ssh.service)"
+systemctl restart zoomriya-ssh-apply.service
+check "a start keeps the console's password" "$hash" "$(getent shadow admin | cut -d: -f2)"
+check "console off" ok "$(act '{"op": "advanced-access", "by": "test-admin", "action": "console-off"}')"
+check "tty2's sign-in prompt stopped" inactive "$(systemctl is-active getty@tty2.service)"
+check "off: admin has no password" '!*' "$(getent shadow admin | cut -d: -f2)"
+
 # App Center (design §6.9): it answers; with no app key on the box nothing
 # installs, and a package name that isn't one is refused. Installing from a
 # real USB stick needs one attached to the VM (scripts/test-vm.sh), later.

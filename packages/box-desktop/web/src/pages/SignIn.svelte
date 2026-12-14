@@ -6,6 +6,7 @@
 	// lets an admin back in with the setup code, at the box's own screen only.
 	import { post, Problem } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
+	import CardBlur from '../components/CardBlur.svelte';
 	import { _, fill } from '../lib/i18n.svelte';
 	import { passwordProblem } from '../lib/people';
 	import Logo from '../components/Logo.svelte';
@@ -166,7 +167,8 @@
 
 <Backdrop />
 <div class="signin-place">
-	<form class="glass-card signin-card" onsubmit={(e) => { e.preventDefault(); go(); }}>
+	<form class="glass-card blur-card signin-card" onsubmit={(e) => { e.preventDefault(); go(); }}>
+		<CardBlur />
 		<div style:align-self="center"><Logo height={22} /></div>
 		<p class="lead" style:text-align="center">{_('Sign in with your ZOOMRIYA ID')}</p>
 		{#if step !== 'recover'}

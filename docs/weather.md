@@ -7,7 +7,7 @@ brought up to date (first written 1 November 2026).
 
 Built on 16 November 2026: the service, with alerts in Canada, the US,
 Norway and 37 more European countries; the town in the first setup and
-Control Panel; the widget; Myira's answers; Family Hub's card and the
+Control Panel; the weather in Box Desktop's top bar; Myira's answers; Family Hub's card and the
 notices to every member (§11). Not built yet: alerts in the rest of the
 world (W-4), and the phone app's notifications.
 
@@ -24,7 +24,7 @@ world (W-4), and the phone app's notifications.
 | Once the town is chosen, weather is on, and the same step says so: what leaves the box (the town, never anyone's name) and to whom. It has its own switch in Security › Internet Access | Decided (16 November 2026) |
 | Alerts come from an official, free source that allows commercial use, for the family's one town only: Canada, the US, Norway and MeteoAlarm's European countries (§2). Elsewhere the forecast comes without alerts, and the box says "Weather alerts aren't available for your country yet." until we add a source for it (W-4) | Decided (16 November 2026) |
 | Alerts are checked every 10 minutes, for the one town; never every country, never another town's | Decided (16 November 2026) |
-| A Box Desktop widget shows the town's weather, so a box with no apps shows it too | Decided (16 November 2026) |
+| Box Desktop's top bar shows the town's weather, so a box with no apps shows it too | Decided (16 November 2026); moved from a widget to the top bar 13 December 2026 |
 | Temperatures in Fahrenheit for a box in the US, in Celsius everywhere else (by the box's region) | Decided (16 November 2026) |
 | Alerts reach the family three ways: Myira's answers, a notification to every member when a warning starts, and a card on Family Hub's dashboard while it lasts | Decided (16 November 2026); the three are the apps', each from what the box kept |
 | Never a member's own location: not their phone's, not Family Tracker's | Decided (1 November 2026) |
@@ -128,7 +128,7 @@ service's answer code: never the town or its coordinates.
 
 | Where | What |
 | --- | --- |
-| Box Desktop (the OS's own) | A widget: the town, now, today and tomorrow, and any active warning, with the credit and when it was fetched. On a box with no apps too |
+| Box Desktop (the OS's own) | In the top bar: the weather icon and the temperature now; its dropdown shows the town, now, today and the next two days, and any active warning, with the credit and when it was fetched. On a box with no apps too |
 | Myira | "What's the weather tomorrow?", "Is there a warning?": the forecast and alerts as typed blocks, with the credit and when it was fetched. An active warning comes first in any weather answer. With weather off: what Myira says today, the usual weather from the climate normals |
 | Notifications | Every member, when a warning starts for the town, and when it ends (watches, advisories and yellow levels are on the card without one). Not for every update of the same warning. Built in Family Hub, shown until the member presses Got it; on phones with the ZOOMRIYA phone app, later |
 | Family Hub | A card at the top of the dashboard while a warning, watch or advisory lasts: what it is, its colour level where the source has one, until when, where the official warnings are, and the credit |
@@ -147,7 +147,7 @@ Each says it is the weather service's word, with where official warnings are:
 | --- | --- |
 | No internet | The last forecast, with its time |
 | The service down, or slow | The same, and tried again later |
-| No town chosen yet | Not activated: no fetching, no file; the apps and the widget say weather isn't set up |
+| No town chosen yet | Not activated: no fetching, no file; the apps and the top bar's dropdown say weather isn't set up |
 | Weather switched off | No fetching; the apps say weather is off |
 | `zoomriya-weather` stopped | The apps read the last file; nothing else on the box depends on it: sign-in, photos, messages and backups never wait for the weather |
 | Remote access or our servers down | No effect: the box fetches directly from the weather service |
@@ -156,8 +156,8 @@ Each says it is the weather service's word, with where official warnings are:
 
 | # | Question | Options | State |
 | --- | --- | --- | --- |
-| W-1 | The list of towns shipped with the OS | GeoNames `cities1000` (every place over 1,000 people, the same list the apps use for place names), with `admin1CodesASCII` for each town's province or state, cut down to the name, province or state, country, coordinates and population: a few megabytes in the image. Searched within the chosen country, bigger towns first. Never the street map (the apps', downloaded after setup, Canada and the US only, ODbL) and never the box's internet address (often the wrong town). Credit: "Place names from GeoNames (CC BY 4.0), shortened." under the list and on the widget ([Licences](licences.md)) | Decided (16 November 2026); built: 171,939 towns, 4 MB |
-| W-2 | A box with no apps | A Box Desktop widget: the town, now, today and tomorrow, any warning | Decided (16 November 2026) |
+| W-1 | The list of towns shipped with the OS | GeoNames `cities1000` (every place over 1,000 people, the same list the apps use for place names), with `admin1CodesASCII` for each town's province or state, cut down to the name, province or state, country, coordinates and population: a few megabytes in the image. Searched within the chosen country, bigger towns first. Never the street map (the apps', downloaded after setup, Canada and the US only, ODbL) and never the box's internet address (often the wrong town). Credit: "Place names from GeoNames (CC BY 4.0), shortened." under the list and in the top bar's weather dropdown ([Licences](licences.md)) | Decided (16 November 2026); built: 171,939 towns, 4 MB |
+| W-2 | A box with no apps | Box Desktop's top bar: the weather icon and temperature; the dropdown has the town, now, today and the next two days, any warning | Decided (16 November 2026) |
 | W-3 | More than one town | A family with a cottage or a child at university. One town now | Open |
 | W-4 | Alerts outside Canada and the US | Built 16 November 2026: Norway from MET Norway's MetAlerts, and MeteoAlarm's 37 other European countries (§2). The rest of the world: not available yet ("Weather alerts aren't available for your country yet."). Next: the IFRC Alert Hub once IFRC confirms its terms; or a country's own CAP feed from the WMO Register of Alerting Authorities, each checked for commercial use first. GDACS isn't used (§2). Proposed first, 16 November 2026: **MeteoAlarm** for Europe (EUMETNET, 38 national weather services' warnings, one RSS feed per country, today's and tomorrow's read separately; its terms allow redistribution, commercial included, on CC BY 4.0's terms, with the credit "EUMETNET – MeteoAlarm" and a link to meteoalarm.org), and the **IFRC Alert Hub** for the rest of the world (official alerting authorities' CAP alerts, GraphQL at `alerthub-api.ifrc.org`, its `Alerts` query; says it is for rebroadcasters such as weather apps, but publishes no data licence: ask IFRC before we ship it). Both in CAP, read the same way as ECCC's and the NWS's, the town matched against each alert's area on the box; a hub's alerts for Canada and the US left out, and duplicates removed by CAP `identifier` and `sender`. Backups: each country's own CAP feed from the WMO Register of Alerting Authorities | Norway and Europe built (16 November 2026); the rest of the world waits on the IFRC's terms |
 | W-5 | Celsius or Fahrenheit | Fahrenheit in the US; Celsius everywhere else | Decided (16 November 2026) |
@@ -168,7 +168,7 @@ Each says it is the weather service's word, with where official warnings are:
    switch in Security › Internet Access. Built 16 November 2026.
 2. The town in the first setup and in Control Panel. Built 16 November 2026.
 3. NWS, then MET Norway. Built 16 November 2026.
-4. The Box Desktop widget. Built 16 November 2026.
+4. Box Desktop's weather: built 16 November 2026 as a widget, moved to the top bar with a dropdown 13 December 2026.
 5. The apps: Myira's answers, Family Hub's card and the notices to every
    member. Built 16 November 2026; the phone app's notifications come with
    the phone app.
@@ -186,7 +186,7 @@ Each says it is the weather service's word, with where official warnings are:
 | Alerts in Norway and Europe | `packages/zoomriya-weather/src/europe.go` (MetAlerts, MeteoAlarm) |
 | Family Hub's card and the notices: a warning starting and ending, kept for every member until they press Got it, never for each update of the same warning | zoomriya-apps: the box service's `app/weather.py` (`GET /box/api/v1/weather`, `POST /box/api/v1/weather/read`), Family Hub's `WeatherAlerts.svelte` |
 | `town-set`, and the town in `setup-status`; another country forgets the town | The agent's `town.go` |
-| The town search, the Town step, Control Panel's Town row, the widget | Box Desktop's `towns.go` (`GET /api/places/towns`, `GET /api/weather`), `Setup.svelte`, `Language.svelte`, `WeatherWidget.svelte` |
+| The town search, the Town step, Control Panel's Town row, the top bar's weather | Box Desktop's `towns.go` (`GET /api/places/towns`, `GET /api/weather`), `Setup.svelte`, `Language.svelte`, `WeatherMenu.svelte` |
 | Reading the file in the apps | zoomriya-apps: `zoomriya_common.box_weather`; Myira's `app/answers/weather.py` |
 
 `weather.json`'s fields: `version` (1), `state` (`ok`, `stale`, `waiting`,
