@@ -284,6 +284,40 @@ func (s *Server) screenPower(w http.ResponseWriter, r *http.Request, l Listener,
 	writeJSON(w, http.StatusOK, map[string]any{"ok": s.Hardware.Power(b.On)})
 }
 
+// --- The terminal on the box's screen (the console, design §7.1) ------------
+
+// screenTerminal: the terminal window over Box Desktop, at the box's own
+// screen only and while the console is on; it signs in as admin with the
+// console's password. Never offered over the network.
+func (s *Server) screenTerminal(w http.ResponseWriter, r *http.Request, l Listener, se *Session) {
+	if l != ListenerScreen {
+		writeProblem(w, problem(http.StatusForbidden, "at_the_box"))
+		return
+	}
+	answer, p := s.Agent.Ask(se.Login().Member.Username, "advanced-access", nil)
+	if p != nil {
+		writeProblem(w, p)
+		return
+	}
+	if console, _ := answer["console"].(map[string]any); console == nil || console["on"] != true {
+		writeProblem(w, problem(http.StatusConflict, "console_off"))
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": s.Hardware.Terminal(true)})
+}
+
+// screenTerminalClose: every terminal window closed. Asked by the screen's
+// page whenever no admin is at the desktop (signed out, locked, started
+// again), so a terminal never stays over the sign-in or the lock screen.
+func (s *Server) screenTerminalClose(w http.ResponseWriter, r *http.Request, l Listener, _ *Session) {
+	if l != ListenerScreen {
+		writeProblem(w, problem(http.StatusForbidden, "at_the_box"))
+		return
+	}
+	s.Hardware.Terminal(false)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
 // --- The family's own background --------------------------------------------
 
 // boxPictureSave: a picture on a USB stick, as the agent made it a JPEG,

@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const usage = `zoomriya-bench all | load N | heat [minutes] | model | cold`
+const usage = `zoomriya-bench all | load N | heat [minutes] | model [files] | cold`
 
 type bench struct {
 	services Services
@@ -84,7 +84,8 @@ func main() {
 		}
 		err = b.heat(ctx, time.Duration(max(1, minutes))*time.Minute)
 	case "model":
-		err = b.model(ctx)
+		// "model files": only the model files, not the service's settings.
+		err = b.model(ctx, len(os.Args) > 2 && os.Args[2] == "files")
 	case "cold":
 		err = b.cold(ctx)
 	default:
@@ -139,7 +140,7 @@ func (b *bench) all(ctx context.Context) error {
 	if err := b.cold(ctx); err != nil {
 		return err
 	}
-	for _, n := range []int{1, 3, 5, 10} {
+	for _, n := range append(append([]int{}, FamilySizes...), 10) {
 		if n > len(b.members) {
 			b.log("%d at once: skipped, only %d test members", n, len(b.members))
 			continue
@@ -148,7 +149,7 @@ func (b *bench) all(ctx context.Context) error {
 			return err
 		}
 	}
-	if err := b.model(ctx); err != nil {
+	if err := b.model(ctx, false); err != nil {
 		return err
 	}
 	return b.heat(ctx, 30*time.Minute)
@@ -209,9 +210,41 @@ var Variants = []Variant{
 	{"slots-6-f16", []string{"ZOOMRIYA_MODEL_SLOTS=6", "ZOOMRIYA_MODEL_CACHE=f16"}},
 	{"slots-6-ctx-32k", []string{"ZOOMRIYA_MODEL_SLOTS=6", "ZOOMRIYA_MODEL_CONTEXT=32768"}},
 	{"cpu-only", []string{"ZOOMRIYA_MODEL_GPU_LAYERS=0"}},
-	// The model's drafter (S-1; drafter-<model file> must be installed).
-	{"draft-1", []string{"ZOOMRIYA_MODEL_DRAFT=1"}},
-	{"draft-2", []string{"ZOOMRIYA_MODEL_DRAFT=2"}},
+}
+
+// FamilySizes: how many ask at once, for each size of family the box is for
+// (two to six people) and one alone; 10 once more in "all", above the range.
+var FamilySizes = []int{1, 2, 3, 4, 5, 6}
+
+const (
+	modelDir    = "/data/models/llms"
+	modelChoice = "/var/lib/zoomriya-model/model.json" // zoomriya-model's saved choice
+)
+
+// FileVariants: each model file in dir (H-4: E2B and E4B, Q4_K_M, QAT Q4_0,
+// UD-Q4_K_XL…) with the service's own settings, then with its drafter 1 and
+// 2 ahead where drafter-<file> is beside it (S-1). Vision and drafter files
+// are not models of their own.
+func FileVariants(dir string) []Variant {
+	entries, _ := os.ReadDir(dir)
+	var out []Variant
+	for _, e := range entries {
+		name := e.Name()
+		if e.IsDir() || !strings.HasSuffix(name, ".gguf") ||
+			strings.HasPrefix(name, "mmproj-") || strings.HasPrefix(name, "drafter-") {
+			continue
+		}
+		file := "ZOOMRIYA_MODEL_FILE=" + name
+		short := strings.TrimSuffix(name, ".gguf")
+		// Without its drafter, said so: the service drafts 2 ahead by default.
+		out = append(out, Variant{"file-" + short, []string{file, "ZOOMRIYA_MODEL_DRAFT=0"}})
+		if _, err := os.Stat(filepath.Join(dir, "drafter-"+name)); err == nil {
+			out = append(out,
+				Variant{"file-" + short + "-draft-1", []string{file, "ZOOMRIYA_MODEL_DRAFT=1"}},
+				Variant{"file-" + short + "-draft-2", []string{file, "ZOOMRIYA_MODEL_DRAFT=2"}})
+		}
+	}
+	return out
 }
 
 const dropIn = "/run/systemd/system/zoomriya-model.service.d/zoomriya-bench.conf"
@@ -226,15 +259,29 @@ func DropIn(v Variant) string {
 	return b.String()
 }
 
-// model: each variant, 1 and 3 at once (T-5, T-7); the service's own
-// settings again at the end.
-func (b *bench) model(ctx context.Context) error {
+// model: each variant, 1 to 6 at once (T-5, T-7), and the 10 questions one
+// by one with their answers kept (the 10 rule checks, read by a person); the
+// service's own settings again at the end.
+func (b *bench) model(ctx context.Context, filesOnly bool) error {
+	// An admin's choice of model would win over each variant's file: set
+	// aside while the variants run, back at the end.
+	setAside := os.Rename(modelChoice, modelChoice+".bench") == nil
+	if setAside {
+		b.log("The admin's choice of model set aside until the end")
+	}
 	defer func() {
+		if setAside {
+			_ = os.Rename(modelChoice+".bench", modelChoice)
+		}
 		_ = os.Remove(dropIn)
 		_ = restartModel(context.Background())
 	}()
 	results := map[string]map[string]Summary{}
-	for _, v := range Variants {
+	variants := append(append([]Variant{}, Variants...), FileVariants(modelDir)...)
+	if filesOnly {
+		variants = FileVariants(modelDir)
+	}
+	for _, v := range variants {
 		if err := os.MkdirAll(filepath.Dir(dropIn), 0o755); err != nil {
 			return err
 		}
@@ -249,15 +296,40 @@ func (b *bench) model(ctx context.Context) error {
 			continue
 		}
 		results[v.Name] = map[string]Summary{}
-		for _, n := range []int{1, min(3, len(b.members))} {
+		for _, n := range FamilySizes {
+			if n > len(b.members) {
+				break
+			}
 			s, err := b.load(ctx, n, "model-"+v.Name)
 			if err != nil {
 				return err
 			}
 			results[v.Name][strconv.Itoa(n)] = s
 		}
+		if err := b.answers(ctx, "answers-"+v.Name); err != nil {
+			return err
+		}
 	}
 	b.save("model.json", results)
+	return nil
+}
+
+// answers: the first test member asks each question in turn, alone, so the
+// answers can be compared between model files; saved as <name>.json.
+func (b *bench) answers(ctx context.Context, name string) error {
+	token, err := b.services.signIn(ctx, b.members[0])
+	if err != nil {
+		return err
+	}
+	all := make([]Asked, 0, len(Questions))
+	for _, q := range Questions {
+		a := b.services.ask(ctx, token, q)
+		a.Member = b.members[0].Username
+		all = append(all, a)
+	}
+	s := Summarise(all)
+	b.save(name+".json", map[string]any{"summary": s, "asked": all})
+	b.log("%s: 10 questions one by one, %.1f pieces/s, %d failed", name, s.AveragePerSec, s.Failed)
 	return nil
 }
 

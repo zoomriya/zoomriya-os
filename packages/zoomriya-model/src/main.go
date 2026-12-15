@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -60,10 +61,18 @@ type Config struct {
 	// (Vulkan): all of them by default; 0 keeps the model on the CPU. With
 	// no graphics chip llama.cpp uses the CPU whatever this says.
 	GPULayers int
+	// Chip: the box has a graphics chip llama.cpp can use and the model's
+	// layers go to it; GraphicsMemory: the memory set aside for that chip
+	// (the M6 gives its Radeon 760M 6 GB of its 16), 0 when unknown.
+	Chip           bool
+	GraphicsMemory int64
+	// HostMemory: what this service may use of the box's own memory (its
+	// cgroup's limit, at most the box's memory less 2 GB for the rest).
+	HostMemory int64
 	// Preload: load the chosen model at start, so the first answer is quick.
 	Preload bool
 	// Draft: words the model's own drafter guesses ahead (MTP, S-1), when
-	// one is installed beside the model (DrafterFor); 0: no drafter.
+	// one is installed for the model (DrafterFor); 0: no drafter.
 	Draft int
 }
 
@@ -84,8 +93,12 @@ func configFromEnv() Config {
 		gpu = 99
 	}
 	// The box's own settings for its memory and chip (H-5); each one can
-	// still be set in the environment.
-	fit := settingsFor(memoryBytes("/proc/meminfo"), gpu > 0)
+	// still be set in the environment. The memory set aside for the
+	// graphics chip counts: the OS doesn't see it, the model's layers use it.
+	chip := gpu > 0 && renderNode("/dev/dri")
+	graphics := graphicsMemory("/sys/class/drm")
+	total := memoryBytes("/proc/meminfo")
+	fit := settingsFor(total+graphics, chip)
 	slots, err := strconv.Atoi(env("ZOOMRIYA_MODEL_SLOTS", strconv.Itoa(fit.Slots)))
 	if err != nil || slots < 1 || slots > 16 {
 		slots = fit.Slots
@@ -94,31 +107,35 @@ func configFromEnv() Config {
 	if err != nil || members < 1 {
 		members = fit.Members
 	}
-	// Off until the M6 shows it faster with 3 people asking (model-faster.md §6.1).
-	draft, err := strconv.Atoi(env("ZOOMRIYA_MODEL_DRAFT", "0"))
+	// Two words ahead: the fastest on the M6's graphics chip, alone and with
+	// 6 asking at once (real-box test, 14 December 2026).
+	draft, err := strconv.Atoi(env("ZOOMRIYA_MODEL_DRAFT", "2"))
 	if err != nil || draft < 0 || draft > 4 {
-		draft = 0
+		draft = 2
 	}
 	cache := env("ZOOMRIYA_MODEL_CACHE", "q8_0")
 	if cache != "q8_0" && cache != "f16" {
 		cache = "q8_0"
 	}
 	return Config{
-		Socket:       env("ZOOMRIYA_MODEL_SOCKET", localhttp.SocketPath("model.sock")),
-		IDAPI:        env("ZOOMRIYA_ID_URL", "unix:id.sock:/id/api/v1"),
-		ModelsDir:    env("ZOOMRIYA_MODEL_DIR", "/data/models/llms"),
-		DefaultModel: env("ZOOMRIYA_MODEL_FILE", "gemma-4-E2B-it-Q4_K_M.gguf"),
-		StateDir:     env("ZOOMRIYA_MODEL_STATE", "/var/lib/zoomriya-model"),
-		Server:       env("ZOOMRIYA_MODEL_SERVER", "/usr/lib/zoomriya-model/llama-server"),
-		ServerSocket: env("ZOOMRIYA_MODEL_SERVER_SOCKET", "/run/zoomriya-model/llama.sock"),
-		Context:      context,
-		Slots:        slots,
-		Members:      min(members, slots),
-		Cache:        cache,
-		Lock:         env("ZOOMRIYA_MODEL_MLOCK", "true") != "false",
-		GPULayers:    gpu,
-		Preload:      env("ZOOMRIYA_MODEL_PRELOAD", "true") != "false",
-		Draft:        draft,
+		Socket:         env("ZOOMRIYA_MODEL_SOCKET", localhttp.SocketPath("model.sock")),
+		IDAPI:          env("ZOOMRIYA_ID_URL", "unix:id.sock:/id/api/v1"),
+		ModelsDir:      env("ZOOMRIYA_MODEL_DIR", "/data/models/llms"),
+		DefaultModel:   env("ZOOMRIYA_MODEL_FILE", "gemma-4-E2B-it-QAT-Q4_0.gguf"),
+		StateDir:       env("ZOOMRIYA_MODEL_STATE", "/var/lib/zoomriya-model"),
+		Server:         env("ZOOMRIYA_MODEL_SERVER", "/usr/lib/zoomriya-model/llama-server"),
+		ServerSocket:   env("ZOOMRIYA_MODEL_SERVER_SOCKET", "/run/zoomriya-model/llama.sock"),
+		Context:        context,
+		Slots:          slots,
+		Members:        min(members, slots),
+		Cache:          cache,
+		Lock:           env("ZOOMRIYA_MODEL_MLOCK", "true") != "false",
+		GPULayers:      gpu,
+		Chip:           chip,
+		GraphicsMemory: graphics,
+		HostMemory:     hostMemory(total, cgroupLimit("/proc/self/cgroup", "/sys/fs/cgroup")),
+		Preload:        env("ZOOMRIYA_MODEL_PRELOAD", "true") != "false",
+		Draft:          draft,
 	}
 }
 
@@ -195,6 +212,71 @@ func settingsFor(memory int64, chip bool) Fit {
 		return Fit{Slots: 8, Members: 3}
 	}
 	return Fit{Slots: 6, Members: 3}
+}
+
+// renderNode: a graphics chip llama.cpp can reach (/dev/dri/renderD*).
+func renderNode(dir string) bool {
+	nodes, _ := filepath.Glob(filepath.Join(dir, "renderD*"))
+	return len(nodes) > 0
+}
+
+var cardName = regexp.MustCompile(`^card[0-9]+$`)
+
+// graphicsMemory: the memory set aside for the graphics chips (amdgpu's
+// mem_info_vram_total), 0 when there's none or it can't be read.
+func graphicsMemory(drm string) int64 {
+	entries, _ := os.ReadDir(drm)
+	var total int64
+	for _, entry := range entries {
+		if !cardName.MatchString(entry.Name()) {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(drm, entry.Name(), "device", "mem_info_vram_total"))
+		if err != nil {
+			continue
+		}
+		if n, err := strconv.ParseInt(strings.TrimSpace(string(raw)), 10, 64); err == nil && n > 0 {
+			total += n
+		}
+	}
+	return total
+}
+
+// cgroupLimit: this service's memory limit (its unit's MemoryMax), 0 for none.
+func cgroupLimit(self, root string) int64 {
+	raw, err := os.ReadFile(self)
+	if err != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(raw), "\n") {
+		if path, ok := strings.CutPrefix(line, "0::"); ok {
+			max, err := os.ReadFile(filepath.Join(root, path, "memory.max"))
+			if err != nil {
+				return 0
+			}
+			n, err := strconv.ParseInt(strings.TrimSpace(string(max)), 10, 64)
+			if err != nil {
+				return 0 // "max": no limit
+			}
+			return n
+		}
+	}
+	return 0
+}
+
+// hostMemory: what the model may take of the box's memory: its limit, and
+// never more than the box's memory less 2 GB, which the rest of the box
+// needs (with no swap, a model that takes it all stops the box). 0: unknown.
+func hostMemory(total, limit int64) int64 {
+	const reserve = 2 << 30
+	room := int64(0)
+	if total > reserve {
+		room = total - reserve
+	}
+	if limit > 0 && (room == 0 || limit < room) {
+		return limit
+	}
+	return room
 }
 
 // memoryBytes: MemTotal from /proc/meminfo, or 0 when it can't be read.

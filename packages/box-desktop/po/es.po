@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: es\n"
 
-#: App.svelte:34
+#: App.svelte:44
 #, fuzzy
 msgid "Test build, not for families"
 msgstr "Versión de prueba, no para familias"
@@ -40,7 +40,7 @@ msgstr "Cerrar"
 msgid "Always on"
 msgstr "Siempre activo"
 
-#: components/Switch.svelte:8 tools/Access.svelte:90 tools/Access.svelte:108 tools/People.svelte:31
+#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/People.svelte:31
 #, fuzzy
 msgid "Off"
 msgstr "Desactivado"
@@ -55,7 +55,7 @@ msgstr "Ese usuario y esa contraseña no coinciden."
 msgid "Choose your own password to finish signing in."
 msgstr "Elige tu propia contraseña para entrar."
 
-#: lib/api.ts:49 pages/SignIn.svelte:183
+#: lib/api.ts:49 pages/SignIn.svelte:185
 msgid "Enter the code we sent to your email."
 msgstr ""
 
@@ -156,22 +156,26 @@ msgstr "La Box no responde. Inténtalo de nuevo en un momento."
 msgid "The box gave an answer the setup can't read."
 msgstr "La Box dio una respuesta que no se puede leer."
 
-#: lib/api.ts:71 lib/api.ts:75 tools/devices.ts:31
+#: lib/api.ts:71 lib/api.ts:76 tools/devices.ts:31
 #, fuzzy
 msgid "The box couldn't do that."
 msgstr "La Box no pudo hacerlo."
 
-#: lib/api.ts:72 pages/SignIn.svelte:194
+#: lib/api.ts:72 pages/SignIn.svelte:196
 #, fuzzy
 msgid "This works at the box's own screen only."
 msgstr "Solo en la pantalla de la caja."
 
 #: lib/api.ts:73
+msgid "Turn the terminal on first, in Control Panel › Advanced access."
+msgstr ""
+
+#: lib/api.ts:74
 #, fuzzy
 msgid "The box couldn't keep that picture."
 msgstr "La caja no pudo guardar esa imagen."
 
-#: lib/api.ts:74
+#: lib/api.ts:75
 #, fuzzy
 msgid "ZOOMRIYA ID isn't responding. Try again, or do this later."
 msgstr "ZOOMRIYA ID no responde. Reintenta o hazlo más tarde."
@@ -268,7 +272,7 @@ msgstr "Seguridad"
 msgid "Sign-in codes"
 msgstr ""
 
-#: lib/desk.svelte.ts:44 pages/Widgets.svelte:22 tools/Access.svelte:89
+#: lib/desk.svelte.ts:44 pages/Widgets.svelte:22 tools/Access.svelte:101
 #, fuzzy
 msgid "Advanced access"
 msgstr "Acceso avanzado"
@@ -323,7 +327,7 @@ msgstr "Añadir desde USB"
 msgid "By app"
 msgstr "Por app"
 
-#: lib/desk.svelte.ts:52 tools/About.svelte:35 tools/Drives.svelte:15 tools/Temperature.svelte:18
+#: lib/desk.svelte.ts:52 tools/About.svelte:35 tools/Drives.svelte:15 tools/Temperature.svelte:37
 #, fuzzy
 msgid "Temperature"
 msgstr "Temperatura"
@@ -693,12 +697,12 @@ msgstr "contacto soporte ayuda ticket número de serie teléfono correo"
 msgid "help questions faq how to troubleshoot problem"
 msgstr "ayuda preguntas faq cómo solucionar problema"
 
-#: lib/words.ts:197 tools/Network.svelte:125
+#: lib/words.ts:197 tools/Network.svelte:141
 #, fuzzy
 msgid "IP Address Assignment Method"
 msgstr "Asignación de dirección IP"
 
-#: lib/words.ts:198 tools/Network.svelte:116
+#: lib/words.ts:198 tools/Network.svelte:132
 #, fuzzy
 msgid "Wi-Fi (Wireless Network)"
 msgstr "Wi-Fi (red inalámbrica)"
@@ -848,7 +852,7 @@ msgstr "Sincronización de la hora"
 msgid "Add a person"
 msgstr "Añadir persona"
 
-#: lib/words.ts:229 pages/SignIn.svelte:179 pages/SignIn.svelte:198 tools/EditPerson.svelte:86 tools/RestoreBackup.svelte:153
+#: lib/words.ts:229 pages/SignIn.svelte:181 pages/SignIn.svelte:200 tools/EditPerson.svelte:86 tools/RestoreBackup.svelte:153
 #, fuzzy
 msgid "New password"
 msgstr "Nueva contraseña"
@@ -906,23 +910,23 @@ msgstr ""
 msgid "The family's email"
 msgstr ""
 
-#: lib/words.ts:241 tools/Access.svelte:113
+#: lib/words.ts:241 tools/Access.svelte:128
 #, fuzzy
 msgid "Keys"
 msgstr "Claves"
 
-#: lib/words.ts:242 tools/Access.svelte:120 tools/AppsUsb.svelte:54
+#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:54
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "Añadir desde una memoria USB"
 
-#: lib/words.ts:243 tools/Access.svelte:123 tools/Access.svelte:124 tools/PasteKey.svelte:18
+#: lib/words.ts:243 tools/Access.svelte:138 tools/Access.svelte:139 tools/PasteKey.svelte:18
 #, fuzzy
 msgid "Paste a key"
 msgstr "Pegar una clave"
 
-#: lib/words.ts:244 tools/Access.svelte:107
-msgid "Console on the box's screen"
+#: lib/words.ts:244 tools/Access.svelte:122
+msgid "Terminal on the box's screen"
 msgstr ""
 
 #: lib/words.ts:245 tools/Restarts.svelte:60 tools/Restarts.svelte:62
@@ -1402,7 +1406,7 @@ msgstr "Intento fallido"
 msgid "Second step"
 msgstr "Segundo paso"
 
-#: lib/words.ts:350 pages/Lock.svelte:43 pages/SignIn.svelte:175 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
+#: lib/words.ts:350 pages/Lock.svelte:45 pages/SignIn.svelte:177 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
 #, fuzzy
 msgid "Password"
 msgstr "Contraseña"
@@ -1567,12 +1571,12 @@ msgstr "Abrir {app} en un móvil u ordenador"
 msgid "Scan the code with a phone's camera, or type the address in a browser on the home network."
 msgstr "Escanea el código con la cámara del móvil o escribe la dirección en un navegador de la red de casa."
 
-#: pages/Lock.svelte:47
+#: pages/Lock.svelte:49
 #, fuzzy
 msgid "Switch account"
 msgstr "Cambiar de cuenta"
 
-#: pages/Lock.svelte:50
+#: pages/Lock.svelte:52
 #, fuzzy
 msgid "Unlock"
 msgstr "Desbloquear"
@@ -1592,7 +1596,7 @@ msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can 
 msgstr ""
 
 #: pages/MyiraPanel.svelte:19
-msgid "Myira needs her model to answer (4.4 GB)."
+msgid "Myira needs her model to answer (4.3 GB)."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:20
@@ -1680,7 +1684,7 @@ msgstr ""
 msgid "Copy from {stick}"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:336 pages/SignIn.svelte:181
+#: pages/MyiraPanel.svelte:336 pages/SignIn.svelte:183
 #, fuzzy
 msgid "Not now"
 msgstr "Ahora no"
@@ -1763,7 +1767,7 @@ msgstr "La contraseña necesita al menos {count} caracteres."
 msgid "Type the password again."
 msgstr "Escribe la contraseña de nuevo."
 
-#: pages/Setup.svelte:79 tools/ConsolePassword.svelte:25
+#: pages/Setup.svelte:79 tools/ConsolePassword.svelte:26
 #, fuzzy
 msgid "The two passwords aren't the same."
 msgstr "Las dos contraseñas no coinciden."
@@ -1800,7 +1804,7 @@ msgstr "Nombre de la Box"
 msgid "Address"
 msgstr "Dirección"
 
-#: pages/Setup.svelte:320 pages/TopBar.svelte:135 pages/TopBar.svelte:135 tools/Network.svelte:99
+#: pages/Setup.svelte:320 pages/TopBar.svelte:135 pages/TopBar.svelte:135 tools/Network.svelte:115
 #, fuzzy
 msgid "Not connected"
 msgstr "Sin conexión"
@@ -1870,7 +1874,7 @@ msgstr "Cable conectado. Obteniendo una dirección…"
 msgid "The box is on your network."
 msgstr "La Box está en tu red."
 
-#: pages/Setup.svelte:376 pages/Setup.svelte:388 tools/Network.svelte:129
+#: pages/Setup.svelte:376 pages/Setup.svelte:388 tools/Network.svelte:147
 #, fuzzy
 msgid "Router"
 msgstr "Router"
@@ -1880,7 +1884,7 @@ msgstr "Router"
 msgid "None"
 msgstr "Ninguno"
 
-#: pages/Setup.svelte:377 pages/Setup.svelte:388 tools/Network.svelte:129
+#: pages/Setup.svelte:377 pages/Setup.svelte:388 tools/Network.svelte:147
 #, fuzzy
 msgid "Name servers"
 msgstr "Servidores de nombres"
@@ -1925,17 +1929,17 @@ msgstr "Sin internet. Puedes continuar; las actualizaciones y la hora se pondrá
 msgid "Use a static address instead of the router's"
 msgstr "Usar una dirección estática en lugar de la del router"
 
-#: pages/Setup.svelte:387 tools/Network.svelte:128
+#: pages/Setup.svelte:387 tools/Network.svelte:146
 #, fuzzy
 msgid "Box's address"
 msgstr "Dirección de la Box"
 
-#: pages/Setup.svelte:387 tools/Network.svelte:128
+#: pages/Setup.svelte:387 tools/Network.svelte:146
 #, fuzzy
 msgid "Subnet mask"
 msgstr "Máscara de subred"
 
-#: pages/Setup.svelte:392 tools/Network.svelte:146
+#: pages/Setup.svelte:392 tools/Network.svelte:165
 #, fuzzy
 msgid "Use these settings"
 msgstr "Aplicar"
@@ -2016,7 +2020,7 @@ msgstr "El administrador de la Box"
 msgid "Your ZOOMRIYA ID signs in to the box and every ZOOMRIYA app. There's no other way in, so keep the password safe."
 msgstr "Tu ZOOMRIYA ID inicia sesión en la Box y en cada app de ZOOMRIYA. No hay otra forma de entrar, así que guarda bien la contraseña."
 
-#: pages/Setup.svelte:442 pages/SignIn.svelte:173 pages/SignIn.svelte:173 tools/OwnName.svelte:76
+#: pages/Setup.svelte:442 pages/SignIn.svelte:175 pages/SignIn.svelte:175 tools/OwnName.svelte:76
 #, fuzzy
 msgid "Username"
 msgstr "Usuario"
@@ -2060,7 +2064,7 @@ msgstr "Anótalo y guárdalo con los papeles de la Box, no en la Box. Lo necesit
 msgid "I've written down the setup code"
 msgstr "Ya anoté el código de configuración"
 
-#: pages/Setup.svelte:472 pages/SignIn.svelte:188 pages/SignIn.svelte:200 tools/AddPerson.svelte:75 tools/MyCodes.svelte:80 tools/RestoreBackup.svelte:127 tools/RestoreBackup.svelte:158 tools/ReviewBundle.svelte:35
+#: pages/Setup.svelte:472 pages/SignIn.svelte:190 pages/SignIn.svelte:202 tools/AddPerson.svelte:75 tools/MyCodes.svelte:80 tools/RestoreBackup.svelte:127 tools/RestoreBackup.svelte:158 tools/ReviewBundle.svelte:35
 #, fuzzy
 msgid "Back"
 msgstr "Atrás"
@@ -2070,7 +2074,7 @@ msgstr "Atrás"
 msgid "Finish"
 msgstr "Finalizar"
 
-#: pages/Setup.svelte:473 tools/AddPerson.svelte:68 tools/ConsolePassword.svelte:45
+#: pages/Setup.svelte:473 tools/AddPerson.svelte:68 tools/ConsolePassword.svelte:46
 #, fuzzy
 msgid "Next"
 msgstr "Siguiente"
@@ -2095,76 +2099,76 @@ msgstr "Reintentar"
 msgid "Remove from desktop"
 msgstr "Quitar del escritorio"
 
-#: pages/SignIn.svelte:39 pages/SignIn.svelte:39 pages/SignIn.svelte:39
+#: pages/SignIn.svelte:40 pages/SignIn.svelte:40 pages/SignIn.svelte:40
 #, fuzzy
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-#: pages/SignIn.svelte:39
+#: pages/SignIn.svelte:40
 #, fuzzy
 msgid "Let them back in"
 msgstr "Devolver el acceso"
 
-#: pages/SignIn.svelte:66
+#: pages/SignIn.svelte:67
 msgid "A new code is on its way."
 msgstr ""
 
-#: pages/SignIn.svelte:144
+#: pages/SignIn.svelte:145
 #, fuzzy
 msgid "Type the setup code and the admin's username."
 msgstr "Escribe el código de configuración y el usuario del admin."
 
-#: pages/SignIn.svelte:156
+#: pages/SignIn.svelte:157
 msgid "{name} has a new password. Sign in with it. Sign-in codes by email are off; turn them on again in Control Panel if you like."
 msgstr ""
 
-#: pages/SignIn.svelte:171
+#: pages/SignIn.svelte:173
 #, fuzzy
 msgid "Sign in with your ZOOMRIYA ID"
 msgstr "Inicia sesión con tu ZOOMRIYA ID"
 
-#: pages/SignIn.svelte:178
+#: pages/SignIn.svelte:180
 #, fuzzy
 msgid "Choose your own password. At least 8 characters."
 msgstr "Elige tu propia contraseña. Al menos 8 caracteres."
 
-#: pages/SignIn.svelte:180 pages/SignIn.svelte:199
+#: pages/SignIn.svelte:182 pages/SignIn.svelte:201
 #, fuzzy
 msgid "New password again"
 msgstr "Repite la nueva contraseña"
 
-#: pages/SignIn.svelte:183
+#: pages/SignIn.svelte:185
 msgid "We sent a 6-digit code to {address}. Enter it to sign in."
 msgstr ""
 
-#: pages/SignIn.svelte:184 pages/SignIn.svelte:185 tools/MyCodes.svelte:76 tools/MyCodes.svelte:76
+#: pages/SignIn.svelte:186 pages/SignIn.svelte:187 tools/MyCodes.svelte:76 tools/MyCodes.svelte:76
 #, fuzzy
 msgid "6-digit code"
 msgstr "Código de 6 cifras"
 
-#: pages/SignIn.svelte:186
+#: pages/SignIn.svelte:188
 msgid "Don't ask again on this device for 30 days"
 msgstr ""
 
-#: pages/SignIn.svelte:189
+#: pages/SignIn.svelte:191
 msgid "Send a new code"
 msgstr ""
 
-#: pages/SignIn.svelte:192
+#: pages/SignIn.svelte:194
 msgid "Forgot the password, or can't get to your email? Type the box's setup code: it's on the sticker, or the one you wrote down at the first setup. The admin gets a new password, and their sign-in codes by email are turned off."
 msgstr ""
 
-#: pages/SignIn.svelte:196 pages/SignIn.svelte:196
+#: pages/SignIn.svelte:198 pages/SignIn.svelte:198
 #, fuzzy
 msgid "Setup code"
 msgstr "Código de configuración"
 
-#: pages/SignIn.svelte:197 pages/SignIn.svelte:197
+#: pages/SignIn.svelte:199 pages/SignIn.svelte:199
 #, fuzzy
 msgid "The admin's username"
 msgstr "Usuario del admin"
 
-#: pages/SignIn.svelte:205
+#: pages/SignIn.svelte:207
 #, fuzzy
 msgid "Can't sign in?"
 msgstr "¿No puedes entrar?"
@@ -2179,7 +2183,7 @@ msgstr "Comprobando la biblioteca · {percent} %"
 msgid "Restart needed"
 msgstr "Reinicio necesario"
 
-#: pages/TopBar.svelte:36 tools/Access.svelte:84
+#: pages/TopBar.svelte:36 tools/Access.svelte:96
 #, fuzzy
 msgid "Advanced access is on"
 msgstr "El acceso avanzado está activado"
@@ -2219,7 +2223,7 @@ msgstr "Altavoces"
 msgid "Sound settings"
 msgstr "Ajustes de sonido"
 
-#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:136 tools/Network.svelte:99
+#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:136 tools/Network.svelte:115
 #, fuzzy
 msgid "Connected"
 msgstr "Conectado"
@@ -2315,7 +2319,7 @@ msgstr "Comprobando la Box…"
 msgid "{os} · up {time}"
 msgstr "{os} · encendida hace {time}"
 
-#: pages/Widgets.svelte:112 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39
+#: pages/Widgets.svelte:112 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39 tools/Temperature.svelte:21 tools/Temperature.svelte:21
 #, fuzzy
 msgid "Memory"
 msgstr "Memoria"
@@ -2410,7 +2414,7 @@ msgstr "Nombre"
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: tools/About.svelte:32 tools/Resources.svelte:37
+#: tools/About.svelte:32 tools/Resources.svelte:37 tools/Temperature.svelte:19 tools/Temperature.svelte:19 tools/Temperature.svelte:19
 #, fuzzy
 msgid "Processor"
 msgstr "Procesador"
@@ -2460,165 +2464,177 @@ msgstr "Kernel"
 msgid "Details"
 msgstr "Detalles"
 
-#: tools/Access.svelte:49
+#: tools/Access.svelte:50
 #, fuzzy
 msgid "Turn on advanced access?"
 msgstr "¿Activar el acceso avanzado?"
 
-#: tools/Access.svelte:49
+#: tools/Access.svelte:50
 #, fuzzy
 msgid "Keys you add get full control of the box, from your home network."
 msgstr "Las claves que añadas tienen control total de la caja, desde tu red de casa."
 
-#: tools/Access.svelte:50 tools/Access.svelte:91 tools/Access.svelte:109 tools/ConsolePassword.svelte:33 tools/EditPerson.svelte:118 tools/MyCodes.svelte:82 tools/SignInCodes.svelte:83
+#: tools/Access.svelte:51 tools/Access.svelte:103 tools/Access.svelte:124 tools/ConsolePassword.svelte:34 tools/EditPerson.svelte:118 tools/MyCodes.svelte:82 tools/SignInCodes.svelte:83
 #, fuzzy
 msgid "Turn on"
 msgstr "Activar"
 
-#: tools/Access.svelte:84
+#: tools/Access.svelte:72
+msgid "The terminal didn't open on the box's screen. Try again, or restart the box."
+msgstr ""
+
+#: tools/Access.svelte:96
 #, fuzzy
 msgid "The keys below can sign in over SSH at home."
 msgstr "Estas claves pueden entrar por SSH desde casa."
 
-#: tools/Access.svelte:85 tools/Access.svelte:102 tools/EditPerson.svelte:113 tools/EditPerson.svelte:113 tools/SignInCodes.svelte:60 tools/SignInCodes.svelte:76
+#: tools/Access.svelte:97 tools/Access.svelte:117 tools/EditPerson.svelte:113 tools/EditPerson.svelte:113 tools/SignInCodes.svelte:60 tools/SignInCodes.svelte:76
 #, fuzzy
 msgid "Turn off"
 msgstr "Desactivar"
 
-#: tools/Access.svelte:89
+#: tools/Access.svelte:101
 #, fuzzy
 msgid "SSH, for admins who want a command line."
 msgstr "SSH, para administradores que quieren una línea de comandos."
 
-#: tools/Access.svelte:90
+#: tools/Access.svelte:102
 #, fuzzy
 msgid "No one can sign in over SSH."
 msgstr "Nadie puede entrar por SSH."
 
-#: tools/Access.svelte:90
+#: tools/Access.svelte:102
 #, fuzzy
 msgid "Add a key first."
 msgstr "Añade primero una clave."
 
-#: tools/Access.svelte:98
-msgid "Console is on"
+#: tools/Access.svelte:110
+msgid "Terminal is on"
 msgstr ""
 
-#: tools/Access.svelte:99
-msgid "At the box, press Ctrl+Alt+F2 and sign in as {user}. Ctrl+Alt+F1 goes back."
-msgstr ""
-
-#: tools/Access.svelte:101
-msgid "Change password"
-msgstr ""
-
-#: tools/Access.svelte:107
-msgid "A text sign-in at the box, for when the network is down."
-msgstr ""
-
-#: tools/Access.svelte:108
-msgid "No one can sign in at the box."
+#: tools/Access.svelte:112
+msgid "Open it and sign in as {user} with its password. Locking the screen closes it."
 msgstr ""
 
 #: tools/Access.svelte:113
+msgid "Open it in Control Panel at the box's own screen, as {user} with its password."
+msgstr ""
+
+#: tools/Access.svelte:115
+msgid "Open Terminal"
+msgstr ""
+
+#: tools/Access.svelte:116
+msgid "Change password"
+msgstr ""
+
+#: tools/Access.svelte:122
+msgid "A command line in a window, at the box only."
+msgstr ""
+
+#: tools/Access.svelte:123
+msgid "No one can open it."
+msgstr ""
+
+#: tools/Access.svelte:128
 #, fuzzy
 msgid "Public keys only (.pub). Never share a private key."
 msgstr "Solo claves públicas (.pub). Nunca compartas una clave privada."
 
-#: tools/Access.svelte:116
+#: tools/Access.svelte:131
 #, fuzzy
 msgid "Added {date}"
 msgstr "Añadida el {date}"
 
-#: tools/Access.svelte:116
+#: tools/Access.svelte:131
 #, fuzzy
 msgid "Last used {date}"
 msgstr "Último uso: {date}"
 
-#: tools/Access.svelte:116
+#: tools/Access.svelte:131
 #, fuzzy
 msgid "Not used yet"
 msgstr "Aún sin usar"
 
-#: tools/Access.svelte:117 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "Quitar"
 
-#: tools/Access.svelte:120
+#: tools/Access.svelte:135
 #, fuzzy
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "Pon el archivo .pub en zoomriya/ssh de la memoria."
 
-#: tools/Access.svelte:121 tools/AppsUsb.svelte:56
+#: tools/Access.svelte:136 tools/AppsUsb.svelte:56
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "Buscar en la memoria USB"
 
-#: tools/Access.svelte:123
+#: tools/Access.svelte:138
 #, fuzzy
 msgid "From the computer you'll use."
 msgstr "Desde el ordenador que vayas a usar."
 
-#: tools/Access.svelte:128
+#: tools/Access.svelte:143
 #, fuzzy
 msgid "Connecting"
 msgstr "Conexión"
 
-#: tools/Access.svelte:130
+#: tools/Access.svelte:145
 #, fuzzy
 msgid "Command"
 msgstr "Comando"
 
-#: tools/Access.svelte:134
+#: tools/Access.svelte:149
 #, fuzzy
 msgid "The box's key"
 msgstr "Clave de la caja"
 
-#: tools/Access.svelte:134
+#: tools/Access.svelte:149
 #, fuzzy
 msgid "Check it the first time you connect."
 msgstr "Compruébala la primera vez que te conectes."
 
-#: tools/Access.svelte:137 tools/People.svelte:63
+#: tools/Access.svelte:152 tools/People.svelte:63
 #, fuzzy
 msgid "Good to know"
 msgstr "Conviene saber"
 
-#: tools/Access.svelte:138
+#: tools/Access.svelte:153
 #, fuzzy
 msgid "Changes by hand are yours"
 msgstr "Los cambios a mano son cosa tuya"
 
-#: tools/Access.svelte:138
+#: tools/Access.svelte:153
 #, fuzzy
 msgid "Updates and restores may undo them."
 msgstr "Las actualizaciones y restauraciones pueden deshacerlos."
 
-#: tools/Access.svelte:139
+#: tools/Access.svelte:154
 #, fuzzy
 msgid "Home network only"
 msgstr "Solo red de casa"
 
-#: tools/Access.svelte:139
+#: tools/Access.svelte:154
 #, fuzzy
 msgid "Never from the internet or ZOOMRIYA Connect."
 msgstr "Nunca desde internet ni por ZOOMRIYA Connect."
 
-#: tools/Access.svelte:140
-msgid "Console: at the box only"
+#: tools/Access.svelte:155
+msgid "Terminal: at the box only"
 msgstr ""
 
-#: tools/Access.svelte:140
+#: tools/Access.svelte:155
 msgid "Its password never works over the network."
 msgstr ""
 
-#: tools/Access.svelte:141
+#: tools/Access.svelte:156
 #, fuzzy
 msgid "Reset removes the keys"
 msgstr "Restablecer quita las claves"
 
-#: tools/Access.svelte:141
+#: tools/Access.svelte:156
 msgid "Resetting the box turns both off and removes the keys."
 msgstr ""
 
@@ -3068,7 +3084,7 @@ msgstr ""
 msgid "Not plugged in"
 msgstr ""
 
-#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:33 tools/SignInCodes.svelte:94
+#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/SignInCodes.svelte:94
 msgid "Change"
 msgstr ""
 
@@ -3164,40 +3180,40 @@ msgstr "Padres o tutores (uno o dos)"
 msgid "Add an adult first."
 msgstr "Primero añade un adulto."
 
-#: tools/ConsolePassword.svelte:17
+#: tools/ConsolePassword.svelte:18
 msgid "At least 8 characters."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:21
+#: tools/ConsolePassword.svelte:22
 msgid "No colons (:) in this password."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:31
-msgid "Change the console password?"
-msgstr ""
-
-#: tools/ConsolePassword.svelte:31
-msgid "Turn on the console?"
+#: tools/ConsolePassword.svelte:32
+msgid "Change the terminal password?"
 msgstr ""
 
 #: tools/ConsolePassword.svelte:32
+msgid "Turn on the terminal?"
+msgstr ""
+
+#: tools/ConsolePassword.svelte:33
 msgid "Anyone at the box with this password gets full control of it."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:40
-msgid "Change the console password"
-msgstr ""
-
-#: tools/ConsolePassword.svelte:40 tools/ConsolePassword.svelte:42
-msgid "Console password"
-msgstr ""
-
 #: tools/ConsolePassword.svelte:41
+msgid "Change the terminal password"
+msgstr ""
+
+#: tools/ConsolePassword.svelte:41 tools/ConsolePassword.svelte:43
+msgid "Terminal password"
+msgstr ""
+
+#: tools/ConsolePassword.svelte:42
 msgid "You sign in at the box as {user} with this password. Use a new one, not your ZOOMRIYA ID password."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:43
-msgid "Console password again"
+#: tools/ConsolePassword.svelte:44
+msgid "Terminal password again"
 msgstr ""
 
 #: tools/Contact.svelte:17
@@ -3916,107 +3932,107 @@ msgstr ""
 msgid "We sent a 6-digit code to {address}. Enter it to turn sign-in codes on."
 msgstr ""
 
-#: tools/Network.svelte:86
+#: tools/Network.svelte:102
 #, fuzzy
 msgid "Ethernet Status ({port})"
 msgstr "Estado de Ethernet ({port})"
 
-#: tools/Network.svelte:88
+#: tools/Network.svelte:104
 #, fuzzy
 msgid "Connection: Connected"
 msgstr "Conexión: conectada"
 
-#: tools/Network.svelte:88
+#: tools/Network.svelte:104
 #, fuzzy
 msgid "Connection: Cable unplugged"
 msgstr "Conexión: cable desconectado"
 
-#: tools/Network.svelte:90
+#: tools/Network.svelte:106
 #, fuzzy
 msgid "IPv4 Address: {address} ({how})"
 msgstr "Dirección IPv4: {address} ({how})"
 
-#: tools/Network.svelte:91
+#: tools/Network.svelte:107
 #, fuzzy
 msgid "none yet"
 msgstr "aún ninguna"
 
-#: tools/Network.svelte:92 tools/Network.svelte:126
+#: tools/Network.svelte:108 tools/Network.svelte:142
 #, fuzzy
 msgid "Static"
 msgstr "Estática"
 
-#: tools/Network.svelte:92
+#: tools/Network.svelte:108
 #, fuzzy
 msgid "Assigned by Router"
 msgstr "Asignada por el router"
 
-#: tools/Network.svelte:93
+#: tools/Network.svelte:109
 #, fuzzy
 msgid "MAC address: {mac}"
 msgstr "Dirección MAC: {mac}"
 
-#: tools/Network.svelte:102 tools/Network.svelte:123
+#: tools/Network.svelte:118 tools/Network.svelte:139
 #, fuzzy
 msgid "Configuration Details ({port})"
 msgstr "Detalles de configuración ({port})"
 
-#: tools/Network.svelte:111
+#: tools/Network.svelte:127
 #, fuzzy
 msgid "Ethernet"
 msgstr "Ethernet"
 
-#: tools/Network.svelte:112
+#: tools/Network.svelte:128
 #, fuzzy
 msgid "No network port found"
 msgstr "No se encontró ningún puerto de red"
 
-#: tools/Network.svelte:112
+#: tools/Network.svelte:128
 #, fuzzy
 msgid "The box needs a cable to the router."
 msgstr "La Box necesita un cable al router."
 
-#: tools/Network.svelte:117
+#: tools/Network.svelte:133
 #, fuzzy
 msgid "Status: Off"
 msgstr "Estado: apagado"
 
-#: tools/Network.svelte:117
+#: tools/Network.svelte:133
 #, fuzzy
 msgid "The box connects to the router by a cable."
 msgstr "La Box se conecta al router con un cable."
 
-#: tools/Network.svelte:123
+#: tools/Network.svelte:139
 #, fuzzy
 msgid "Configuration Details"
 msgstr "Detalles de configuración"
 
-#: tools/Network.svelte:124
+#: tools/Network.svelte:140
 #, fuzzy
 msgid "New settings are tried for a few minutes and revert unless kept."
 msgstr "Los ajustes nuevos se prueban unos minutos y vuelven atrás si no se conservan."
 
-#: tools/Network.svelte:125
+#: tools/Network.svelte:141
 #, fuzzy
 msgid "From the router (DHCP), or a fixed static address."
 msgstr "Del router (DHCP), o una dirección estática fija."
 
-#: tools/Network.svelte:126
+#: tools/Network.svelte:142
 #, fuzzy
 msgid "DHCP"
 msgstr "DHCP"
 
-#: tools/Network.svelte:143
+#: tools/Network.svelte:162
 #, fuzzy
 msgid "Current Address: {address}."
 msgstr "Dirección actual: {address}."
 
-#: tools/Network.svelte:143
+#: tools/Network.svelte:162
 #, fuzzy
 msgid "Reverts at {time} unless kept."
 msgstr "Vuelve atrás a las {time} si no se conserva."
 
-#: tools/Network.svelte:145
+#: tools/Network.svelte:164
 #, fuzzy
 msgid "Keep them"
 msgstr "Conservarlos"
@@ -5194,12 +5210,20 @@ msgstr "{n} discos, cada uno copia del otro"
 msgid "The OS, the apps and their data"
 msgstr "El sistema, las apps y sus datos"
 
+#: tools/Temperature.svelte:20 tools/Temperature.svelte:20 tools/Temperature.svelte:20 tools/Temperature.svelte:20
+msgid "Graphics"
+msgstr ""
+
 #: tools/Temperature.svelte:21
+msgid "Motherboard"
+msgstr ""
+
+#: tools/Temperature.svelte:40
 #, fuzzy
 msgid "This box reports no sensors."
 msgstr "Esta Box no informa de sensores."
 
-#: tools/Temperature.svelte:27
+#: tools/Temperature.svelte:46
 #, fuzzy
 msgid "Fan"
 msgstr "Ventilador"

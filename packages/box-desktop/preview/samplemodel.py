@@ -47,7 +47,7 @@ def loaded() -> bool:
 
 def current() -> dict[str, Any]:
     on = loaded()
-    return {"file": "gemma-4-E2B-it-Q4_K_M.gguf", "loaded": "gemma-4-E2B-it-Q4_K_M.gguf" if on else None, "sees": on}
+    return {"file": "gemma-4-E2B-it-QAT-Q4_0.gguf", "loaded": "gemma-4-E2B-it-QAT-Q4_0.gguf" if on else None, "sees": on}
 
 
 def pick(question: str) -> str:

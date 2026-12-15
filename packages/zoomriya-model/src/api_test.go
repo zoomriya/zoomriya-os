@@ -238,8 +238,8 @@ func TestDescribeNeedsTheVisionFile(t *testing.T) {
 }
 
 func TestAdminChoosesTheModel(t *testing.T) {
-	h := newHarness(t, "gemma-4-E2B-it-Q4_K_M.gguf", "gemma-4-E4B-it-Q4_K_M.gguf", "mmproj-gemma-4-E2B-it-BF16.gguf")
-	h.load("gemma-4-E2B-it-Q4_K_M.gguf")
+	h := newHarness(t, "gemma-4-E2B-it-QAT-Q4_0.gguf", "gemma-4-E2B-it-Q4_K_M.gguf", "mmproj-gemma-4-E2B-it-BF16.gguf")
+	h.load("gemma-4-E2B-it-QAT-Q4_0.gguf")
 	admin := h.id.token(map[string]any{"role": "admin"}, nil)
 	if w := h.do("GET", "/model", h.id.token(nil, nil), nil); w.Code != 403 {
 		t.Errorf("a member saw the models: %d", w.Code)
@@ -254,11 +254,11 @@ func TestAdminChoosesTheModel(t *testing.T) {
 	if w := h.do("PUT", "/model", admin, map[string]string{"file": "../etc/passwd"}); w.Code != 400 {
 		t.Errorf("a path out of the models' folder: %d", w.Code)
 	}
-	if w := h.do("PUT", "/model", admin, map[string]string{"file": "gemma-4-E4B-it-Q4_K_M.gguf"}); w.Code != 200 {
+	if w := h.do("PUT", "/model", admin, map[string]string{"file": "gemma-4-E2B-it-Q4_K_M.gguf"}); w.Code != 200 {
 		t.Fatalf("choose: %d %s", w.Code, w.Body)
 	}
 	h.settle()
-	if h.engine.LoadedFile() != "gemma-4-E4B-it-Q4_K_M.gguf" || h.engine.SelectedFile() != "gemma-4-E4B-it-Q4_K_M.gguf" {
+	if h.engine.LoadedFile() != "gemma-4-E2B-it-Q4_K_M.gguf" || h.engine.SelectedFile() != "gemma-4-E2B-it-Q4_K_M.gguf" {
 		t.Errorf("loaded %s, selected %s", h.engine.LoadedFile(), h.engine.SelectedFile())
 	}
 	if h.llama.stopped != 1 {
@@ -299,6 +299,8 @@ func TestEachGemmaGetsItsOwnVisionFile(t *testing.T) {
 
 func TestEachModelGetsItsOwnDrafter(t *testing.T) {
 	dir := t.TempDir()
+	DraftersDir = t.TempDir()
+	t.Cleanup(func() { DraftersDir = "/usr/share/zoomriya-model" })
 	for _, f := range []string{"gemma-4-E2B-it-Q4_K_M.gguf", "gemma-4-E2B-it-QAT-Q4_0.gguf", "drafter-gemma-4-E2B-it-Q4_K_M.gguf"} {
 		os.WriteFile(filepath.Join(dir, f), []byte("gguf"), 0o644)
 	}
@@ -307,6 +309,11 @@ func TestEachModelGetsItsOwnDrafter(t *testing.T) {
 	}
 	if got := DrafterFor(filepath.Join(dir, "gemma-4-E2B-it-QAT-Q4_0.gguf")); got != "" {
 		t.Errorf("the QAT file got another file's drafter: %q", got)
+	}
+	// The OS's drafter, when none is beside the model.
+	os.WriteFile(filepath.Join(DraftersDir, "drafter-gemma-4-E2B-it-QAT-Q4_0.gguf"), []byte("gguf"), 0o644)
+	if got := DrafterFor(filepath.Join(dir, "gemma-4-E2B-it-QAT-Q4_0.gguf")); got != filepath.Join(DraftersDir, "drafter-gemma-4-E2B-it-QAT-Q4_0.gguf") {
+		t.Errorf("the OS's drafter: %q", got)
 	}
 	e := NewEngine(Config{ModelsDir: dir, Slots: 1, Members: 1}, nil)
 	for _, option := range e.AvailableModels() {

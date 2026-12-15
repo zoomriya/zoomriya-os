@@ -65,6 +65,9 @@ type Hardware interface {
 	Pointer(speed float64, accel, natural bool) bool
 	Keyboard(layout string) bool
 	LeftHanded(left bool) bool
+	// Terminal opens the terminal window on the box's screen (the console,
+	// design §7.1), or closes every one.
+	Terminal(open bool) bool
 }
 
 // BoxHardware runs the box's own programs, in this account's session.
@@ -397,6 +400,17 @@ func (h *BoxHardware) Keyboard(layout string) bool {
 		h.swaymsg("input", "type:keyboard", "xkb_variant", variant)
 }
 
+// terminalCommand: foot, signing in as admin with the console's password
+// (su asks it; the agent sets it and takes it away). sway.conf floats it.
+const terminalCommand = "foot --app-id=zoomriya-terminal --title=Terminal -- su -l admin"
+
+func (h *BoxHardware) Terminal(open bool) bool {
+	if open {
+		return h.swaymsg("exec", terminalCommand)
+	}
+	return h.swaymsg(`[app_id="zoomriya-terminal"]`, "kill")
+}
+
 func (h *BoxHardware) LeftHanded(left bool) bool {
 	v := "disabled"
 	if left {
@@ -413,6 +427,8 @@ type FakeHardware struct {
 	muted   map[bool]bool
 	chosen  map[bool]int
 	output  Output
+	// terminal: whether the terminal window is open (tests).
+	terminal bool
 }
 
 func NewFakeHardware() *FakeHardware {
@@ -496,3 +512,9 @@ func (f *FakeHardware) Power(bool) bool                  { return true }
 func (f *FakeHardware) Pointer(float64, bool, bool) bool { return true }
 func (f *FakeHardware) Keyboard(string) bool             { return true }
 func (f *FakeHardware) LeftHanded(bool) bool             { return true }
+func (f *FakeHardware) Terminal(open bool) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.terminal = open
+	return true
+}

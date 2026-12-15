@@ -166,7 +166,7 @@ check "the model service running" active "$(systemctl is-active zoomriya-model.s
 check "the model service on its socket" "666 zoomriya-model" \
     "$(stat -c '%a %U' /run/zoomriya/model.sock 2>&1)"
 check "the model service answers" '{"status":"ok"} 200' "$(model_ask GET /health)"
-check "no model on a new box" '{"file":"gemma-4-E2B-it-Q4_K_M.gguf","loaded":null,"sees":false} 200' "$(model_ask GET /model/current)"
+check "no model on a new box" '{"file":"gemma-4-E2B-it-QAT-Q4_0.gguf","loaded":null,"sees":false} 200' "$(model_ask GET /model/current)"
 answer=$(model_ask POST /complete '{"messages": [{"role": "user", "content": "hi"}]}' 2>/tmp/model-ask.err)
 check "the model service asks for a sign-in" '{"detail":"Sign in first"} 401' "$answer"
 if [ "$answer" != '{"detail":"Sign in first"} 401' ]; then

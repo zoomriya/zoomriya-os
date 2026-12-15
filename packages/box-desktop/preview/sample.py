@@ -210,9 +210,14 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
                          "cpu_percent": 0.8, "memory_bytes": 64_000_000},
                         {"name": "Databases", "unit": "postgresql@17-main.service", "kind": "system",
                          "cpu_percent": 0.4, "memory_bytes": 120_000_000}],
-                    "fans": [{"sensor": "nct6775", "label": "CPU fan", "rpm": 1150}],
+                    # As the M6 reports them: no fan (its board's controller
+                    # runs it), and its chips' own labels.
+                    "fans": [],
                     "disks": {"read_bps": 1_200_000, "write_bps": 340_000},
-                    "temperatures": [{"sensor": "coretemp", "label": "Package id 0", "celsius": 47.0}]}
+                    "temperatures": [{"sensor": "acpitz", "label": "temp1", "celsius": 39.0},
+                                     {"sensor": "k10temp", "label": "Tctl", "celsius": 40.25},
+                                     {"sensor": "spd5118", "label": "temp1", "celsius": 36.75},
+                                     {"sensor": "amdgpu", "label": "edge", "celsius": 36.0}]}
         if op == "network":
             # The box's Wi-Fi chip, which stays off (OS-14).
             answer = super().ask(op, **fields)

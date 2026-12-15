@@ -35,7 +35,7 @@ func TestSecurity(t *testing.T) {
 {"MESSAGE":"The OS's files are as the last update left them.","_SYSTEMD_INVOCATION_ID":"a"}
 `
 	box.write("sys/module/apparmor/parameters/enabled", "Y\n")
-	box.write("sys/kernel/security/apparmor/profiles", "box-desktop (enforce)\nnvidia_modprobe (enforce)\nlsb_release (complain)\n")
+	box.write("sys/kernel/security/apparmor/profiles", "box-desktop (enforce)\nnvidia_modprobe (enforce)\nlsb_release (complain)\nbrave (unconfined)\n")
 	box.write("sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-e0e8e3e0d4c3", "\x06\x00\x00\x00\x01")
 	box.write("etc/apt/sources.list.d/debian.sources", "Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\n")
 

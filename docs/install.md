@@ -120,6 +120,5 @@ choose **Erase everything**. You will need your password and the box's setup
 code. You can also reinstall from the USB stick.
 
 A ZOOMRIYA Box comes with its setup code on a sticker. A computer you install
-yourself generates a code the first time it starts. For now, the code is
-written only to the system log; showing it during first setup is still
-planned.
+yourself makes a code the first time it starts, and the first setup shows it
+once: write it down and keep it with the box's papers.

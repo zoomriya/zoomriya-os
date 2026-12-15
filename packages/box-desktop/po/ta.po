@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: ta\n"
 
-#: App.svelte:34
+#: App.svelte:44
 #, fuzzy
 msgid "Test build, not for families"
 msgstr "சோதனைப் பதிப்பு, குடும்பங்களுக்கு அல்ல"
@@ -40,7 +40,7 @@ msgstr "மூடு"
 msgid "Always on"
 msgstr "எப்போதும் இயங்கும்"
 
-#: components/Switch.svelte:8 tools/Access.svelte:90 tools/Access.svelte:108 tools/People.svelte:31
+#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/People.svelte:31
 #, fuzzy
 msgid "Off"
 msgstr "அணைந்துள்ளது"
@@ -55,7 +55,7 @@ msgstr "அந்தப் பயனர்பெயரும் கடவுச�
 msgid "Choose your own password to finish signing in."
 msgstr "உள்நுழைய உங்கள் சொந்தக் கடவுச்சொல்லைத் தேர்வுசெய்க."
 
-#: lib/api.ts:49 pages/SignIn.svelte:183
+#: lib/api.ts:49 pages/SignIn.svelte:185
 msgid "Enter the code we sent to your email."
 msgstr ""
 
@@ -156,22 +156,26 @@ msgstr "பெட்டி பதிலளிக்கவில்லை. சற
 msgid "The box gave an answer the setup can't read."
 msgstr "பெட்டி அளித்த பதிலைப் படிக்க முடியவில்லை."
 
-#: lib/api.ts:71 lib/api.ts:75 tools/devices.ts:31
+#: lib/api.ts:71 lib/api.ts:76 tools/devices.ts:31
 #, fuzzy
 msgid "The box couldn't do that."
 msgstr "பெட்டியால் அதைச் செய்ய முடியவில்லை."
 
-#: lib/api.ts:72 pages/SignIn.svelte:194
+#: lib/api.ts:72 pages/SignIn.svelte:196
 #, fuzzy
 msgid "This works at the box's own screen only."
 msgstr "பெட்டியின் திரையில் மட்டுமே."
 
 #: lib/api.ts:73
+msgid "Turn the terminal on first, in Control Panel › Advanced access."
+msgstr ""
+
+#: lib/api.ts:74
 #, fuzzy
 msgid "The box couldn't keep that picture."
 msgstr "அந்தப் படத்தைப் பெட்டியால் சேமிக்க முடியவில்லை."
 
-#: lib/api.ts:74
+#: lib/api.ts:75
 #, fuzzy
 msgid "ZOOMRIYA ID isn't responding. Try again, or do this later."
 msgstr "ZOOMRIYA ID பதிலளிக்கவில்லை. மீண்டும் முயலுங்கள், அல்லது பிறகு செய்யுங்கள்."
@@ -268,7 +272,7 @@ msgstr "பாதுகாப்பு"
 msgid "Sign-in codes"
 msgstr ""
 
-#: lib/desk.svelte.ts:44 pages/Widgets.svelte:22 tools/Access.svelte:89
+#: lib/desk.svelte.ts:44 pages/Widgets.svelte:22 tools/Access.svelte:101
 #, fuzzy
 msgid "Advanced access"
 msgstr "மேம்பட்ட அணுகல்"
@@ -323,7 +327,7 @@ msgstr "USB இலிருந்து சேர்"
 msgid "By app"
 msgstr "செயலி வாரியாக"
 
-#: lib/desk.svelte.ts:52 tools/About.svelte:35 tools/Drives.svelte:15 tools/Temperature.svelte:18
+#: lib/desk.svelte.ts:52 tools/About.svelte:35 tools/Drives.svelte:15 tools/Temperature.svelte:37
 #, fuzzy
 msgid "Temperature"
 msgstr "வெப்பநிலை"
@@ -693,12 +697,12 @@ msgstr "தொடர்பு உதவி டிக்கெட் வரிச
 msgid "help questions faq how to troubleshoot problem"
 msgstr "உதவி கேள்விகள் எப்படி சரிசெய் சிக்கல்"
 
-#: lib/words.ts:197 tools/Network.svelte:125
+#: lib/words.ts:197 tools/Network.svelte:141
 #, fuzzy
 msgid "IP Address Assignment Method"
 msgstr "IP முகவரி ஒதுக்கும் முறை"
 
-#: lib/words.ts:198 tools/Network.svelte:116
+#: lib/words.ts:198 tools/Network.svelte:132
 #, fuzzy
 msgid "Wi-Fi (Wireless Network)"
 msgstr "Wi-Fi (கம்பியில்லா வலையமைப்பு)"
@@ -848,7 +852,7 @@ msgstr "நேர ஒத்திசைவு"
 msgid "Add a person"
 msgstr "நபரைச் சேர்"
 
-#: lib/words.ts:229 pages/SignIn.svelte:179 pages/SignIn.svelte:198 tools/EditPerson.svelte:86 tools/RestoreBackup.svelte:153
+#: lib/words.ts:229 pages/SignIn.svelte:181 pages/SignIn.svelte:200 tools/EditPerson.svelte:86 tools/RestoreBackup.svelte:153
 #, fuzzy
 msgid "New password"
 msgstr "புதிய கடவுச்சொல்"
@@ -906,23 +910,23 @@ msgstr ""
 msgid "The family's email"
 msgstr ""
 
-#: lib/words.ts:241 tools/Access.svelte:113
+#: lib/words.ts:241 tools/Access.svelte:128
 #, fuzzy
 msgid "Keys"
 msgstr "சாவிகள்"
 
-#: lib/words.ts:242 tools/Access.svelte:120 tools/AppsUsb.svelte:54
+#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:54
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "USB குச்சியிலிருந்து சேர்"
 
-#: lib/words.ts:243 tools/Access.svelte:123 tools/Access.svelte:124 tools/PasteKey.svelte:18
+#: lib/words.ts:243 tools/Access.svelte:138 tools/Access.svelte:139 tools/PasteKey.svelte:18
 #, fuzzy
 msgid "Paste a key"
 msgstr "சாவியை ஒட்டு"
 
-#: lib/words.ts:244 tools/Access.svelte:107
-msgid "Console on the box's screen"
+#: lib/words.ts:244 tools/Access.svelte:122
+msgid "Terminal on the box's screen"
 msgstr ""
 
 #: lib/words.ts:245 tools/Restarts.svelte:60 tools/Restarts.svelte:62
@@ -1402,7 +1406,7 @@ msgstr "தவறான முயற்சி"
 msgid "Second step"
 msgstr "இரண்டாவது படி"
 
-#: lib/words.ts:350 pages/Lock.svelte:43 pages/SignIn.svelte:175 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
+#: lib/words.ts:350 pages/Lock.svelte:45 pages/SignIn.svelte:177 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
 #, fuzzy
 msgid "Password"
 msgstr "கடவுச்சொல்"
@@ -1567,12 +1571,12 @@ msgstr "{app}-ஐக் கைபேசி அல்லது கணினிய
 msgid "Scan the code with a phone's camera, or type the address in a browser on the home network."
 msgstr "கைபேசிக் கேமராவால் குறியீட்டை ஸ்கேன் செய்யுங்கள், அல்லது வீட்டு வலையமைப்பில் உள்ள உலாவியில் முகவரியைத் தட்டச்சு செய்யுங்கள்."
 
-#: pages/Lock.svelte:47
+#: pages/Lock.svelte:49
 #, fuzzy
 msgid "Switch account"
 msgstr "கணக்கை மாற்று"
 
-#: pages/Lock.svelte:50
+#: pages/Lock.svelte:52
 #, fuzzy
 msgid "Unlock"
 msgstr "திற"
@@ -1592,7 +1596,7 @@ msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can 
 msgstr ""
 
 #: pages/MyiraPanel.svelte:19
-msgid "Myira needs her model to answer (4.4 GB)."
+msgid "Myira needs her model to answer (4.3 GB)."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:20
@@ -1680,7 +1684,7 @@ msgstr ""
 msgid "Copy from {stick}"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:336 pages/SignIn.svelte:181
+#: pages/MyiraPanel.svelte:336 pages/SignIn.svelte:183
 #, fuzzy
 msgid "Not now"
 msgstr "இப்போது வேண்டாம்"
@@ -1763,7 +1767,7 @@ msgstr "கடவுச்சொல்லுக்குக் குறைந�
 msgid "Type the password again."
 msgstr "கடவுச்சொல்லை மீண்டும் உள்ளிடுங்கள்."
 
-#: pages/Setup.svelte:79 tools/ConsolePassword.svelte:25
+#: pages/Setup.svelte:79 tools/ConsolePassword.svelte:26
 #, fuzzy
 msgid "The two passwords aren't the same."
 msgstr "இரண்டு கடவுச்சொற்களும் ஒன்றாக இல்லை."
@@ -1800,7 +1804,7 @@ msgstr "பெட்டியின் பெயர்"
 msgid "Address"
 msgstr "முகவரி"
 
-#: pages/Setup.svelte:320 pages/TopBar.svelte:135 pages/TopBar.svelte:135 tools/Network.svelte:99
+#: pages/Setup.svelte:320 pages/TopBar.svelte:135 pages/TopBar.svelte:135 tools/Network.svelte:115
 #, fuzzy
 msgid "Not connected"
 msgstr "இணைக்கப்படவில்லை"
@@ -1870,7 +1874,7 @@ msgstr "கம்பி இணைந்தது. முகவரியைப்
 msgid "The box is on your network."
 msgstr "பெட்டி உங்கள் வலையமைப்பில் உள்ளது."
 
-#: pages/Setup.svelte:376 pages/Setup.svelte:388 tools/Network.svelte:129
+#: pages/Setup.svelte:376 pages/Setup.svelte:388 tools/Network.svelte:147
 #, fuzzy
 msgid "Router"
 msgstr "திசைவி"
@@ -1880,7 +1884,7 @@ msgstr "திசைவி"
 msgid "None"
 msgstr "இல்லை"
 
-#: pages/Setup.svelte:377 pages/Setup.svelte:388 tools/Network.svelte:129
+#: pages/Setup.svelte:377 pages/Setup.svelte:388 tools/Network.svelte:147
 #, fuzzy
 msgid "Name servers"
 msgstr "பெயர் சேவையகங்கள்"
@@ -1925,17 +1929,17 @@ msgstr "இணையம் இல்லை. தொடரலாம்; இணை�
 msgid "Use a static address instead of the router's"
 msgstr "திசைவியின் முகவரிக்குப் பதிலாக நிலையான முகவரியைப் பயன்படுத்து"
 
-#: pages/Setup.svelte:387 tools/Network.svelte:128
+#: pages/Setup.svelte:387 tools/Network.svelte:146
 #, fuzzy
 msgid "Box's address"
 msgstr "பெட்டியின் முகவரி"
 
-#: pages/Setup.svelte:387 tools/Network.svelte:128
+#: pages/Setup.svelte:387 tools/Network.svelte:146
 #, fuzzy
 msgid "Subnet mask"
 msgstr "சப்நெட் மாஸ்க்"
 
-#: pages/Setup.svelte:392 tools/Network.svelte:146
+#: pages/Setup.svelte:392 tools/Network.svelte:165
 #, fuzzy
 msgid "Use these settings"
 msgstr "பயன்படுத்து"
@@ -2016,7 +2020,7 @@ msgstr "பெட்டியின் நிர்வாகி"
 msgid "Your ZOOMRIYA ID signs in to the box and every ZOOMRIYA app. There's no other way in, so keep the password safe."
 msgstr "உங்கள் ZOOMRIYA ID பெட்டியிலும் ஒவ்வொரு ZOOMRIYA செயலியிலும் உள்நுழைய வைக்கும். வேறு வழி இல்லை; எனவே கடவுச்சொல்லைப் பத்திரமாக வைத்திருங்கள்."
 
-#: pages/Setup.svelte:442 pages/SignIn.svelte:173 pages/SignIn.svelte:173 tools/OwnName.svelte:76
+#: pages/Setup.svelte:442 pages/SignIn.svelte:175 pages/SignIn.svelte:175 tools/OwnName.svelte:76
 #, fuzzy
 msgid "Username"
 msgstr "பயனர்பெயர்"
@@ -2060,7 +2064,7 @@ msgstr "எழுதி, பெட்டியின் ஆவணங்களு
 msgid "I've written down the setup code"
 msgstr "அமைப்புக் குறியீட்டை எழுதி வைத்துவிட்டேன்"
 
-#: pages/Setup.svelte:472 pages/SignIn.svelte:188 pages/SignIn.svelte:200 tools/AddPerson.svelte:75 tools/MyCodes.svelte:80 tools/RestoreBackup.svelte:127 tools/RestoreBackup.svelte:158 tools/ReviewBundle.svelte:35
+#: pages/Setup.svelte:472 pages/SignIn.svelte:190 pages/SignIn.svelte:202 tools/AddPerson.svelte:75 tools/MyCodes.svelte:80 tools/RestoreBackup.svelte:127 tools/RestoreBackup.svelte:158 tools/ReviewBundle.svelte:35
 #, fuzzy
 msgid "Back"
 msgstr "பின்செல்"
@@ -2070,7 +2074,7 @@ msgstr "பின்செல்"
 msgid "Finish"
 msgstr "முடி"
 
-#: pages/Setup.svelte:473 tools/AddPerson.svelte:68 tools/ConsolePassword.svelte:45
+#: pages/Setup.svelte:473 tools/AddPerson.svelte:68 tools/ConsolePassword.svelte:46
 #, fuzzy
 msgid "Next"
 msgstr "அடுத்து"
@@ -2095,76 +2099,76 @@ msgstr "மீண்டும் முயல்"
 msgid "Remove from desktop"
 msgstr "டெஸ்க்டாப்பிலிருந்து நீக்கு"
 
-#: pages/SignIn.svelte:39 pages/SignIn.svelte:39 pages/SignIn.svelte:39
+#: pages/SignIn.svelte:40 pages/SignIn.svelte:40 pages/SignIn.svelte:40
 #, fuzzy
 msgid "Sign in"
 msgstr "உள்நுழை"
 
-#: pages/SignIn.svelte:39
+#: pages/SignIn.svelte:40
 #, fuzzy
 msgid "Let them back in"
 msgstr "மீண்டும் அனுமதி"
 
-#: pages/SignIn.svelte:66
+#: pages/SignIn.svelte:67
 msgid "A new code is on its way."
 msgstr ""
 
-#: pages/SignIn.svelte:144
+#: pages/SignIn.svelte:145
 #, fuzzy
 msgid "Type the setup code and the admin's username."
 msgstr "அமைப்புக் குறியீட்டையும் நிர்வாகியின் பயனர்பெயரையும் உள்ளிடுங்கள்."
 
-#: pages/SignIn.svelte:156
+#: pages/SignIn.svelte:157
 msgid "{name} has a new password. Sign in with it. Sign-in codes by email are off; turn them on again in Control Panel if you like."
 msgstr ""
 
-#: pages/SignIn.svelte:171
+#: pages/SignIn.svelte:173
 #, fuzzy
 msgid "Sign in with your ZOOMRIYA ID"
 msgstr "உங்கள் ZOOMRIYA ID கொண்டு உள்நுழையுங்கள்"
 
-#: pages/SignIn.svelte:178
+#: pages/SignIn.svelte:180
 #, fuzzy
 msgid "Choose your own password. At least 8 characters."
 msgstr "உங்கள் சொந்தக் கடவுச்சொல்லைத் தேர்வுசெய்க. குறைந்தது 8 எழுத்துகள்."
 
-#: pages/SignIn.svelte:180 pages/SignIn.svelte:199
+#: pages/SignIn.svelte:182 pages/SignIn.svelte:201
 #, fuzzy
 msgid "New password again"
 msgstr "புதிய கடவுச்சொல் மீண்டும்"
 
-#: pages/SignIn.svelte:183
+#: pages/SignIn.svelte:185
 msgid "We sent a 6-digit code to {address}. Enter it to sign in."
 msgstr ""
 
-#: pages/SignIn.svelte:184 pages/SignIn.svelte:185 tools/MyCodes.svelte:76 tools/MyCodes.svelte:76
+#: pages/SignIn.svelte:186 pages/SignIn.svelte:187 tools/MyCodes.svelte:76 tools/MyCodes.svelte:76
 #, fuzzy
 msgid "6-digit code"
 msgstr "6 இலக்கக் குறியீடு"
 
-#: pages/SignIn.svelte:186
+#: pages/SignIn.svelte:188
 msgid "Don't ask again on this device for 30 days"
 msgstr ""
 
-#: pages/SignIn.svelte:189
+#: pages/SignIn.svelte:191
 msgid "Send a new code"
 msgstr ""
 
-#: pages/SignIn.svelte:192
+#: pages/SignIn.svelte:194
 msgid "Forgot the password, or can't get to your email? Type the box's setup code: it's on the sticker, or the one you wrote down at the first setup. The admin gets a new password, and their sign-in codes by email are turned off."
 msgstr ""
 
-#: pages/SignIn.svelte:196 pages/SignIn.svelte:196
+#: pages/SignIn.svelte:198 pages/SignIn.svelte:198
 #, fuzzy
 msgid "Setup code"
 msgstr "அமைப்புக் குறியீடு"
 
-#: pages/SignIn.svelte:197 pages/SignIn.svelte:197
+#: pages/SignIn.svelte:199 pages/SignIn.svelte:199
 #, fuzzy
 msgid "The admin's username"
 msgstr "நிர்வாகியின் பயனர்பெயர்"
 
-#: pages/SignIn.svelte:205
+#: pages/SignIn.svelte:207
 #, fuzzy
 msgid "Can't sign in?"
 msgstr "உள்நுழைய முடியவில்லையா?"
@@ -2179,7 +2183,7 @@ msgstr "நூலகத்தைச் சரிபார்க்கிறத�
 msgid "Restart needed"
 msgstr "மறுதொடக்கம் தேவை"
 
-#: pages/TopBar.svelte:36 tools/Access.svelte:84
+#: pages/TopBar.svelte:36 tools/Access.svelte:96
 #, fuzzy
 msgid "Advanced access is on"
 msgstr "மேம்பட்ட அணுகல் இயக்கத்தில் உள்ளது"
@@ -2219,7 +2223,7 @@ msgstr "ஒலிபெருக்கிகள்"
 msgid "Sound settings"
 msgstr "ஒலி அமைப்புகள்"
 
-#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:136 tools/Network.svelte:99
+#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:136 tools/Network.svelte:115
 #, fuzzy
 msgid "Connected"
 msgstr "இணைக்கப்பட்டது"
@@ -2315,7 +2319,7 @@ msgstr "பெட்டியைச் சரிபார்க்கிறத�
 msgid "{os} · up {time}"
 msgstr "{os} · {time} ஆக இயங்குகிறது"
 
-#: pages/Widgets.svelte:112 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39
+#: pages/Widgets.svelte:112 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39 tools/Temperature.svelte:21 tools/Temperature.svelte:21
 #, fuzzy
 msgid "Memory"
 msgstr "நினைவகம்"
@@ -2410,7 +2414,7 @@ msgstr "பெயர்"
 msgid "Unknown"
 msgstr "தெரியாதது"
 
-#: tools/About.svelte:32 tools/Resources.svelte:37
+#: tools/About.svelte:32 tools/Resources.svelte:37 tools/Temperature.svelte:19 tools/Temperature.svelte:19 tools/Temperature.svelte:19
 #, fuzzy
 msgid "Processor"
 msgstr "செயலி"
@@ -2460,165 +2464,177 @@ msgstr "கர்னல்"
 msgid "Details"
 msgstr "விவரங்கள்"
 
-#: tools/Access.svelte:49
+#: tools/Access.svelte:50
 #, fuzzy
 msgid "Turn on advanced access?"
 msgstr "மேம்பட்ட அணுகலை இயக்கவா?"
 
-#: tools/Access.svelte:49
+#: tools/Access.svelte:50
 #, fuzzy
 msgid "Keys you add get full control of the box, from your home network."
 msgstr "நீங்கள் சேர்க்கும் சாவிகளுக்கு, வீட்டு வலையமைப்பிலிருந்து பெட்டியின் முழுக் கட்டுப்பாடு கிடைக்கும்."
 
-#: tools/Access.svelte:50 tools/Access.svelte:91 tools/Access.svelte:109 tools/ConsolePassword.svelte:33 tools/EditPerson.svelte:118 tools/MyCodes.svelte:82 tools/SignInCodes.svelte:83
+#: tools/Access.svelte:51 tools/Access.svelte:103 tools/Access.svelte:124 tools/ConsolePassword.svelte:34 tools/EditPerson.svelte:118 tools/MyCodes.svelte:82 tools/SignInCodes.svelte:83
 #, fuzzy
 msgid "Turn on"
 msgstr "இயக்கு"
 
-#: tools/Access.svelte:84
+#: tools/Access.svelte:72
+msgid "The terminal didn't open on the box's screen. Try again, or restart the box."
+msgstr ""
+
+#: tools/Access.svelte:96
 #, fuzzy
 msgid "The keys below can sign in over SSH at home."
 msgstr "கீழே உள்ள சாவிகள் வீட்டிலிருந்து SSH வழியாக நுழையலாம்."
 
-#: tools/Access.svelte:85 tools/Access.svelte:102 tools/EditPerson.svelte:113 tools/EditPerson.svelte:113 tools/SignInCodes.svelte:60 tools/SignInCodes.svelte:76
+#: tools/Access.svelte:97 tools/Access.svelte:117 tools/EditPerson.svelte:113 tools/EditPerson.svelte:113 tools/SignInCodes.svelte:60 tools/SignInCodes.svelte:76
 #, fuzzy
 msgid "Turn off"
 msgstr "அணை"
 
-#: tools/Access.svelte:89
+#: tools/Access.svelte:101
 #, fuzzy
 msgid "SSH, for admins who want a command line."
 msgstr "கட்டளை வரி வேண்டும் நிர்வாகிகளுக்கான SSH."
 
-#: tools/Access.svelte:90
+#: tools/Access.svelte:102
 #, fuzzy
 msgid "No one can sign in over SSH."
 msgstr "யாரும் SSH வழியாக நுழைய முடியாது."
 
-#: tools/Access.svelte:90
+#: tools/Access.svelte:102
 #, fuzzy
 msgid "Add a key first."
 msgstr "முதலில் ஒரு சாவியைச் சேர்க்கவும்."
 
-#: tools/Access.svelte:98
-msgid "Console is on"
+#: tools/Access.svelte:110
+msgid "Terminal is on"
 msgstr ""
 
-#: tools/Access.svelte:99
-msgid "At the box, press Ctrl+Alt+F2 and sign in as {user}. Ctrl+Alt+F1 goes back."
-msgstr ""
-
-#: tools/Access.svelte:101
-msgid "Change password"
-msgstr ""
-
-#: tools/Access.svelte:107
-msgid "A text sign-in at the box, for when the network is down."
-msgstr ""
-
-#: tools/Access.svelte:108
-msgid "No one can sign in at the box."
+#: tools/Access.svelte:112
+msgid "Open it and sign in as {user} with its password. Locking the screen closes it."
 msgstr ""
 
 #: tools/Access.svelte:113
+msgid "Open it in Control Panel at the box's own screen, as {user} with its password."
+msgstr ""
+
+#: tools/Access.svelte:115
+msgid "Open Terminal"
+msgstr ""
+
+#: tools/Access.svelte:116
+msgid "Change password"
+msgstr ""
+
+#: tools/Access.svelte:122
+msgid "A command line in a window, at the box only."
+msgstr ""
+
+#: tools/Access.svelte:123
+msgid "No one can open it."
+msgstr ""
+
+#: tools/Access.svelte:128
 #, fuzzy
 msgid "Public keys only (.pub). Never share a private key."
 msgstr "பொதுச் சாவிகள் மட்டும் (.pub). தனிப்பட்ட சாவியை ஒருபோதும் பகிர வேண்டாம்."
 
-#: tools/Access.svelte:116
+#: tools/Access.svelte:131
 #, fuzzy
 msgid "Added {date}"
 msgstr "{date} அன்று சேர்க்கப்பட்டது"
 
-#: tools/Access.svelte:116
+#: tools/Access.svelte:131
 #, fuzzy
 msgid "Last used {date}"
 msgstr "கடைசியாக {date}"
 
-#: tools/Access.svelte:116
+#: tools/Access.svelte:131
 #, fuzzy
 msgid "Not used yet"
 msgstr "இன்னும் பயன்படுத்தவில்லை"
 
-#: tools/Access.svelte:117 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "நீக்கு"
 
-#: tools/Access.svelte:120
+#: tools/Access.svelte:135
 #, fuzzy
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "குச்சியில் zoomriya/ssh இல் .pub கோப்பை வைக்கவும்."
 
-#: tools/Access.svelte:121 tools/AppsUsb.svelte:56
+#: tools/Access.svelte:136 tools/AppsUsb.svelte:56
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "USB குச்சியில் தேடு"
 
-#: tools/Access.svelte:123
+#: tools/Access.svelte:138
 #, fuzzy
 msgid "From the computer you'll use."
 msgstr "நீங்கள் பயன்படுத்தும் கணினியிலிருந்து."
 
-#: tools/Access.svelte:128
+#: tools/Access.svelte:143
 #, fuzzy
 msgid "Connecting"
 msgstr "இணைப்பது"
 
-#: tools/Access.svelte:130
+#: tools/Access.svelte:145
 #, fuzzy
 msgid "Command"
 msgstr "கட்டளை"
 
-#: tools/Access.svelte:134
+#: tools/Access.svelte:149
 #, fuzzy
 msgid "The box's key"
 msgstr "பெட்டியின் சாவி"
 
-#: tools/Access.svelte:134
+#: tools/Access.svelte:149
 #, fuzzy
 msgid "Check it the first time you connect."
 msgstr "முதல் முறை இணையும்போது சரிபார்க்கவும்."
 
-#: tools/Access.svelte:137 tools/People.svelte:63
+#: tools/Access.svelte:152 tools/People.svelte:63
 #, fuzzy
 msgid "Good to know"
 msgstr "தெரிந்துகொள்ள"
 
-#: tools/Access.svelte:138
+#: tools/Access.svelte:153
 #, fuzzy
 msgid "Changes by hand are yours"
 msgstr "கையால் செய்யும் மாற்றங்கள் உங்கள் பொறுப்பு"
 
-#: tools/Access.svelte:138
+#: tools/Access.svelte:153
 #, fuzzy
 msgid "Updates and restores may undo them."
 msgstr "புதுப்பிப்புகளும் மீட்டமைப்புகளும் அவற்றை நீக்கலாம்."
 
-#: tools/Access.svelte:139
+#: tools/Access.svelte:154
 #, fuzzy
 msgid "Home network only"
 msgstr "வீட்டு வலையமைப்பில் மட்டும்"
 
-#: tools/Access.svelte:139
+#: tools/Access.svelte:154
 #, fuzzy
 msgid "Never from the internet or ZOOMRIYA Connect."
 msgstr "இணையத்திலிருந்தோ ZOOMRIYA Connect வழியாகவோ ஒருபோதும் இல்லை."
 
-#: tools/Access.svelte:140
-msgid "Console: at the box only"
+#: tools/Access.svelte:155
+msgid "Terminal: at the box only"
 msgstr ""
 
-#: tools/Access.svelte:140
+#: tools/Access.svelte:155
 msgid "Its password never works over the network."
 msgstr ""
 
-#: tools/Access.svelte:141
+#: tools/Access.svelte:156
 #, fuzzy
 msgid "Reset removes the keys"
 msgstr "மீளமைத்தால் சாவிகள் நீங்கும்"
 
-#: tools/Access.svelte:141
+#: tools/Access.svelte:156
 msgid "Resetting the box turns both off and removes the keys."
 msgstr ""
 
@@ -3068,7 +3084,7 @@ msgstr ""
 msgid "Not plugged in"
 msgstr ""
 
-#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:33 tools/SignInCodes.svelte:94
+#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/SignInCodes.svelte:94
 msgid "Change"
 msgstr ""
 
@@ -3164,40 +3180,40 @@ msgstr "பெற்றோர் அல்லது பாதுகாவலர�
 msgid "Add an adult first."
 msgstr "முதலில் ஒரு பெரியவரைச் சேர்க்கவும்."
 
-#: tools/ConsolePassword.svelte:17
+#: tools/ConsolePassword.svelte:18
 msgid "At least 8 characters."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:21
+#: tools/ConsolePassword.svelte:22
 msgid "No colons (:) in this password."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:31
-msgid "Change the console password?"
-msgstr ""
-
-#: tools/ConsolePassword.svelte:31
-msgid "Turn on the console?"
+#: tools/ConsolePassword.svelte:32
+msgid "Change the terminal password?"
 msgstr ""
 
 #: tools/ConsolePassword.svelte:32
+msgid "Turn on the terminal?"
+msgstr ""
+
+#: tools/ConsolePassword.svelte:33
 msgid "Anyone at the box with this password gets full control of it."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:40
-msgid "Change the console password"
-msgstr ""
-
-#: tools/ConsolePassword.svelte:40 tools/ConsolePassword.svelte:42
-msgid "Console password"
-msgstr ""
-
 #: tools/ConsolePassword.svelte:41
+msgid "Change the terminal password"
+msgstr ""
+
+#: tools/ConsolePassword.svelte:41 tools/ConsolePassword.svelte:43
+msgid "Terminal password"
+msgstr ""
+
+#: tools/ConsolePassword.svelte:42
 msgid "You sign in at the box as {user} with this password. Use a new one, not your ZOOMRIYA ID password."
 msgstr ""
 
-#: tools/ConsolePassword.svelte:43
-msgid "Console password again"
+#: tools/ConsolePassword.svelte:44
+msgid "Terminal password again"
 msgstr ""
 
 #: tools/Contact.svelte:17
@@ -3916,107 +3932,107 @@ msgstr ""
 msgid "We sent a 6-digit code to {address}. Enter it to turn sign-in codes on."
 msgstr ""
 
-#: tools/Network.svelte:86
+#: tools/Network.svelte:102
 #, fuzzy
 msgid "Ethernet Status ({port})"
 msgstr "ஈதர்நெட் நிலை ({port})"
 
-#: tools/Network.svelte:88
+#: tools/Network.svelte:104
 #, fuzzy
 msgid "Connection: Connected"
 msgstr "இணைப்பு: இணைக்கப்பட்டது"
 
-#: tools/Network.svelte:88
+#: tools/Network.svelte:104
 #, fuzzy
 msgid "Connection: Cable unplugged"
 msgstr "இணைப்பு: கம்பி துண்டிக்கப்பட்டது"
 
-#: tools/Network.svelte:90
+#: tools/Network.svelte:106
 #, fuzzy
 msgid "IPv4 Address: {address} ({how})"
 msgstr "IPv4 முகவரி: {address} ({how})"
 
-#: tools/Network.svelte:91
+#: tools/Network.svelte:107
 #, fuzzy
 msgid "none yet"
 msgstr "இன்னும் இல்லை"
 
-#: tools/Network.svelte:92 tools/Network.svelte:126
+#: tools/Network.svelte:108 tools/Network.svelte:142
 #, fuzzy
 msgid "Static"
 msgstr "நிலையானது"
 
-#: tools/Network.svelte:92
+#: tools/Network.svelte:108
 #, fuzzy
 msgid "Assigned by Router"
 msgstr "திசைவி ஒதுக்கியது"
 
-#: tools/Network.svelte:93
+#: tools/Network.svelte:109
 #, fuzzy
 msgid "MAC address: {mac}"
 msgstr "MAC முகவரி: {mac}"
 
-#: tools/Network.svelte:102 tools/Network.svelte:123
+#: tools/Network.svelte:118 tools/Network.svelte:139
 #, fuzzy
 msgid "Configuration Details ({port})"
 msgstr "அமைவு விவரங்கள் ({port})"
 
-#: tools/Network.svelte:111
+#: tools/Network.svelte:127
 #, fuzzy
 msgid "Ethernet"
 msgstr "ஈதர்நெட்"
 
-#: tools/Network.svelte:112
+#: tools/Network.svelte:128
 #, fuzzy
 msgid "No network port found"
 msgstr "வலையமைப்புத் துறை இல்லை"
 
-#: tools/Network.svelte:112
+#: tools/Network.svelte:128
 #, fuzzy
 msgid "The box needs a cable to the router."
 msgstr "பெட்டிக்குத் திசைவிக்கு ஒரு கம்பி தேவை."
 
-#: tools/Network.svelte:117
+#: tools/Network.svelte:133
 #, fuzzy
 msgid "Status: Off"
 msgstr "நிலை: அணைந்துள்ளது"
 
-#: tools/Network.svelte:117
+#: tools/Network.svelte:133
 #, fuzzy
 msgid "The box connects to the router by a cable."
 msgstr "பெட்டி திசைவியுடன் கம்பி மூலம் இணைகிறது."
 
-#: tools/Network.svelte:123
+#: tools/Network.svelte:139
 #, fuzzy
 msgid "Configuration Details"
 msgstr "அமைவு விவரங்கள்"
 
-#: tools/Network.svelte:124
+#: tools/Network.svelte:140
 #, fuzzy
 msgid "New settings are tried for a few minutes and revert unless kept."
 msgstr "புதிய அமைப்புகள் சில நிமிடங்கள் சோதிக்கப்பட்டு, வைக்காவிட்டால் திரும்பும்."
 
-#: tools/Network.svelte:125
+#: tools/Network.svelte:141
 #, fuzzy
 msgid "From the router (DHCP), or a fixed static address."
 msgstr "திசைவியிடமிருந்து (DHCP), அல்லது நிலையான முகவரி."
 
-#: tools/Network.svelte:126
+#: tools/Network.svelte:142
 #, fuzzy
 msgid "DHCP"
 msgstr "DHCP"
 
-#: tools/Network.svelte:143
+#: tools/Network.svelte:162
 #, fuzzy
 msgid "Current Address: {address}."
 msgstr "தற்போதைய முகவரி: {address}."
 
-#: tools/Network.svelte:143
+#: tools/Network.svelte:162
 #, fuzzy
 msgid "Reverts at {time} unless kept."
 msgstr "வைக்காவிட்டால் {time} க்குத் திரும்பும்."
 
-#: tools/Network.svelte:145
+#: tools/Network.svelte:164
 #, fuzzy
 msgid "Keep them"
 msgstr "வைத்துக்கொள்"
@@ -5194,12 +5210,20 @@ msgstr "{n} இயக்ககங்கள், ஒன்று மற்றத�
 msgid "The OS, the apps and their data"
 msgstr "OS, செயலிகள், அவற்றின் தரவு"
 
+#: tools/Temperature.svelte:20 tools/Temperature.svelte:20 tools/Temperature.svelte:20 tools/Temperature.svelte:20
+msgid "Graphics"
+msgstr ""
+
 #: tools/Temperature.svelte:21
+msgid "Motherboard"
+msgstr ""
+
+#: tools/Temperature.svelte:40
 #, fuzzy
 msgid "This box reports no sensors."
 msgstr "இந்தப் பெட்டியில் உணரிகள் இல்லை."
 
-#: tools/Temperature.svelte:27
+#: tools/Temperature.svelte:46
 #, fuzzy
 msgid "Fan"
 msgstr "விசிறி"

@@ -28,7 +28,7 @@ func TestTheModelIsFetchedAsItsOwnAccount(t *testing.T) {
 		t.Errorf("apps offline: %v", err)
 	}
 	box.write("etc/zoomriya/internet.json", `{}`)
-	if _, err := agent.Handle(Request{Op: "model", Action: str("download"), Name: str("e4b"), By: "ada"}); err != nil {
+	if _, err := agent.Handle(Request{Op: "model", Action: str("download"), Name: str("e2b-backup"), By: "ada"}); err != nil {
 		t.Fatal(err)
 	}
 	ran := ""
@@ -38,7 +38,7 @@ func TestTheModelIsFetchedAsItsOwnAccount(t *testing.T) {
 		}
 	}
 	for _, want := range []string{"--unit=zoomriya-model-fetch", "--property=User=zoomriya-model-fetch",
-		"--property=ReadWritePaths=/data/models/llms", agentPath + " model-fetch e4b"} {
+		"--property=ReadWritePaths=/data/models/llms", agentPath + " model-fetch e2b-backup"} {
 		if !strings.Contains(ran, want) {
 			t.Errorf("%q not in %q", want, ran)
 		}
@@ -56,7 +56,7 @@ func TestTheModelsStateCountsWhatIsThere(t *testing.T) {
 		t.Fatal(err)
 	}
 	e2b := resp["models"].([]Response)[0]
-	if e2b["name"] != "e2b" || e2b["complete"] != false || e2b["bytes"] != int64(10) || e2b["total"] != int64(3427880384+986833248) {
+	if e2b["name"] != "e2b" || e2b["complete"] != false || e2b["bytes"] != int64(10) || e2b["total"] != int64(3349516256+986833248) {
 		t.Errorf("e2b: %v", e2b)
 	}
 }
@@ -65,7 +65,7 @@ func TestAModelFileIsKeptOnlyWhenItsHashMatches(t *testing.T) {
 	agent, box := newFakeBox(t)
 	content := "the model's bytes"
 	sum := sha256.Sum256([]byte(content))
-	f := modelFile{"tiny.gguf", int64(len(content)), hex.EncodeToString(sum[:])}
+	f := modelFile{"tiny.gguf", int64(len(content)), hex.EncodeToString(sum[:]), ""}
 	// Half was fetched before; the rest comes from where it stopped.
 	box.write("data/models/llms/tiny.gguf.part", content[:5])
 	asked := int64(-1)
@@ -79,7 +79,7 @@ func TestAModelFileIsKeptOnlyWhenItsHashMatches(t *testing.T) {
 	if got, _ := os.ReadFile(filepath.Join(box.root, "data/models/llms/tiny.gguf")); string(got) != content {
 		t.Errorf("kept %q", got)
 	}
-	bad := modelFile{"bad.gguf", int64(len(content)), strings.Repeat("0", 64)}
+	bad := modelFile{"bad.gguf", int64(len(content)), strings.Repeat("0", 64), ""}
 	err = agent.keepModelFile(bad, func(int64) (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(content)), nil })
 	if err == nil || !strings.Contains(err.Error(), "SHA-256") {
 		t.Errorf("a wrong file: %v", err)

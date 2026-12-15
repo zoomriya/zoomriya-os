@@ -279,8 +279,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .bar-button:hover { background: var(--hover); }
 .bar-button.on { background: var(--pressed); }
 .menu-button { min-width: 38px; }
-/* A phone's narrow bar: a little less room between the icons. */
-@media (max-width: 480px) { .topbar { gap: 2px; } }
+/* A phone's narrow bar: a little less room between the icons, and no clock
+   (the phone shows its own) or window tabs (a window fills the screen; the
+   launcher switches), so every button fits from 360 pixels. */
+@media (max-width: 480px) {
+  .topbar { gap: 2px; }
+  .topbar .clock, .topbar .divider, .topbar .tabs { display: none; }
+  .topbar .pill { margin-right: auto; }
+  .bar-button { min-width: 28px; }
+  .menu-button { min-width: 34px; }
+}
 .divider { width: 1px; height: 16px; background: var(--hairline); margin: 0 2px; flex: none; }
 .tabs { flex: 1; display: flex; gap: 4px; overflow: hidden; min-width: 0; }
 .tab {
@@ -333,6 +341,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .dock-dot { width: 4px; height: 4px; border-radius: 999px; background: var(--text); opacity: 0; }
 .dock-dot.open { opacity: 0.6; }
 .dock-divider { width: 1px; height: 44px; margin: 0 6px 4px; background: var(--line-strong); align-self: center; }
+/* A phone: smaller tiles, and the launcher scrolls sideways if apps make it
+   wider than the screen. */
+@media (max-width: 480px) {
+  .dock { max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; padding: 6px 6px 4px; bottom: 10px; }
+  .dock-item { padding: 2px 2px 0; }
+  .dock .tile-img { width: 42px !important; height: 42px !important; }
+  .dock-divider { height: 36px; margin: 0 4px 4px; }
+}
 .dock-name { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--panel); color: var(--text);
   font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 8px; box-shadow: var(--shadow-soft); pointer-events: none; white-space: nowrap; }
 
@@ -415,6 +431,24 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .page-body { padding: 20px 24px 24px; }
 .app-frame { width: 100%; height: 100%; border: none; background: #ffffff; display: block; }
 .unavailable { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 24px; }
+/* A phone: each window fills the desktop (its place and size are for larger
+   screens, and stay kept for them), and its sections run across the top,
+   scrolled sideways, instead of down the side. */
+@media (max-width: 700px) {
+  .window { left: 0 !important; top: 0 !important; width: 100% !important;
+    height: calc(100vh - 136px) !important; border-radius: 0; }
+  .window-button.maximise { display: none; }
+  .window-body { flex-direction: column; }
+  .window-sidebar { display: flex; gap: 4px; padding: 6px 8px; overflow-x: auto; overflow-y: hidden;
+    border-right: none; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .window-sidebar button { width: auto; flex: none; margin-bottom: 0; white-space: nowrap; }
+  .page-body { padding: 16px 14px 20px; }
+  /* A row's title keeps room to read; text fields go on a line of their own. */
+  .row { flex-wrap: wrap; }
+  .row .words { min-width: 8.5em; }
+  .row-ends:has(> input[type=text], > input[type=password], > input:not([type])) { flex: 1 1 100%; }
+  .row-ends > input[type=text], .row-ends > input[type=password], .row-ends > input:not([type]) { width: 100% !important; }
+}
 
 /* --- Control Panel's settings: groups of rows in rounded cards ------------------- */
 .settings { display: flex; flex-direction: column; gap: 22px; }

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -49,26 +50,77 @@ type Services struct {
 	Model string // the model service's API
 }
 
+// Each member signs in once and keeps the token for tokenReuse: ZOOMRIYA ID
+// lets one address sign in 10 times a minute, and everything on the box is
+// one address. Its tokens last 15 minutes.
+const tokenReuse = 10 * time.Minute
+
+type signedIn struct {
+	token string
+	at    time.Time
+}
+
+var (
+	signedInMu sync.Mutex
+	signedInAs = map[string]signedIn{}
+)
+
 func (s Services) signIn(ctx context.Context, m Member) (string, error) {
+	key := s.ID + "\x00" + m.Username + "\x00" + m.Password
+	signedInMu.Lock()
+	kept, ok := signedInAs[key]
+	signedInMu.Unlock()
+	if ok && time.Since(kept.at) < tokenReuse {
+		return kept.token, nil
+	}
+	for tries := 0; ; tries++ {
+		token, wait, err := s.login(ctx, m)
+		if err == nil {
+			signedInMu.Lock()
+			signedInAs[key] = signedIn{token, time.Now()}
+			signedInMu.Unlock()
+			return token, nil
+		}
+		// Too many sign-ins this minute: wait as ZOOMRIYA ID says, a few times.
+		if wait <= 0 || tries >= 5 {
+			return "", err
+		}
+		select {
+		case <-ctx.Done():
+			return "", ctx.Err()
+		case <-time.After(wait):
+		}
+	}
+}
+
+// login: one sign-in; on 429, how long ZOOMRIYA ID asks to wait.
+func (s Services) login(ctx context.Context, m Member) (string, time.Duration, error) {
 	base, client, err := localhttp.Client(s.ID, 15*time.Second)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	body, _ := json.Marshal(map[string]string{"username": m.Username, "password": m.Password})
 	request, _ := http.NewRequestWithContext(ctx, http.MethodPost, base+"/auth/login", bytes.NewReader(body))
 	request.Header.Set("Content-Type", "application/json")
 	response, err := client.Do(request)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	defer response.Body.Close()
+	if response.StatusCode == http.StatusTooManyRequests {
+		wait := 60 * time.Second
+		if n, err := strconv.Atoi(response.Header.Get("Retry-After")); err == nil && n >= 0 {
+			wait = time.Duration(n+1) * time.Second
+		}
+		return "", wait, fmt.Errorf("%s could not sign in (%s): too many sign-ins", m.Username, response.Status)
+	}
 	var token struct {
 		AccessToken string `json:"access_token"`
 	}
 	if response.StatusCode != http.StatusOK || json.NewDecoder(response.Body).Decode(&token) != nil || token.AccessToken == "" {
-		return "", fmt.Errorf("%s could not sign in (%s): use a member without a second step or a temporary password", m.Username, response.Status)
+		return "", 0, fmt.Errorf("%s could not sign in (%s): use a member without a second step or a temporary password", m.Username, response.Status)
 	}
-	return token.AccessToken, nil
+	return token.AccessToken, 0, nil
 }
 
 // Asked: one member's answer, as timed.
@@ -79,8 +131,10 @@ type Asked struct {
 	Total      float64 `json:"total_s"`
 	Pieces     int     `json:"pieces"`
 	Words      int     `json:"words"`
-	PerSecond  float64 `json:"pieces_per_s"`
-	Error      string  `json:"error,omitempty"`
+	// Answer: the words themselves, to judge each model file's answers.
+	Answer    string  `json:"answer"`
+	PerSecond float64 `json:"pieces_per_s"`
+	Error     string  `json:"error,omitempty"`
 }
 
 // Questions the test members ask, one each in turn: short family questions
@@ -189,7 +243,8 @@ func (s Services) ask(ctx context.Context, token, question string) Asked {
 		out.Error = err.Error()
 	}
 	out.Total = seconds(time.Since(start))
-	out.Words = len(strings.Fields(text.String()))
+	out.Answer = text.String()
+	out.Words = len(strings.Fields(out.Answer))
 	if writing := out.Total - out.FirstWords; writing > 0 && out.Pieces > 1 {
 		out.PerSecond = round(float64(out.Pieces-1) / writing)
 	}

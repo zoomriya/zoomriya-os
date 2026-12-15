@@ -23,6 +23,7 @@
 	let router = $state('');
 	let dns = $state('');
 	let problem = $state('');
+	let lookups = $state<string[]>([]);
 	const link = $derived(links.find((x) => x.name === port) ?? {});
 	const undo = $derived(link.undo_at as string | undefined);
 
@@ -37,6 +38,8 @@
 			if (bits) mask = maskOf(Number(bits));
 			router = fixed.gateway ?? '';
 			dns = (fixed.dns ?? []).join(', ');
+		} else {
+			address = mask = router = dns = '';
 		}
 	}
 
@@ -45,6 +48,7 @@
 			const answer = await ask('network');
 			links = (answer.links ?? []).filter((x: Answer) => x.kind === 'ethernet');
 			wifi = (answer.links ?? []).some((x: Answer) => x.kind === 'wifi');
+			lookups = (answer.dns ?? []).filter((x: string) => !x.includes(':'));
 			const chosen = links.some((x) => x.name === port) ? port
 				: (links.find((x) => x.connected)?.name ?? links[0]?.name ?? '');
 			showPort(chosen);
@@ -52,6 +56,18 @@
 			problem = (e as Error).message;
 		}
 	}
+
+	// Static chosen with nothing filled in: start from what the router gave,
+	// so the fields hold this network's numbers, never an example's.
+	$effect(() => {
+		if (mode !== 'fixed' || address) return;
+		const [a, bits] = String(link.ipv4?.[0] ?? '').split('/');
+		if (!a) return;
+		address = a;
+		mask = bits ? maskOf(Number(bits)) : '';
+		router = (link.gateway as string) ?? '';
+		dns = lookups.join(', ');
+	});
 
 	async function apply(): Promise<void> {
 		problem = '';
@@ -125,17 +141,20 @@
 		<Row big icon="swap" title={_('IP Address Assignment Method')} sub={_('From the router (DHCP), or a fixed static address.')}>
 			{#snippet ends()}<Segmented choices={[['dhcp', _('DHCP')], ['fixed', _('Static')]]} bind:chosen={mode} />{/snippet}
 		</Row>
-		{#each [['address', _("Box's address"), '192.168.1.40', 'ip-screen'], ['mask', _('Subnet mask'), '255.255.255.0', 'layers'],
-			['router', _('Router'), '192.168.1.1', 'router'], ['dns', _('Name servers'), '192.168.1.1', 'dns']] as [key, caption, hint, icon] (key)}
+		<!-- Only for Static: with DHCP the router decides, and empty fields would only mislead. -->
+		{#if mode === 'fixed'}
+		{#each [['address', _("Box's address"), 'ip-screen'], ['mask', _('Subnet mask'), 'layers'],
+			['router', _('Router'), 'router'], ['dns', _('Name servers'), 'dns']] as [key, caption, icon] (key)}
 			<Row big {icon} title={caption}>
 				{#snippet ends()}
-					{#if key === 'address'}<input type="text" style:width="260px" bind:value={address} placeholder={hint} aria-label={caption} disabled={mode !== 'fixed'} />
-					{:else if key === 'mask'}<input type="text" style:width="260px" bind:value={mask} placeholder={hint} aria-label={caption} disabled={mode !== 'fixed'} />
-					{:else if key === 'router'}<input type="text" style:width="260px" bind:value={router} placeholder={hint} aria-label={caption} disabled={mode !== 'fixed'} />
-					{:else}<input type="text" style:width="260px" bind:value={dns} placeholder={hint} aria-label={caption} disabled={mode !== 'fixed'} />{/if}
+					{#if key === 'address'}<input type="text" style:width="260px" bind:value={address} aria-label={caption} />
+					{:else if key === 'mask'}<input type="text" style:width="260px" bind:value={mask} aria-label={caption} />
+					{:else if key === 'router'}<input type="text" style:width="260px" bind:value={router} aria-label={caption} />
+					{:else}<input type="text" style:width="260px" bind:value={dns} aria-label={caption} />{/if}
 				{/snippet}
 			</Row>
 		{/each}
+		{/if}
 		<Wide>
 			{#if problem}<p class="error">{problem}</p>{/if}
 			<div class="row-between">

@@ -618,12 +618,22 @@ do not become a way for the box to report home:
   packages, downloaded from zoomriya.com on another computer, checked against
   the same key before they're installed.
 
-### 6.9 App Center: apps from a USB stick
+### 6.9 App Center: apps from our server
 
-For now, an admin adds ZOOMRIYA's apps by hand from a USB stick, in Box
-Desktop's App Center (decided 2026-11-08). A catalogue to download from comes
-later. **Only ZOOMRIYA's apps install:** every package must be signed by
-ZOOMRIYA's app key, and nothing else is accepted.
+Decided 2026-12-15, replacing the USB stick of 2026-11-08:
+
+| | Plan |
+| --- | --- |
+| **A ZOOMRIYA Box we ship** | Comes with the apps already installed: we install them before it leaves, with the same install steps as below |
+| **Where apps come from** | Our own server, under the rules of [§6.8](#68-our-apt-repository): a name of our own, HTTPS, only when an admin starts it, nothing sent that names the box, no logs, shown in Outbound connections. Never GitHub: zoomriya-apps is private, and a box would need a token to download from it |
+| **How** | App Center lists the apps from our server (name, version, description, and "Update available" beside installed ones). The admin presses Install or Update and types the password; the box downloads the `.zapp`, checks it and installs it |
+| **Strict offline mode** | The box can't download, so the admin downloads the `.zapp` from zoomriya.com on another computer and adds it in App Center › Add from file, in Box Desktop in that computer's browser. The box checks it the same way |
+| **Add from file's upload** | Decided 2026-12-15. One upload, laptop to box at home, written straight to disk (never held in memory; Box Desktop's 1 MB limit is for its JSON requests only). Free space is checked first; no size limit. A dropped connection or an incomplete file is deleted at once ("The upload stopped. Try again."); no resuming, since at home a few GB take minutes. Only a complete file is checked and offered for Install. Admins only, the password asked again before Install |
+| **USB stick** | None, like a phone's app store. The USB install built on 2026-11-08 (`apps.go`'s `usb` request, App Center's Add from USB) goes when Add from file is built |
+| **Apps not from ZOOMRIYA** | Admins may install them: it is their box and their choice. The signature only tells the box whether a package is ZOOMRIYA's. Others show "Not from ZOOMRIYA", and Install asks once: "Not from ZOOMRIYA. It can see your family's sign-ins and files." The diagnostics bundle lists them as not from ZOOMRIYA. They are added with Add from file |
+| **Setting an app up** | The app creates its own database and writes its own settings when it first starts (its `migrate` unit). The agent adds it to ZOOMRIYA ID's `INSTALLED_APPS` and adds its gateway route, from manifest fields every app has (its route and whether members sign in to it). Each side touches only what it owns, so a new app needs no OS update |
+| **A newer manifest format** | An older box refuses it with "Update ZOOMRIYA OS first", never a half install |
+| **GitHub** | May build the `.zapp` files; never signs them. Signing stays on our release machine |
 
 **The package,** `<id>-<version>.zapp`: one uncompressed tar.
 
@@ -638,23 +648,27 @@ ZOOMRIYA's app key, and nothing else is accepted.
   listed, not matching, missing, or outside the package's own names fails
   it.
 - **The keys:** `zoomriya-base`'s `/usr/share/zoomriya-base/app-keys`
-  (`ed25519 <base64> <name>` per line). Until ZOOMRIYA's key is there, no
-  app installs. The private key stays on ZOOMRIYA's release machine.
-- **Making one:** `zapp keygen`, `zapp pack` and `zapp verify`
-  (`packages/zoomriya-agent/src/cmd/zapp`), for zoomriya-apps' release
-  builds; not installed on the box.
+  (`ed25519 <base64> <name>` per line). Until ZOOMRIYA's key is there, every
+  package is "Not from ZOOMRIYA". The private key stays on ZOOMRIYA's release
+  machine.
+- **Making one:** `zapp keygen`, `zapp key-check`, `zapp key-lock`, `zapp
+  pack` and `zapp verify` (`packages/zoomriya-agent/src/cmd/zapp`), for
+  zoomriya-apps' release builds; not installed on the box.
 
-**Installing** (Box Desktop: App Center › Add from USB › Install, with the
-password): the agent lists the packages in `zoomriya/apps/` on each stick
-(reading only their manifest and signature: "Notes 1.2.0, new", "Photos
-1.5.0, update from 1.4.2", or "Not a ZOOMRIYA app"). Install runs as its own
-unit and writes each step for Box Desktop to show:
+**Installing** (Box Desktop: App Center › Install, with the password). Built
+today from a USB stick only: the agent lists the packages in `zoomriya/apps/`
+on each stick (reading only their manifest and signature: "Notes 1.2.0, new",
+"Photos 1.5.0, update from 1.4.2", or "Not a ZOOMRIYA app", which today
+can't be installed). Downloading from our server, Add from file, installing
+apps not from ZOOMRIYA, and the app setup above are still to build (OS-22).
+Install runs as its own unit and writes each step for Box Desktop to show:
 
-1. Copy the package off the stick (mounted read-only, `nosuid,nodev,noexec`),
-   so what's checked is what's installed.
+1. Copy the package to the box (off a stick, mounted read-only,
+   `nosuid,nodev,noexec`, today; later downloaded from our server or
+   uploaded with Add from file), so what's checked is what's installed.
 2. Check the signature and every file ([§6.2](#62-app-releases)'s "nothing
-   unsigned is imported"); `min_os`; that this release isn't on the box
-   already; room in `/var/lib/machines`.
+   unsigned is imported" for ZOOMRIYA's apps); `min_os`; that this release
+   isn't on the box already; room in `/var/lib/machines`.
 3. Import the image as `zoomriya-<id>-<version>`, read-only; keep the units
    in `/var/lib/zoomriya-agent/apps/<id>/<version>/`.
 4. Stop the release running now, if any; put the units in place, migrate,
@@ -663,34 +677,41 @@ unit and writes each step for Box Desktop to show:
    new image. "Notes 1.3.0 didn't start, so the box went back to 1.2.0."
 6. Keep the new release and the one before; remove older ones.
 
-**No going back by stick.** A package older than the newest release of that
-app the box has ever had is refused, even after the app was removed
-(`/var/lib/zoomriya-agent/app-highest.json`), so an old, signed release with a
-known hole can't be put back. Restore previous version is the only way back,
-to the release the box kept.
+**One warning, nothing blocked** (decided 2026-12-15). The box's only check
+is whether a package is signed by ZOOMRIYA; a package that isn't gets the
+"Not from ZOOMRIYA" warning. Nothing about apps is fetched for the box's sake:
+no revoked list from our server, for privacy. Built before this and to remove
+with OS-22: refusing a package older than the newest release the box has had
+(`app-highest.json`) and `zoomriya-base`'s `app-revoked` list
+(`appsafety.go`). A ZOOMRIYA app with a known problem gets a new release, shown
+as "Update available" in App Center.
 
-**Revocation.** `zoomriya-base`'s `/usr/share/zoomriya-base/app-revoked`,
-brought by OS updates, lists `key <base64>` (no longer trusted),
-`release <app> <version>` (never install or go back to it) and
-`below <app> <version>` (nothing older). It's checked when reading a stick,
-installing and restoring. An installed release on it shows "This version has
-a known problem" in App Center, and the watcher sends an `apps` notification
-once.
+**The signing key** (decided 2026-12-15). Whoever has it can make packages
+that every box shows as "From ZOOMRIYA", with no warning, so it never sits
+unlocked or on GitHub. ZOOMRIYA's owner holds it; no hardware device and no PIN.
 
-**The key** is root on every box that installs what it signs: kept offline,
-ideally on a hardware key, with a second for rotation (app-keys takes
-several). Who holds and signs with it is still to decide. An admin with
-advanced access can add their own key to app-keys; that's their box, and an
-OS update puts the file back.
+| | Plan |
+| --- | --- |
+| **The file** | `zapp keygen` writes it locked with a password (12 characters or more, asked twice): AES-256-GCM over the Ed25519 seed, key from PBKDF2-SHA256 (600,000 rounds). `zapp pack` asks for the password |
+| **Copies** | Three: on the release computer, on a USB stick at home, and on paper somewhere else. The paper copy is the file's `ZAPP-KEY-1` line and 31 groups of four letters; typing it back may use lowercase, spaces or dashes, and 0, 1 or 8 for O, I or B |
+| **The password** | Kept apart from the copies; without it a copy is useless |
+| **Rebuilding the release computer** | Copy the key back from the stick, or type it in from paper; `zapp key-check` asks the password and prints the key's app-keys line, to compare with `zoomriya-base`'s |
+| **A changed password** | `zapp key-lock`, which also locks a key made before 2026-12-15; then replace the stick and paper copies |
+| **A lost or stolen copy** | Still locked by the password. If the password may be known too, make a new key: an OS update adds it to app-keys and removes the old one. Until a box has that update, new packages show "Not from ZOOMRIYA" there; they still install |
+| **Tests on the dev box and the prototype** | A separate key named `test`, added to that box's app-keys through advanced access; never the real key |
+
+Since admins may install apps not from ZOOMRIYA, they need no key of their
+own; a key added to app-keys through advanced access is put back by the next
+OS update.
 
 **Restore previous version** swaps the two kept releases the same way.
 **Remove** stops the app and removes its releases and units; its data in
 `/data/apps/<id>` and its databases stay unless the admin chooses "Delete its
 data too" (then `dropdb`). Each is audited and sends an `apps` notification.
 
-**Later:** the catalogue on zoomriya.com, downloading the same packages, and
-who may install what (a plan, [§7.3](#73-who-gets-what)); an app's own
-diagnostics in the bundle; installing from a stick in the VM test.
+**Later:** who may download what (a plan, [§7.3](#73-who-gets-what)), without
+the box sending anything that names it; an app's own diagnostics in the
+bundle; installing in the VM test.
 
 ### 6.10 Backups
 
@@ -711,7 +732,7 @@ always in it.
 | `.zoomriya/` | The key check, and the list of copies (where each came from, its size, time and SHA-256) | The key check |
 
 **What an app gives.** Its manifest may name a `backup_list` template unit
-([§6.9](#69-app-center-apps-from-a-usb-stick)). The backup starts it first; it
+([§6.9](#69-app-center-apps-from-our-server)). The backup starts it first; it
 writes `/data/apps/<id>/backup/files.jsonl`, one `{"path": …, "as": …}` per
 file to copy as it is: a path in its folder, or an absolute one on the
 library drives (`/data/zoomriya/volumes/…`, where Photos keeps originals).
@@ -789,7 +810,7 @@ arbitrary commands:
 | --- | --- |
 | `status` | OS version, last security update, a restart needed and when, recent restore points |
 | `disk-health` | SMART for every drive, as "Healthy", "Check soon" or "Replace now" with the reason |
-| `apps` | App Center ([§6.9](#69-app-center-apps-from-a-usb-stick)): the apps, their releases and health; the packages on the USB sticks plugged in; install one (as its own unit, `zoomriya-agent app-job`); restore the previous release; remove an app, with or without its data |
+| `apps` | App Center ([§6.9](#69-app-center-apps-from-our-server)): the apps, their releases and health; the packages on our server, or uploaded with Add from file (on USB sticks plugged in, today); install one (as its own unit, `zoomriya-agent app-job`); restore the previous release; remove an app, with or without its data |
 | `os-update` | ZOOMRIYA OS's own packages from `apt.zoomriya.com`, only when an admin presses Update ([§6.8](#68-our-apt-repository)) |
 | `os-upgrade` | [§6.6](#66-moving-to-debian-14) |
 | `restart`, `maintenance-hour` | Restart now, or set the hour |
@@ -875,24 +896,30 @@ running ZOOMRIYA OS on their own mini PC. Off by default.
 - **No support account.** ZOOMRIYA support never signs in
   ([§7.2](#72-getting-help-the-diagnostics-bundle)).
 
-**The console on the box's screen** (decided 13 December 2026). A text
-sign-in at the box, for an admin with a keyboard and monitor plugged in, such
-as when the network or Box Desktop is broken and SSH can't reach the box. A
-command line in Box Desktop's own web page was weighed and not taken: Box
-Desktop's server can't run a command, and a web shell would make any page bug
-or stolen session root on the box.
+**The terminal on the box's screen** (decided 13 December 2026 as a text
+console on tty2; since 14 December 2026 a window over Box Desktop, as
+Ctrl+Alt+F2 can't work: with no polkit in the image, logind lets only root
+switch text screens). For an admin at the box with a keyboard and monitor,
+such as when SSH can't reach it. The agent's requests keep the name
+`console`. A command line in Box Desktop's own web page was weighed and not
+taken: Box Desktop's server can't run a command, and a web shell would make
+any page bug or stolen session root on the box. The window is a native
+terminal (foot) that sway starts on the box's screen; it never reaches the
+network.
 
 | What | How |
 |---|---|
 | Off by default | No sign-in prompt on any text console: logind's `NAutoVTs=0` and `ReserveVT=0` (zoomriya-base), and `admin` has no password (`!*`) |
-| Turning it on | Control Panel › Security › Advanced access, "Console on the box's screen": a console password of its own (8 to 256 characters, typed twice, never the ZOOMRIYA ID password), then the admin's password again. Turning it on again changes the password |
-| Signing in | At the box: **Ctrl+Alt+F2**, `admin` and the console password; **Ctrl+Alt+F1** goes back to Box Desktop. `admin` has `sudo` |
+| Turning it on | Control Panel › Advanced access, "Terminal on the box's screen": a password of its own (8 to 256 characters, typed twice, never the ZOOMRIYA ID password), then the admin's password again. Turning it on again changes the password |
+| Opening it | At the box's own screen only: Control Panel › Advanced access › **Open Terminal** (box-desktopd's `/api/screen/terminal`, refused from the network and while it's off). sway starts `foot -- su -l admin`, floating over Box Desktop; `su` asks the terminal's password. `admin` has `sudo` |
+| Closing it | Every terminal window closes when the screen locks, the admin signs out, the page starts again, or the terminal is turned off |
 | At the box only | sshd stays key-only (`AuthenticationMethods publickey`), so the password never works over the network; it is separate from SSH, which keeps its own switch |
-| Kept outside the OS snapshot | The password's hash in `/data/zoomriya-os/console/on.json` (root only); `zoomriya-ssh-apply.service` puts `admin`'s password and `getty@tty2` back at each start, so restoring the OS doesn't undo it |
-| Turning it off | `admin` back to no password, `getty@tty2` stopped, `admin`'s sessions on tty2 ended (SSH's are left) |
+| Kept outside the OS snapshot | The password's hash in `/data/zoomriya-os/console/on.json` (root only); `zoomriya-ssh-apply.service` puts `admin`'s password back at each start, so restoring the OS doesn't undo it |
+| Turning it off | `admin` back to no password, its windows closed, `admin`'s sessions ended (SSH's are left); a tty2 sign-in left by an image from before 14 December is stopped |
+| No text console | **Ctrl+Alt+F1 and F2 do nothing**, on normal and test images: nothing signs in on a text screen, and the screen can't switch to one. The window is the only terminal at the box (decided 14 December 2026, the user's: "a terminal on the desktop") |
 | Seen and audited | Box Desktop's pill says "Advanced access is on" while either is on; turning it on or off and changing the password send an `access` notification; the diagnostics bundle says whether it is on |
 | Reset | Reset the system and Erase everything turn it off |
-| Test images | A prototype's test image keeps its own `tester` sign-in on tty2 ([model-faster.md §8.3](model-faster.md)); turning the console off leaves that running |
+| Test images | A prototype's test image also opens the window as `tester` with Ctrl+Alt+T ([model-faster.md §8.3](model-faster.md), [real-box-test.md](real-box-test.md)); turning the terminal off leaves that |
 
 ### 7.2 Getting help: the diagnostics bundle
 
@@ -1371,6 +1398,7 @@ tests/             VM tests: first boot, updates, rollback, fallback
 | OS-19 | Backup and restore on a real box ([§6.10](#610-backups)): the unit tests use a folder for the drive and stand-ins for `mount`, `pg_dump` and `pg_restore` | A VM test with a USB drive (exFAT, NTFS, ext4, FAT32 over 4 GiB), a real restore onto a fresh box, and printing the key from the box's own screen | Open |
 | OS-20 | Opening a member's Vault from the backup drive without a box ("Open Vault" reader) | A small reader on the drive or on zoomriya.com that opens `Vault/<member>/` with their PIN or recovery key | Later |
 | OS-21 | Myira's model on the box's graphics chip (Radeon 760M, Vulkan, built 22 November 2026; `ZOOMRIYA_MODEL_GPU_LAYERS`, 0 for the CPU), `--swa-full`, and two caches in one context (`--parallel 2 --kv-unified`, one answer at a time still); since 28 November 2026 six slots and up to 3 members at once ([model-faster.md](model-faster.md) §3) | Measured on a development PC's Intel graphics only: prompts read about twice as fast as on its CPU, the same answers' quality (8 of 10 rule checks either way); a reused prompt beginning cuts reading from about 6 s to 0.7 s, and a family question (tool choice, then answer) from about 5 s to 1.4 s with two caches; a 6,900-token prompt still fits. The Radeon 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware: redistributable, not open source): downloaded into the image at each build (`Repositories=non-free-firmware`), never kept in git; without a working graphics chip the box uses the CPU. On a real box: the reading and writing speed with 1, 5 and 10 people asking, the first answer after loading (shaders are prepared once, about 3 s), and whether the model's graphics memory counts towards the service's `MemoryMax=8G` (on the Intel PC the process showed 0.7 GB; the rest was graphics memory) | Open |
+| OS-22 | Installing apps from signed packages (`.zapp`) on a real box (looked at 15 December 2026). Decided 2026-12-15 ([§6.9](#69-app-center-apps-from-our-server)): boxes we ship have the apps installed; App Center downloads apps and updates from our own server when an admin presses Install or Update, never GitHub; in strict offline mode, and for apps not from ZOOMRIYA, the admin downloads the file on another computer and adds it with App Center › Add from file; no USB; admins may install apps not from ZOOMRIYA after one warning; app setup is split, the app making its own database and settings, the agent adding ZOOMRIYA ID's `INSTALLED_APPS` and the gateway route. **App releases never need an OS update**: everything an app needs comes in its own package. The signing key: one key file locked with a password, held by ZOOMRIYA's owner, with a copy on a USB stick and one on paper ([§6.9](#69-app-center-apps-from-our-server)); a separate `test` key for the dev box and the prototype. Needed before the first family box; until then, the SSH quick install | Still open: (1) **The OS knows no app:** each app is one image in its own `.zapp`, carrying everything it needs; how an app builds its image is its own repository's business (zoomriya-apps: `platform/image/README.md`). (2) **To build:** the download from our server, Add from file (then removing the USB install, `app-highest.json` and `app-revoked`), installing apps not from ZOOMRIYA (`apps.go` refuses them today), the agent's ID and gateway steps, and each app's own setup in `migrate` | Open |
 
 ## 13. Plan
 
@@ -1402,7 +1430,7 @@ tests/             VM tests: first boot, updates, rollback, fallback
 7. **Finish hardening.** Most settings and checks are in place. Add the
    AppArmor profiles for the gateway, connectd and app services, then report
    the Lynis hardening index for each run (67 on the first run).
-8. **Test on the box itself.** Complete a clean install, a restore drill, and
+8. **Test on the box itself** ([real-box-test.md](real-box-test.md)). Complete a clean install, a restore drill, and
    an update-and-rollback test.
 9. **Later work.** Add our own security mirror and the read-only A/B system,
    then move to Debian 14.

@@ -3,6 +3,7 @@
 	// admin's theme and accent (Midnight and the apps' blue before anyone
 	// signs in).
 	import { onMount } from 'svelte';
+	import { post } from './lib/api';
 	import { desk } from './lib/desk.svelte';
 	import { _ } from './lib/i18n.svelte';
 	import { applyLook } from './lib/look';
@@ -16,6 +17,15 @@
 		void desk.start();
 	});
 	$effect(() => applyLook(desk.theme, desk.accent));
+	// The terminal window (Control Panel › Advanced access) only over an
+	// admin's own desktop: closed on the box's screen whenever none is there
+	// (signed out, locked, the page started again). box-desktopd also closes
+	// it when this screen locks or signs out.
+	$effect(() => {
+		if (desk.side === 'screen' && desk.page !== 'desktop' && desk.page !== 'loading') {
+			void post('/api/screen/terminal/close').catch(() => {});
+		}
+	});
 </script>
 
 {#if desk.page === 'setup'}

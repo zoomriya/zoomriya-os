@@ -32,6 +32,8 @@ each package's `copyright` file.
 | PipeWire, WirePlumber (Box Desktop's sound) | MIT | Yes | Keep the notices |
 | WebKitGTK, libsoup (Box Desktop on the box's screen, `box-desktop-screen`) | LGPL-2.1+ and BSD-2-Clause | Yes | Source |
 | Svelte (Box Desktop's page, built into `box-desktopd`) | MIT | Yes | Keep the notice |
+| foot (the terminal window on the box's screen, only while the admin turns it on; design §7.1) | MIT | Every image | Keep the notice |
+| grim, btop (prototypes' test images only, never shipped to families: screenshots of the box's screen, a process viewer; [model-faster.md §8.3](model-faster.md#83-test-image-prototypes-only-never-shipped)) | MIT (grim), Apache-2.0 (btop) | Test images only | Keep the notices |
 | qrcode-generator (the QR code that opens Family Hub or an app on a phone, in Box Desktop's page) | MIT | Yes | Keep the notice |
 | Inter, the web font (`@fontsource-variable/inter`, in Box Desktop's page, as in the apps) | OFL-1.1 | Yes, bundled with software | Keep the licence; don't sell the font on its own |
 | Adwaita icon theme (only the small icons GTK draws inside its own controls: a dropdown's arrow, a search field's magnifier, a password's eye; none of ours) | LGPL-3.0 or CC-BY-SA-3.0 | Yes | Source, or the attribution |
@@ -93,4 +95,4 @@ to the planned read-only A/B system
 
 | Model | Licence | Commercial use | What we need to do |
 | --- | --- | --- | --- |
-| Gemma 4 E2B and E4B (the box's model service, `zoomriya-model`; E2B by default), as GGUF files from `lmstudio-community` | Apache-2.0, Google's and the GGUF repackage's | Yes | Keep the licence and notice with the files |
+| Gemma 4 E2B (the box's model service, `zoomriya-model`): Google's QAT Q4_0 GGUF, its drafter (Google's MTP assistant, converted by us, shipped in the OS), and as a backup Q4_K_M and the vision file from `lmstudio-community` | Apache-2.0, Google's and the GGUF repackage's | Yes | Keep the licence and notice with the files |

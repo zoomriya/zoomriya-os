@@ -49,8 +49,8 @@ var (
 // KnownModels: friendly names for the models we ship; any other .gguf is
 // listed by its file name.
 var KnownModels = map[string][2]string{
-	"gemma-4-E2B-it-Q4_K_M.gguf": {"Gemma 4 E2B", "Faster, for everyday questions."},
-	"gemma-4-E4B-it-Q4_K_M.gguf": {"Gemma 4 E4B", "Smarter at multi-step requests, but slower."},
+	"gemma-4-E2B-it-QAT-Q4_0.gguf": {"Gemma 4 E2B", "The fastest, with the best answers."},
+	"gemma-4-E2B-it-Q4_K_M.gguf":   {"Gemma 4 E2B (backup)", "A little slower. For when the other one has a problem."},
 }
 
 // DefaultStop: Gemma 4 ends a turn with <turn|>.
@@ -72,13 +72,20 @@ func VisionFor(modelPath string) string {
 	return ""
 }
 
+// DraftersDir: the drafters that come with the OS (this package's build):
+// the QAT model's, so the box's model needs no second download.
+var DraftersDir = "/usr/share/zoomriya-model"
+
 // DrafterFor: the model's own drafter (Gemma 4's MTP assistant, converted
-// by us), installed beside it as drafter-<the model's file name>, so each
-// model file gets the drafter made for it (the QAT file the QAT drafter).
+// by us), named drafter-<the model's file name>, so each model file gets
+// the drafter made for it (the QAT file the QAT drafter). One beside the
+// model comes first, then the OS's.
 func DrafterFor(modelPath string) string {
-	drafter := filepath.Join(filepath.Dir(modelPath), "drafter-"+filepath.Base(modelPath))
-	if fileExists(drafter) {
-		return drafter
+	name := "drafter-" + filepath.Base(modelPath)
+	for _, drafter := range []string{filepath.Join(filepath.Dir(modelPath), name), filepath.Join(DraftersDir, name)} {
+		if fileExists(drafter) {
+			return drafter
+		}
 	}
 	return ""
 }
@@ -338,6 +345,13 @@ func (e *Engine) StartLoading(file string) error {
 		e.mu.Unlock()
 		return unavailable("A model is already loading")
 	}
+	if err := e.fits(file); err != nil {
+		// The model that is running, if any, keeps running.
+		log.Printf("the model %s wasn't loaded: %v", file, err)
+		e.status, e.failure, e.target = "failed", err.Error(), file
+		e.mu.Unlock()
+		return err
+	}
 	e.status, e.failure, e.target = "loading", "", file
 	e.mu.Unlock()
 	go func() {
@@ -356,6 +370,47 @@ func (e *Engine) StartLoading(file string) error {
 
 var errNotInstalled = errors.New("That model isn't installed on this box")
 
+var errTooBig = unavailable("This model is too big for this box's memory. Pick a smaller one.")
+
+// What a model needs beside its files: its cache, llama-server itself and
+// what it reads at once (16384 tokens at q8_0, 6 answers).
+const modelOverhead = 1 << 30
+
+// fits: errTooBig when the model, its vision file and drafter would take
+// more of the box's memory than the service may (cfg.HostMemory): with no
+// swap, the box would stop answering (the M6, 14 December 2026, E4B with
+// its drafter). On the graphics chip the model and drafter go to the
+// chip's memory, and only what doesn't fit there counts against the box's.
+func (e *Engine) fits(file string) error {
+	if e.cfg.HostMemory <= 0 {
+		return nil // unknown: llama.cpp and the unit's limit decide
+	}
+	model := filepath.Join(e.cfg.ModelsDir, file)
+	weights := fileSize(model)
+	if e.cfg.Draft > 0 {
+		weights += fileSize(DrafterFor(model))
+	}
+	host := fileSize(VisionFor(model)) + modelOverhead
+	if !e.cfg.Chip || (e.cfg.GraphicsMemory > 0 && weights+modelOverhead > e.cfg.GraphicsMemory) {
+		host += weights
+	}
+	if host > e.cfg.HostMemory {
+		return errTooBig
+	}
+	return nil
+}
+
+func fileSize(path string) int64 {
+	if path == "" {
+		return 0
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		return 0
+	}
+	return info.Size()
+}
+
 // Choose: the admin's choice, saved, then loaded unless it already is.
 func (e *Engine) Choose(file string) error {
 	installed := false
@@ -367,6 +422,9 @@ func (e *Engine) Choose(file string) error {
 	}
 	if e.switching() {
 		return unavailable("A model is already loading. Try again shortly")
+	}
+	if err := e.fits(file); err != nil {
+		return err
 	}
 	if err := e.saveChoice(file); err != nil {
 		return err

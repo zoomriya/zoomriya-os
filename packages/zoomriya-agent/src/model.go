@@ -13,7 +13,7 @@
 // which is how far they've got.
 //
 //	model                      what's there, what's running, how far, and why not
-//	model download  (Name)     fetch the model (e2b, the default, or e4b)
+//	model download  (Name)     fetch the model (e2b, the default, or e2b-backup)
 //	model usb                  the model's files on the USB sticks
 //	model copy      (Device, Name) copy them from that stick
 package main
@@ -37,27 +37,40 @@ const (
 	modelFetchUnit  = "zoomriya-model-fetch"
 	modelCopyUnit   = "zoomriya-model-copy"
 	modelDeclaredID = "model"
-	modelSource     = "https://huggingface.co/lmstudio-community/gemma-4-%s-it-GGUF/resolve/main/%s"
+	googleQAT       = "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/"
+	lmstudio        = "https://huggingface.co/lmstudio-community/gemma-4-E2B-it-GGUF/resolve/main/"
 )
 
 type modelFile struct {
-	Name   string
+	Name   string // its name on the box
 	Size   int64
 	SHA256 string
+	URL    string // where it downloads from
 }
 
-// modelFiles: each model the box offers, its chat file and its vision file,
-// as lmstudio-community publishes them (Gemma 4, Apache-2.0).
+// The vision file both chat files use: lmstudio-community's (Gemma 4, Apache-2.0).
+var visionE2B = modelFile{"mmproj-gemma-4-E2B-it-BF16.gguf", 986833248,
+	"04125f8e2a1135824e48064c32157356704e6681a9f3af669af321a3c70c39d7", lmstudio + "mmproj-gemma-4-E2B-it-BF16.gguf"}
+
+// modelFiles: the one model the box offers, Gemma 4 E2B in Google's QAT
+// Q4_0 (Apache-2.0): the fastest on the M6 with the best answers (real-box
+// test, 14 December 2026; its drafter comes with the OS, zoomriya-model).
+// And a backup, lmstudio-community's Q4_K_M, the next best.
 var modelFiles = map[string][]modelFile{
 	"e2b": {
-		{"gemma-4-E2B-it-Q4_K_M.gguf", 3427880384, "71e6e8cb64a76da1a734fb8f6ba389d2784950d9902f5e87244fca0a15190c94"},
-		{"mmproj-gemma-4-E2B-it-BF16.gguf", 986833248, "04125f8e2a1135824e48064c32157356704e6681a9f3af669af321a3c70c39d7"},
+		{"gemma-4-E2B-it-QAT-Q4_0.gguf", 3349516256,
+			"fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", googleQAT + "gemma-4-E2B_q4_0-it.gguf"},
+		visionE2B,
 	},
-	"e4b": {
-		{"gemma-4-E4B-it-Q4_K_M.gguf", 5335291936, "0ffb122c8b6921f13cbc34186e052524d0b5803b17f4867b7197a561400b3770"},
-		{"mmproj-gemma-4-E4B-it-BF16.gguf", 991551840, "bdfc4935857658dfdc8d1adebfa3897c2fec8b3323410f4f73ade36d6efa02be"},
+	"e2b-backup": {
+		{"gemma-4-E2B-it-Q4_K_M.gguf", 3427880384,
+			"71e6e8cb64a76da1a734fb8f6ba389d2784950d9902f5e87244fca0a15190c94", lmstudio + "gemma-4-E2B-it-Q4_K_M.gguf"},
+		visionE2B,
 	},
 }
+
+// modelOrder: the models as the box lists them.
+var modelOrder = []string{"e2b", "e2b-backup"}
 
 func modelVariant(name *string) (string, error) {
 	v := strings.ToLower(deref(name))
@@ -149,7 +162,7 @@ func (a *Agent) modelBlocked() string {
 // copy has got.
 func (a *Agent) modelState() Response {
 	models := []Response{}
-	for _, v := range []string{"e2b", "e4b"} {
+	for _, v := range modelOrder {
 		var have, total int64
 		complete := true
 		for _, f := range modelFiles[v] {
@@ -191,7 +204,7 @@ func (a *Agent) modelOnSticks() ([]FoundModel, error) {
 	found := []FoundModel{}
 	for _, stick := range sticks {
 		_ = a.withStick(stick.Device, false, func(dir string) error {
-			for _, v := range []string{"e2b", "e4b"} {
+			for _, v := range modelOrder {
 				all := true
 				for _, f := range modelFiles[v] {
 					all = all && modelFileOn(dir, f) != ""
@@ -284,10 +297,9 @@ func modelFetchJob(v string) int {
 	}
 	a := NewAgent()
 	client := &http.Client{Timeout: 0, Transport: &http.Transport{ResponseHeaderTimeout: time.Minute}}
-	variant := strings.ToUpper(v)
 	err := a.modelJob(v, func(f modelFile) error {
 		return a.keepModelFile(f, func(offset int64) (io.ReadCloser, error) {
-			request, _ := http.NewRequest(http.MethodGet, fmt.Sprintf(modelSource, variant, f.Name), nil)
+			request, _ := http.NewRequest(http.MethodGet, f.URL, nil)
 			request.Header.Set("User-Agent", "ZOOMRIYA OS")
 			if offset > 0 {
 				request.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))

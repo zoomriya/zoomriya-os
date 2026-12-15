@@ -508,7 +508,7 @@ func (a *Agent) diagnosticChecks(answers map[string]Response, failed []string) [
 		add("advanced-access", "info", "Advanced access is on: changes by hand are possible.")
 	}
 	if a.consoleIsOn() != nil {
-		add("console", "info", "The console on the box's screen is on: changes by hand are possible.")
+		add("console", "info", "The terminal on the box's screen is on: changes by hand are possible.")
 	}
 	rank := map[string]int{"error": 0, "warning": 1, "info": 2}
 	sort.SliceStable(checks, func(i, j int) bool { return rank[checks[i].Severity] < rank[checks[j].Severity] })

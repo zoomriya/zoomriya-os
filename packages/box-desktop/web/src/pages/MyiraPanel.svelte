@@ -16,7 +16,7 @@
 	/** The OS's own Myira's fixed replies, by box-desktopd's "say" code. */
 	const SAY: Record<string, string> = {
 		not_box: N_('For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more.'),
-		no_model: N_('Myira needs her model to answer (4.4 GB).'),
+		no_model: N_('Myira needs her model to answer (4.3 GB).'),
 		unavailable: N_("Myira can't answer right now. Try again in a moment."),
 		declined: N_('Nothing was changed.'),
 		needs_password: N_("That asks for your password again, so it's done in its own place. Here it is."),

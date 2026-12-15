@@ -4,8 +4,9 @@
 # Usage: scripts/build-image.sh [--test] [extra mkosi options]
 #
 # --test: a prototype's test image, build/image/zoomriya-os-test.raw
-# (docs/model-faster.md §8.3): zoomriya-bench, btop, a tester account with
-# sudo on the text console (password from ZOOMRIYA_TEST_PASSWORD, or asked),
+# (docs/model-faster.md §8.3, docs/real-box-test.md): zoomriya-bench, btop,
+# Ctrl+Alt+T for the terminal window as tester, grim (screenshots of the
+# box's screen), a tester account with sudo on the text console (password from ZOOMRIYA_TEST_PASSWORD, or asked),
 # and "Test build, not for families" on every Box Desktop screen. Never for
 # a family: a normal build fails if any of it is in the image.
 set -eu
@@ -36,7 +37,7 @@ if [ "$test" = 1 ]; then
     # Passed by name, never on the command line where other accounts see it.
     export ZOOMRIYA_TEST_PASSWORD
     mkosi -C "$root/mkosi/host" --image-version="$version" --force \
-        --output=zoomriya-os-test --package=btop \
+        --output=zoomriya-os-test --package=btop --package=grim \
         --environment=ZOOMRIYA_TEST_BUILD=1 --pass-environment=ZOOMRIYA_TEST_PASSWORD \
         "$@" build
     echo "Built $root/build/image/zoomriya-os-test.raw ($version): a TEST build, never for a family"
@@ -48,7 +49,7 @@ mkosi -C "$root/mkosi/host" --image-version="$version" --force "$@" build
 # A family's image: nothing of a test build in it (model-faster.md §8.3).
 python3 -I - "$root/build/image/zoomriya-os.manifest" <<'PY'
 import json, sys
-TEST_ONLY = {"zoomriya-bench", "btop"}
+TEST_ONLY = {"zoomriya-bench", "btop", "grim"}
 packages = {p.get("name") for p in json.load(open(sys.argv[1])).get("packages", [])}
 if not packages:
     sys.exit("build-image: the image's package list is empty")

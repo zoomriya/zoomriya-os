@@ -24,7 +24,11 @@ RestartSec=3
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=-/data/zoomriya/admin -/run/zoomriya-link
-ProtectHome=yes
+# /home and /root hidden, as ProtectHome=yes would, but not /run/user:
+# sway's socket is in its own (0700, this account's only), and the screen's
+# changes (the terminal window, the keyboard, the mouse) go through it
+# (screen.go). ProtectHome=yes hid it, and they silently did nothing.
+InaccessiblePaths=/home /root
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectKernelTunables=yes

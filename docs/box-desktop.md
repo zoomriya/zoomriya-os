@@ -341,11 +341,14 @@ Photos' `storaged`, and the Replace a drive steps call it through the agent.
 | Installed | What's being installed and its step, or how the last install went; each app with Running, Starting, Stopped or Not working beside its name, then its version and when it was installed; Restore <previous version>; a pin, pressed while the app is on this admin's launcher ([§3](#3-the-desktop)), named Add to dock or In dock; Remove (keep its data, or delete it too) | `apps` |
 | Add from USB | Look on USB stick: each package in `zoomriya/apps/` on the sticks plugged in, as new, an update, older, or already installed, with Install or Update; a package not signed by ZOOMRIYA shows "Not a ZOOMRIYA app. It can't be installed." | `apps` |
 
-For now apps come only from a USB stick, and only ZOOMRIYA's: each package is
-checked against ZOOMRIYA's key before anything changes ([Design §6.9](design.md#69-app-center-apps-from-a-usb-stick)).
-Installing, restoring and removing ask for the password again. An app's own
-settings stay in the app. Later: a catalogue to download from, and Updates and
-History sections.
+Built today: apps from a USB stick, and only ZOOMRIYA's. Planned
+([Design §6.9](design.md#69-app-center-apps-from-our-server), OS-22): the
+apps listed from our server with Install and Update; Add from file, for a box
+in strict offline mode and for apps not from ZOOMRIYA (marked "Not from
+ZOOMRIYA" and installed after one warning); no USB. Each package is checked
+against ZOOMRIYA's key before anything changes. Installing, restoring and
+removing ask for the password again. An app's own settings
+stay in the app. Later: Updates and History sections.
 
 ### Resource Monitor
 
@@ -609,9 +612,10 @@ needs the setup code from the sticker.
 
 ## 9. What it doesn't do
 
-- **No terminal.** A command line is only through advanced access's SSH, from
-  the home network, or the console on the box's own screen (Ctrl+Alt+F2), both
-  off until an admin turns them on ([Design §7.1](design.md#71-advanced-access)).
+- **No terminal in the page.** A command line is only through advanced
+  access's SSH, from the home network, or the terminal window on the box's own
+  screen (Advanced access › Open Terminal), both off until an admin turns them
+  on ([Design §7.1](design.md#71-advanced-access)).
 - **No files.** Photos and Vault keep the family's files; Box Desktop never
   shows their content, only how much space they take.
 - **No app settings, and no children's settings.** An app's settings stay

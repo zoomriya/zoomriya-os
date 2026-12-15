@@ -3,10 +3,11 @@
 # The disk is opened read-only underneath (snapshot=on), so every boot starts
 # from the image as built.
 # Usage: scripts/qemu.sh [extra qemu options]
+# ZOOMRIYA_VM_IMAGE=build/image/zoomriya-os-test.raw boots the test image instead.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-image="$root/build/image/zoomriya-os.raw"
+image=${ZOOMRIYA_VM_IMAGE:-$root/build/image/zoomriya-os.raw}
 vm="$root/build/vm"
 
 if [ ! -f "$image" ]; then

@@ -154,12 +154,20 @@ func llamaArgs(cfg Config, model, vision, drafter string) []string {
 		"--offline",
 		"--log-verbosity", "1",
 	}
-	// The model kept in memory (W-3): never swapped out, so the first
-	// answer after a quiet hour is as quick as the rest. Its unit
-	// allows it (LimitMEMLOCK=infinity); without that, llama.cpp only
-	// warns and goes on.
+	// On the graphics chip, the model's layers live in the chip's memory:
+	// the file is mapped but not locked, so the box can drop what it read
+	// (1.45 GB for the whole service on the M6, 15 December 2026, against
+	// 5.7 GB with 2.3 GB locked; with no swap that left the box too little).
+	// Mapped answers sooner than read in (--load-mode none: 6 at once,
+	// the slowest first words 3.3 s against 4.4 s).
+	// On the CPU, the model kept in memory (W-3): never swapped out, so
+	// the first answer after a quiet hour is as quick as the rest. Its
+	// unit allows it (LimitMEMLOCK=infinity); without that, llama.cpp
+	// only warns and goes on.
 	// (This llama.cpp names it --load-mode mmap+mlock; there is no --mlock.)
-	if cfg.Lock {
+	if cfg.Chip {
+		args = append(args, "--load-mode", "mmap")
+	} else if cfg.Lock {
 		args = append(args, "--load-mode", "mmap+mlock")
 	}
 	// The model's own drafter (S-1) guesses cfg.Draft words ahead and the

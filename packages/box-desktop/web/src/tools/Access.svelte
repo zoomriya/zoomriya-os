@@ -1,8 +1,9 @@
 <script lang="ts">
 	// Control Panel › Advanced access (access.py): SSH for the box's admins, by
-	// key only, from the home network only; and the console on the box's own
-	// screen, with a password of its own. Each off unless an admin turns it on.
-	import { ask, type Answer } from '../lib/api';
+	// key only, from the home network only; and the terminal on the box's own
+	// screen (the agent's "console"), a window over Box Desktop signing in as
+	// admin with a password of its own. Each off unless an admin turns it on.
+	import { ask, post, type Answer } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
 	import { day } from '../lib/format';
 	import { _, fill } from '../lib/i18n.svelte';
@@ -63,6 +64,17 @@
 		}
 	}
 
+	// The terminal window, at the box's own screen only (box-desktopd checks).
+	async function openTerminal(): Promise<void> {
+		problem = '';
+		try {
+			const answer = await post<{ ok: boolean }>('/api/screen/terminal');
+			if (!answer.ok) problem = _("The terminal didn't open on the box's screen. Try again, or restart the box.");
+		} catch (e) {
+			problem = (e as Error).message;
+		}
+	}
+
 	const consolePassword = (changing: boolean) => desk.sheet(ConsolePassword, { changing, done: changed });
 
 	async function removeKey(key: Answer): Promise<void> {
@@ -92,20 +104,23 @@
 				</Row>
 			</Group>
 		{/if}
-		<!-- The console on the box's own screen: a text sign-in on tty2. -->
+		<!-- The terminal on the box's own screen: a window over Box Desktop. -->
 		{#if consoleOn}
 			<Group attention>
-				<Row big icon="keyboard" role="warn" title={_('Console is on')}
-					sub={fill(_('At the box, press Ctrl+Alt+F2 and sign in as {user}. Ctrl+Alt+F1 goes back.'), { user: 'admin' })}>
+				<Row big icon="terminal" role="warn" title={_('Terminal is on')}
+					sub={desk.side === 'screen'
+						? fill(_('Open it and sign in as {user} with its password. Locking the screen closes it.'), { user: 'admin' })
+						: fill(_("Open it in Control Panel at the box's own screen, as {user} with its password."), { user: 'admin' })}>
 					{#snippet ends()}
+						{#if desk.side === 'screen'}<button onclick={openTerminal} disabled={busy}>{_('Open Terminal')}</button>{/if}
 						<button onclick={() => consolePassword(true)} disabled={busy}>{_('Change password')}</button>
 						<button class="primary" onclick={consoleOff} disabled={busy}>{_('Turn off')}</button>
 					{/snippet}
 				</Row>
 			</Group>
 		{:else}
-			<Group title={_("Console on the box's screen")} icon="keyboard" lead={_('A text sign-in at the box, for when the network is down.')}>
-				<Row big icon="lock" title={_('Off')} sub={_('No one can sign in at the box.')}>
+			<Group title={_("Terminal on the box's screen")} icon="terminal" lead={_('A command line in a window, at the box only.')}>
+				<Row big icon="lock" title={_('Off')} sub={_('No one can open it.')}>
 					{#snippet ends()}<button class="primary" onclick={() => consolePassword(false)}>{_('Turn on')}</button>{/snippet}
 				</Row>
 			</Group>
@@ -137,7 +152,7 @@
 		<Group title={_('Good to know')} icon="alert">
 			<Row icon="maintenance" title={_('Changes by hand are yours')} sub={_('Updates and restores may undo them.')} />
 			<Row icon="router" title={_('Home network only')} sub={_('Never from the internet or ZOOMRIYA Connect.')} />
-			<Row icon="keyboard" title={_('Console: at the box only')} sub={_('Its password never works over the network.')} />
+			<Row icon="terminal" title={_('Terminal: at the box only')} sub={_('Its password never works over the network.')} />
 			<Row icon="reset" title={_('Reset removes the keys')} sub={_('Resetting the box turns both off and removes the keys.')} />
 		</Group>
 	{/if}

@@ -83,6 +83,25 @@ mkdir -p "$lib" "$1/usr/share/doc/zoomriya-model"
 cp -P "$out/llama-server" "$out"/*.so* "$lib/"
 cp "$out/LICENSE-llama.cpp" "$1/usr/share/doc/zoomriya-model/"
 
+# The QAT model's drafter (Gemma 4's MTP assistant for the QAT file,
+# google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant, Apache-2.0,
+# converted by us to q8_0 with the pinned llama.cpp's convert_hf_to_gguf.py;
+# docs/model-faster.md S-1). It comes with the OS, so the box downloads
+# only the model itself. The build refuses any other file.
+drafter_name=drafter-gemma-4-E2B-it-QAT-Q4_0.gguf
+drafter_sha256=3b6d63a6689c54103e1b77426006d8664d99b2b33a8590af1e85dddcc8648f07
+drafter=${ZOOMRIYA_DRAFTER:-$root/build/models/$drafter_name}
+if [ ! -f "$drafter" ]; then
+    echo "No drafter at $drafter: convert Google's (docs/model-faster.md S-1) or set ZOOMRIYA_DRAFTER" >&2
+    exit 1
+fi
+if [ "$(sha256sum < "$drafter" | cut -d' ' -f1)" != "$drafter_sha256" ]; then
+    echo "$drafter isn't the drafter this build expects (its SHA-256 doesn't match)" >&2
+    exit 1
+fi
+mkdir -p "$1/usr/share/zoomriya-model"
+cp "$drafter" "$1/usr/share/zoomriya-model/$drafter_name"
+
 cd "$here/src"
 CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off go test ./...
 CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off \

@@ -142,3 +142,50 @@ func TestMemorySticksFromTheFirmware(t *testing.T) {
 		t.Error("a broken table gave sticks")
 	}
 }
+
+func TestFileVariants(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range []string{"gemma-4-E2B-it-Q4_K_M.gguf", "mmproj-gemma-4-E2B-it-BF16.gguf",
+		"drafter-gemma-4-E2B-it-Q4_K_M.gguf", "gemma-4-E4B-it-Q4_K_M.gguf", "notes.txt"} {
+		if err := os.WriteFile(filepath.Join(dir, f), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var got []string
+	for _, v := range FileVariants(dir) {
+		got = append(got, v.Name+" "+strings.Join(v.Env, " "))
+	}
+	want := []string{
+		"file-gemma-4-E2B-it-Q4_K_M ZOOMRIYA_MODEL_FILE=gemma-4-E2B-it-Q4_K_M.gguf ZOOMRIYA_MODEL_DRAFT=0",
+		"file-gemma-4-E2B-it-Q4_K_M-draft-1 ZOOMRIYA_MODEL_FILE=gemma-4-E2B-it-Q4_K_M.gguf ZOOMRIYA_MODEL_DRAFT=1",
+		"file-gemma-4-E2B-it-Q4_K_M-draft-2 ZOOMRIYA_MODEL_FILE=gemma-4-E2B-it-Q4_K_M.gguf ZOOMRIYA_MODEL_DRAFT=2",
+		"file-gemma-4-E4B-it-Q4_K_M ZOOMRIYA_MODEL_FILE=gemma-4-E4B-it-Q4_K_M.gguf ZOOMRIYA_MODEL_DRAFT=0",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("FileVariants:\n%s", strings.Join(got, "\n"))
+	}
+}
+
+// Each member signs in once and reuses the token; a 429 is waited out as
+// Retry-After says, not a failure (ZOOMRIYA ID: 10 sign-ins a minute).
+func TestSignInOnceAndWaitOn429(t *testing.T) {
+	var logins atomic.Int32
+	id := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if logins.Add(1) == 1 {
+			w.Header().Set("Retry-After", "0")
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		fmt.Fprint(w, `{"access_token":"t"}`)
+	}))
+	defer id.Close()
+	s := Services{ID: id.URL}
+	for range 3 {
+		if token, err := s.signIn(context.Background(), Member{"noah", "pw"}); err != nil || token != "t" {
+			t.Fatalf("token %q, %v", token, err)
+		}
+	}
+	if logins.Load() != 2 {
+		t.Errorf("%d sign-ins, want 2 (one refused, one kept)", logins.Load())
+	}
+}

@@ -21,7 +21,7 @@ Plan for the box's model service (`packages/zoomriya-model`). Follows OS-21 in [
 | Part | Value |
 |---|---|
 | Box | GMKtec M6 Ultra: Ryzen 5 7640HS (6 cores), Radeon 760M, 16 GB DDR5-4800 |
-| Model | Gemma 4 E2B (default) or E4B, `Q4_K_M` from lmstudio-community; vision file `mmproj` BF16 (~1 GB) on the CPU |
+| Model | Gemma 4 E2B in Google's QAT Q4_0 with its drafter 2 ahead (since 15 December 2026, from the M6); E2B `Q4_K_M` from lmstudio-community as the backup; vision file `mmproj` BF16 (~1 GB) on the CPU. E4B waits for the 32 GB hardware |
 | llama-server ([llama.go](../packages/zoomriya-model/src/llama.go)) | `--parallel 6 --kv-unified --swa-full`, `--ctx-size 16384`, `q8_0` cache with `--flash-attn on`, Vulkan, `--reasoning off`, mmap on, no `--mlock` (since 28 November 2026; was `--parallel 2`, 8,192 tokens, f16) |
 | Turns queue ([turns.go](../packages/zoomriya-model/src/turns.go)) | Up to 3 members at once, one background job only while no member waits, overnight on a quiet model, 6 in all; a member with an answer under way lets other members first; a model switch waits for every answer (since 28 November 2026; was one at a time) |
 | Engine ([engine.go](../packages/zoomriya-model/src/engine.go)) | `cache_prompt: true`, streaming, stops on cancel; passes who asked (the token's subject, never stored) to the queue |
@@ -94,7 +94,7 @@ One chat model only (Gemma 4 E2B or E4B). These only help it write faster.
 
 | # | Model | Size | Licence | Use |
 |---|---|---|---|---|
-| S-1 | Gemma's own MTP drafter: `google/gemma-4-E2B-it-assistant`, and `…-qat-q4_0-unquantized-assistant` for the QAT file (published April 2026; we convert it ourselves) | 98 MB (q8_0) | Apache-2.0 | Faster writing on the 760M? Slower on the CPU (§6.1). **Built 10 December 2026**, off by default: installed beside its model as `drafter-<model file>`, `ZOOMRIYA_MODEL_DRAFT` = words guessed ahead (0 off, up to 4) |
+| S-1 | Gemma's own MTP drafter: `google/gemma-4-E2B-it-assistant`, and `…-qat-q4_0-unquantized-assistant` for the QAT file (published April 2026; we convert it ourselves) | 98 MB (q8_0) | Apache-2.0 | Faster writing on the 760M? Slower on the CPU (§6.1). **Built 10 December 2026**; on by default since 15 December (2 ahead, the M6's fastest): installed beside its model as `drafter-<model file>`, `ZOOMRIYA_MODEL_DRAFT` = words guessed ahead (0 off, up to 4) |
 | S-6 | E2B drafts for E4B (32 GB only) | ~3 GB | Apache-2.0 | Keep only if faster with 3+ askers (measure) |
 
 ### 6.1 Tried on the development PC (10 December 2026, E2B)
@@ -157,12 +157,14 @@ T-3 (share of questions answered without the model) is measured by Myira. Pick N
 
 ### 8.3 Test image (prototypes only, never shipped)
 
-Built 28 November 2026: `scripts/build-image.sh --test` (password from `ZOOMRIYA_TEST_PASSWORD`, or asked) gives `build/image/zoomriya-os-test.raw`; the bench is `packages/zoomriya-bench`. A normal build reads the image's package list (mkosi's manifest) and fails if `zoomriya-bench` or `btop` is in it. The test members go in `/etc/zoomriya-bench/members` after the first setup. `zoomriya-bench model` changes the model service's settings with a drop-in in `/run` and restarts it; it is removed at the end.
+Built 28 November 2026: `scripts/build-image.sh --test` (password from `ZOOMRIYA_TEST_PASSWORD`, or asked) gives `build/image/zoomriya-os-test.raw`; the bench is `packages/zoomriya-bench`. A normal build reads the image's package list (mkosi's manifest) and fails if `zoomriya-bench`, `btop`, `foot` or `grim` is in it. The test members go in `/etc/zoomriya-bench/members` after the first setup. `zoomriya-bench model` changes the model service's settings with a drop-in in `/run` and restarts it; it is removed at the end.
 
 | Part | How |
 |---|---|
 | Build | Separate test option in mkosi; a release check fails if any of it is in the normal image |
-| Terminal | Text console on tty2 (**Ctrl+Alt+F2**; **Ctrl+Alt+F1** back to Box Desktop), `tester` account with `sudo` |
+| Terminal | A window over Box Desktop (**Ctrl+Alt+T**, foot) as `tester` with `sudo` |
+| Screenshots | `box-screenshot` (grim) captures the box's own screen; `scripts/box-screenshot.sh` from the PC |
+| Install | `scripts/build-installer.sh --test`: the installer carrying the test image |
 | Tools | `zoomriya-bench` (with its own sensor and RAM reading), llama-bench, the load script, `btop` |
 | Marked | "Test build, not for families" on every Box Desktop screen (`/etc/zoomriya/test-build`) |
 

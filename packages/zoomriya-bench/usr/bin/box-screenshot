@@ -1,0 +1,11 @@
+#!/bin/sh
+# What the box's own screen shows, as a PNG on standard output (test images
+# only; scripts/box-screenshot.sh runs it over SSH). The screen is sway, run
+# by Box Desktop's account: grim asks that sway for its picture.
+# Usage: sudo box-screenshot > screen.png
+set -eu
+uid=$(id -u box-desktop)
+dir=/run/user/$uid
+display=$(cd "$dir" && ls -1 | grep -m1 -x 'wayland-[0-9]*') || { echo "The box's screen isn't running." >&2; exit 1; }
+exec setpriv --reuid=box-desktop --regid=box-desktop --init-groups \
+    env XDG_RUNTIME_DIR="$dir" WAYLAND_DISPLAY="$display" grim -

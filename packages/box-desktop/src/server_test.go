@@ -682,3 +682,52 @@ func TestLaptopsThroughConnectd(t *testing.T) {
 		t.Errorf("the laptop's name at home: %d", w.Code)
 	}
 }
+
+// The terminal on the box's screen (the console): only there, only while the
+// console is on, and closed when the admin locks or signs out.
+func TestScreenTerminal(t *testing.T) {
+	b := newBox(t)
+	hw := b.srv.Hardware.(*FakeHardware)
+	b.signIn()
+	if _, a := b.do("POST", "/api/screen/terminal", nil); a["code"] != "at_the_box" || hw.terminal {
+		t.Errorf("terminal from the home network: %v", a)
+	}
+	b.cookie, b.token = "", ""
+	b.atScreen()
+	b.signIn()
+	b.agent.mu.Lock()
+	b.agent.answers = map[string]string{"advanced-access": `{"ok":true,"on":false,"console":{"on":false}}`}
+	b.agent.mu.Unlock()
+	if _, a := b.do("POST", "/api/screen/terminal", nil); a["code"] != "console_off" || hw.terminal {
+		t.Errorf("terminal with the console off: %v", a)
+	}
+	b.agent.mu.Lock()
+	b.agent.answers = map[string]string{"advanced-access": `{"ok":true,"on":false,"console":{"on":true}}`}
+	b.agent.mu.Unlock()
+	if w, _ := b.do("POST", "/api/screen/terminal", nil); w.Code != 200 || !hw.terminal {
+		t.Errorf("terminal with the console on: %d", w.Code)
+	}
+	b.do("POST", "/api/lock", map[string]any{})
+	if hw.terminal {
+		t.Error("the terminal stayed open over the lock screen")
+	}
+	hw.Terminal(true)
+	b.do("POST", "/api/sign-out", map[string]any{})
+	if hw.terminal {
+		t.Error("the terminal stayed open after signing out")
+	}
+	hw.Terminal(true)
+	b.signIn()
+	if w, _ := b.do("POST", "/api/agent", map[string]any{"request": map[string]any{"op": "advanced-access", "action": "console-off"}}); w.Code != 200 || hw.terminal {
+		t.Errorf("turning the terminal off left its window open (%d)", w.Code)
+	}
+	hw.Terminal(true)
+	b.cookie, b.token = "", ""
+	if w, _ := b.do("POST", "/api/screen/terminal/close", nil); w.Code != 200 || hw.terminal {
+		t.Errorf("close with no one signed in: %d", w.Code)
+	}
+	b.atHome()
+	if _, a := b.do("POST", "/api/screen/terminal/close", nil); a["code"] != "at_the_box" {
+		t.Errorf("close from the home network: %v", a)
+	}
+}

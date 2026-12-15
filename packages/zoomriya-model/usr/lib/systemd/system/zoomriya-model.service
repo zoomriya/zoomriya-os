@@ -42,7 +42,18 @@ ProtectSystem=strict
 ReadOnlyPaths=-/data/models
 ProtectHome=yes
 PrivateTmp=yes
-PrivateDevices=yes
+# The graphics chip for Vulkan (model-faster.md), and no other device: with
+# PrivateDevices=yes llama-server found no GPU and ran on the processor alone
+# (found on the M6, 14 December 2026). The cgroup lets DRM devices through,
+# and file modes leave only the render nodes (/dev/dri/renderD*, group
+# render): card0 is the video group's, which this account isn't in. Mesa keeps
+# compiled shaders in the cache.
+DevicePolicy=closed
+DeviceAllow=char-drm rw
+SupplementaryGroups=render
+CacheDirectory=zoomriya-model
+CacheDirectoryMode=0700
+Environment=MESA_SHADER_CACHE_DIR=%C/zoomriya-model
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes

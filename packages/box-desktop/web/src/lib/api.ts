@@ -70,6 +70,7 @@ export function words(r: Refusal): string {
 		case 'box_unreadable': return _("The box gave an answer the setup can't read.");
 		case 'box_refused': return r.error || _("The box couldn't do that.");
 		case 'at_the_box': return _("This works at the box's own screen only.");
+		case 'console_off': return _('Turn the terminal on first, in Control Panel › Advanced access.');
 		case 'picture_not_kept': return _("The box couldn't keep that picture.");
 		case 'id_down_later': return _("ZOOMRIYA ID isn't responding. Try again, or do this later.");
 		default: return _("The box couldn't do that.");

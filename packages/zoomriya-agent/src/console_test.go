@@ -38,8 +38,8 @@ func TestConsole(t *testing.T) {
 	if box.inputs[0] != "admin:a long console password\n" || !ranCommand(box, "chpasswd") {
 		t.Errorf("chpasswd given %q, ran %v", box.inputs, box.ran)
 	}
-	if !ranCommand(box, "systemctl start getty@tty2.service") {
-		t.Error("tty2's sign-in not started")
+	if ranCommand(box, "systemctl start getty@tty2.service") {
+		t.Error("tty2's sign-in started: the terminal is a window")
 	}
 	if c := resp["console"].(Response); c["on"] != true || c["by"] != "amma" || c["tty"] != "tty2" {
 		t.Errorf("console = %v", c)
@@ -54,7 +54,7 @@ func TestConsole(t *testing.T) {
 	if info, _ := os.Stat(filepath.Join(box.root, consoleState)); info.Mode().Perm() != 0o600 {
 		t.Errorf("state mode = %v", info.Mode().Perm())
 	}
-	if len(sent.sent) != 1 || !strings.Contains(sent.sent[0], "access warning: The console on the box's screen was turned on by amma") {
+	if len(sent.sent) != 1 || !strings.Contains(sent.sent[0], "access warning: The terminal on the box's screen was turned on by amma") {
 		t.Errorf("notes = %q", sent.sent)
 	}
 	if status, _ := agent.Handle(Request{Op: "status"}); status["advanced_access"] != true {
@@ -74,7 +74,7 @@ func TestConsole(t *testing.T) {
 	if err := agent.sshApply(); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(box.inputs, "admin:"+consoleHash+"\n") || !ranCommand(box, "chpasswd -e") || !ranCommand(box, "systemctl start getty@tty2.service") {
+	if !slices.Contains(box.inputs, "admin:"+consoleHash+"\n") || !ranCommand(box, "chpasswd -e") || ranCommand(box, "systemctl start getty@tty2.service") {
 		t.Errorf("apply: inputs %q, ran %v", box.inputs, box.ran)
 	}
 
@@ -96,15 +96,18 @@ func TestConsole(t *testing.T) {
 	}
 }
 
-// A prototype's test image keeps its own tty2 sign-in when the console is off.
-func TestConsoleOffOnTestImage(t *testing.T) {
+// Turning the terminal on starts no text console: the window is the only
+// way in (Ctrl+Alt+F2 can't reach tty2).
+func TestConsoleOnStartsNoTextConsole(t *testing.T) {
 	agent, box, _ := consoleBox(t)
-	box.write(testBuildMark, "Test build, not for families.\n")
+	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "amma"}); err != nil {
+		t.Fatal(err)
+	}
 	if err := agent.sshApply(); err != nil {
 		t.Fatal(err)
 	}
-	if ranCommand(box, "systemctl stop getty@tty2.service") || !slices.Contains(box.inputs, "admin:!*\n") {
-		t.Errorf("ran %v, inputs %q", box.ran, box.inputs)
+	if ranCommand(box, "systemctl start getty@tty2.service") {
+		t.Errorf("started tty2's sign-in: %v", box.ran)
 	}
 }
 

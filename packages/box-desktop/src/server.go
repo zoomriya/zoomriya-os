@@ -184,6 +184,8 @@ func (s *Server) Handler(l Listener) http.Handler {
 	signed("GET /api/display", s.displayGet)
 	signed("POST /api/display", s.displayPost)
 	signed("POST /api/screen/power", s.screenPower)
+	signed("POST /api/screen/terminal", s.screenTerminal)
+	open("POST /api/screen/terminal/close", s.screenTerminalClose)
 	signed("POST /api/box/picture", s.boxPictureSave)
 	open("GET /api/setup", s.setupState)
 	open("POST /api/setup/progress", s.setupProgressPost)
@@ -506,6 +508,9 @@ func (s *Server) resendCode(w http.ResponseWriter, r *http.Request, l Listener, 
 
 func (s *Server) signOut(w http.ResponseWriter, r *http.Request, l Listener, se *Session) {
 	s.Sessions.End(se)
+	if l == ListenerScreen {
+		s.Hardware.Terminal(false)
+	}
 	http.SetCookie(w, &http.Cookie{Name: s.cookieName(l), Value: "", Path: "/", MaxAge: -1,
 		Secure: s.secure(l), HttpOnly: true, SameSite: http.SameSiteStrictMode})
 	// ZOOMRIYA ID's, where each was set (and a session cookie from before it
@@ -524,6 +529,9 @@ var lockOpen = map[string]bool{"/api/unlock": true, "/api/sign-out": true, "/api
 // opened again, until the admin's password.
 func (s *Server) lock(w http.ResponseWriter, r *http.Request, l Listener, se *Session) {
 	se.SetLocked(true)
+	if l == ListenerScreen {
+		s.Hardware.Terminal(false)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -602,6 +610,15 @@ func (s *Server) agent(w http.ResponseWriter, r *http.Request, l Listener, se *S
 	if p != nil {
 		writeProblem(w, p)
 		return
+	}
+	// The terminal turned off, from anywhere: its window on the box's screen
+	// closes too (su's shell in it isn't a login session the agent ends).
+	if op == "advanced-access" {
+		var action string
+		json.Unmarshal(b.Request["action"], &action)
+		if action == "console-off" {
+			s.Hardware.Terminal(false)
+		}
 	}
 	// A restore or a reset is followed by a restart, not asked again.
 	if op == "restore-point-restore" || op == "factory-reset" {

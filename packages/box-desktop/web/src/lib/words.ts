@@ -241,7 +241,7 @@ export const SETTINGS: [string, string, string][] = [
 	["control", "access", N_("Keys")],
 	["control", "access", N_("Add from a USB stick")],
 	["control", "access", N_("Paste a key")],
-	["control", "access", N_("Console on the box's screen")],
+	["control", "access", N_("Terminal on the box's screen")],
 	["control", "restarts", N_("Maintenance Hour")],
 	["control", "restarts", N_("Always On")],
 	["control", "restarts", N_("Shutdown")],

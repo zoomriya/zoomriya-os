@@ -205,7 +205,8 @@ func (a *Agent) integrity() Response {
 
 // apparmor: on, and how many profiles it enforces.
 // Profile is one program AppArmor knows: confined ("enforce") or only watched
-// ("complain").
+// ("complain"). Profiles marked unconfined are left out: they confine and
+// watch nothing (Debian's let desktop programs use user namespaces).
 type Profile struct {
 	Name     string `json:"name"`
 	Enforced bool   `json:"enforced"`
@@ -218,6 +219,9 @@ func (a *Agent) apparmor() Response {
 	for _, line := range strings.Split(a.readTrimmed("sys/kernel/security/apparmor/profiles"), "\n") {
 		i := strings.LastIndex(line, " (")
 		if i < 0 {
+			continue
+		}
+		if strings.HasSuffix(line, "(unconfined)") {
 			continue
 		}
 		p := Profile{Name: line[:i], Enforced: strings.HasSuffix(line, "(enforce)")}
