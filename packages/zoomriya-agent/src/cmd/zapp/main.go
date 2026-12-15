@@ -2,8 +2,14 @@
 // builds. It isn't installed on the box.
 //
 //	zapp keygen NAME
-//	    NAME.key: the private key (keep it secret, offline); prints the line
-//	    for zoomriya-base's app-keys.
+//	    NAME.key: the private key, locked with a password asked twice (see
+//	    key.go); prints the line for zoomriya-base's app-keys. Keep copies
+//	    off the release computer: on a USB stick and on paper.
+//	zapp key-check NAME.key
+//	    asks the password and prints the key's app-keys line: after copying
+//	    the key back, or typing it in from paper, to see it's the right one.
+//	zapp key-lock NAME.key
+//	    locks an older unlocked key, or changes a locked key's password.
 //	zapp pack -key NAME.key -manifest app.json -image image.tar -o photos-1.4.2.zapp units/*.service
 //	    app.json: id, name, version, publisher, description, min_os, image
 //	    ("image.tar"), start, migrate, data, databases. Files and units are
@@ -13,9 +19,9 @@
 package main
 
 import (
+	"bufio"
 	"crypto/ed25519"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -34,6 +40,10 @@ func main() {
 	switch os.Args[1] {
 	case "keygen":
 		err = keygen(os.Args[2:])
+	case "key-check":
+		err = keyCheck(os.Args[2:])
+	case "key-lock":
+		err = keyLock(os.Args[2:])
 	case "pack":
 		err = pack(os.Args[2:])
 	case "verify":
@@ -48,7 +58,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: zapp keygen NAME | pack -key K -manifest M -image I [-o OUT] UNITS... | verify -keys F PACKAGE")
+	fmt.Fprintln(os.Stderr, "usage: zapp keygen NAME | key-check KEY | key-lock KEY | pack -key K -manifest M -image I [-o OUT] UNITS... | verify -keys F PACKAGE")
 	os.Exit(2)
 }
 
@@ -56,14 +66,88 @@ func keygen(args []string) error {
 	if len(args) != 1 {
 		usage()
 	}
+	path, name := args[0]+".key", filepath.Base(args[0])
+	if _, err := os.Stat(path); err == nil {
+		return fmt.Errorf("%s is already there; it isn't replaced", path)
+	}
+	password, err := newPassword(bufio.NewReader(os.Stdin))
+	if err != nil {
+		return err
+	}
 	pub, priv, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(args[0]+".key", []byte(base64.StdEncoding.EncodeToString(priv)+"\n"), 0o600); err != nil {
+	if err := writeKey(path, name, priv, password, false); err != nil {
 		return err
 	}
-	fmt.Printf("ed25519 %s %s\n", base64.StdEncoding.EncodeToString(pub), filepath.Base(args[0]))
+	fmt.Println(appKeysLine(pub, name))
+	fmt.Fprintf(os.Stderr, "zapp: %s written. Copy it to a USB stick and onto paper now.\n", path)
+	return nil
+}
+
+// writeKey writes a locked key file, replacing path only when asked.
+func writeKey(path, name string, priv ed25519.PrivateKey, password string, replace bool) error {
+	text, err := lockKey(name, priv, password)
+	if err != nil {
+		return err
+	}
+	flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+	target := path
+	if replace {
+		target = path + ".new"
+		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	}
+	f, err := os.OpenFile(target, flags, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.WriteString(text); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	if replace {
+		return os.Rename(target, path)
+	}
+	return nil
+}
+
+func keyName(path string) string {
+	return strings.TrimSuffix(filepath.Base(path), ".key")
+}
+
+func keyCheck(args []string) error {
+	if len(args) != 1 {
+		usage()
+	}
+	priv, err := loadKey(args[0], bufio.NewReader(os.Stdin))
+	if err != nil {
+		return err
+	}
+	fmt.Println(appKeysLine(priv.Public().(ed25519.PublicKey), keyName(args[0])))
+	return nil
+}
+
+func keyLock(args []string) error {
+	if len(args) != 1 {
+		usage()
+	}
+	in := bufio.NewReader(os.Stdin)
+	priv, err := loadKey(args[0], in)
+	if err != nil {
+		return err
+	}
+	password, err := newPassword(in)
+	if err != nil {
+		return err
+	}
+	if err := writeKey(args[0], keyName(args[0]), priv, password, true); err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "zapp: %s locked. Replace the copies on the USB stick and on paper.\n", args[0])
 	return nil
 }
 
@@ -77,13 +161,9 @@ func pack(args []string) error {
 	if *keyFile == "" || *manifestFile == "" || *image == "" {
 		usage()
 	}
-	keyText, err := os.ReadFile(*keyFile)
+	priv, err := loadKey(*keyFile, bufio.NewReader(os.Stdin))
 	if err != nil {
 		return err
-	}
-	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(keyText)))
-	if err != nil || len(raw) != ed25519.PrivateKeySize {
-		return fmt.Errorf("%s isn't a zapp key", *keyFile)
 	}
 	data, err := os.ReadFile(*manifestFile)
 	if err != nil {
@@ -100,7 +180,7 @@ func pack(args []string) error {
 	if err != nil {
 		return err
 	}
-	if err := zapp.Pack(f, m, ed25519.PrivateKey(raw), *image, fs.Args()); err != nil {
+	if err := zapp.Pack(f, m, priv, *image, fs.Args()); err != nil {
 		f.Close()
 		os.Remove(*out)
 		return err
