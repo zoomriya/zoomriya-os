@@ -11,8 +11,8 @@ import (
 
 func TestRedact(t *testing.T) {
 	for in, want := range map[string]string{
-		`login failed password=hunter22 for laura`:                                      `login failed password=[removed] for laura`,
-		`{"token": "abc.def.ghi", "user": "laura"}`:                                     `{"token": "[removed]", "user": "laura"}`,
+		`login failed password=hunter22 for laura`:                                     `login failed password=[removed] for laura`,
+		`{"token": "abc.def.ghi", "user": "laura"}`:                                    `{"token": "[removed]", "user": "laura"}`,
 		`Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.x`:                             `Authorization: Bearer [removed]`,
 		"-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl\n-----END OPENSSH PRIVATE KEY-----": "[private key removed]",
 		`setup_code=ABCD-EFGH`:                                                         `setup_code=[removed]`,
