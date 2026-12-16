@@ -30,7 +30,7 @@ msgstr "パスワードを隠す"
 msgid "Show password"
 msgstr "パスワードを表示"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:63
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:64
 #, fuzzy
 msgid "Close"
 msgstr "閉じる"
@@ -200,7 +200,7 @@ msgstr "アプリセンター"
 msgid "Resource Monitor"
 msgstr "リソースモニター"
 
-#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Log Center"
 msgstr "ログセンター"
@@ -317,7 +317,7 @@ msgstr "バックアップ"
 msgid "Installed"
 msgstr "インストール済み"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:96
+#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
 #, fuzzy
 msgid "Add from USB"
 msgstr "USB から追加"
@@ -342,7 +342,7 @@ msgstr "診断"
 msgid "Contact us"
 msgstr "お問い合わせ"
 
-#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:57 pages/Window.svelte:57
+#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:58 pages/Window.svelte:58
 #, fuzzy
 msgid "Help"
 msgstr "ヘルプ"
@@ -367,37 +367,37 @@ msgstr "サインイン"
 msgid "Family activity"
 msgstr "家族のアクティビティ"
 
-#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "System log"
 msgstr "システムログ"
 
-#: lib/desk.svelte.ts:726
+#: lib/desk.svelte.ts:728
 #, fuzzy
 msgid "Restart the box?"
 msgstr "ボックスを再起動しますか?"
 
-#: lib/desk.svelte.ts:727
+#: lib/desk.svelte.ts:729
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "すべてが 1〜2 分止まり、その後再び起動します。"
 
-#: lib/desk.svelte.ts:728 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:730 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "再起動"
 
-#: lib/desk.svelte.ts:740
+#: lib/desk.svelte.ts:742
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "ボックスをシャットダウンしますか?"
 
-#: lib/desk.svelte.ts:741
+#: lib/desk.svelte.ts:743
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "誰かが電源ボタンを押すまで、すべてのアプリが止まり、バックアップも一時停止します。"
 
-#: lib/desk.svelte.ts:742
+#: lib/desk.svelte.ts:744
 #, fuzzy
 msgid "Shut down"
 msgstr "シャットダウン"
@@ -915,7 +915,7 @@ msgstr ""
 msgid "Keys"
 msgstr "鍵"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:54
+#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "USB メモリから追加"
@@ -969,7 +969,7 @@ msgstr "出荷時リセット"
 msgid "Erase everything"
 msgstr "すべて消去"
 
-#: lib/words.ts:253 pages/MainMenu.svelte:74 tools/About.svelte:53 tools/About.svelte:54
+#: lib/words.ts:253 pages/MainMenu.svelte:86 tools/About.svelte:53 tools/About.svelte:54
 #, fuzzy
 msgid "Family Hub"
 msgstr "Family Hub"
@@ -1057,7 +1057,7 @@ msgstr "ZOOMRIYA サポートに連絡"
 msgid "Serial number"
 msgstr "シリアル番号"
 
-#: lib/words.ts:275 pages/MainMenu.svelte:113
+#: lib/words.ts:275 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Restart the box"
 msgstr "ボックスを再起動"
@@ -1077,7 +1077,7 @@ msgstr "シャットダウン"
 msgid "power off turn off"
 msgstr "電源を切る シャットダウン"
 
-#: lib/words.ts:277 pages/MainMenu.svelte:112
+#: lib/words.ts:277 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Lock screen"
 msgstr "画面をロック"
@@ -1087,7 +1087,7 @@ msgstr "画面をロック"
 msgid "lock away screen saver leave"
 msgstr "ロック 離席 スクリーンセーバー"
 
-#: lib/words.ts:278 pages/MainMenu.svelte:112
+#: lib/words.ts:278 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Open Family Hub on a phone"
 msgstr "Family Hubをスマホで開く"
@@ -1097,7 +1097,7 @@ msgstr "Family Hubをスマホで開く"
 msgid "qr code phone mobile address family hub"
 msgstr "QRコード スマホ 携帯 アドレス Family Hub"
 
-#: lib/words.ts:279 pages/MainMenu.svelte:113
+#: lib/words.ts:279 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Sign out"
 msgstr "サインアウト"
@@ -1277,7 +1277,7 @@ msgstr "高度なアクセス"
 msgid "When SSH access is turned on or off."
 msgstr "SSH アクセスのオン・オフ時。"
 
-#: lib/words.ts:306
+#: lib/words.ts:306 pages/MainMenu.svelte:105
 #, fuzzy
 msgid "Apps"
 msgstr "アプリ"
@@ -1536,27 +1536,27 @@ msgstr "縦向き (左に回転)"
 msgid "Landscape, upside down"
 msgstr "横向き (上下反転)"
 
-#: pages/Dock.svelte:44
+#: pages/Dock.svelte:46
 #, fuzzy
 msgid "Launcher"
 msgstr "ランチャー"
 
-#: pages/Dock.svelte:71 pages/Shortcuts.svelte:34 tools/RestoreBackup.svelte:110
+#: pages/Dock.svelte:73 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:82 tools/RestoreBackup.svelte:110
 #, fuzzy
 msgid "Open"
 msgstr "開く"
 
-#: pages/Dock.svelte:72
+#: pages/Dock.svelte:74 pages/Window.svelte:80
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "スマホやパソコンで開く"
 
-#: pages/Dock.svelte:73
+#: pages/Dock.svelte:75
 #, fuzzy
 msgid "Manage in App Center"
 msgstr "App Centerで管理"
 
-#: pages/Dock.svelte:74
+#: pages/Dock.svelte:77
 #, fuzzy
 msgid "Remove from dock"
 msgstr "Dockから削除"
@@ -1581,15 +1581,15 @@ msgstr "アカウントを切り替え"
 msgid "Unlock"
 msgstr "ロック解除"
 
-#: pages/MainMenu.svelte:30
+#: pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Search the system log for “{text}”"
 msgstr "システムログで「{text}」を検索"
 
-#: pages/MainMenu.svelte:82 pages/MainMenu.svelte:82
+#: pages/MainMenu.svelte:94 pages/MainMenu.svelte:94 tools/Logs.svelte:55 tools/Logs.svelte:55
 #, fuzzy
-msgid "Search tools"
-msgstr "ツールを検索"
+msgid "Search"
+msgstr "検索"
 
 #: pages/MyiraPanel.svelte:18
 msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more."
@@ -2364,32 +2364,32 @@ msgstr "ボックス本体のディスク"
 msgid "Library drives mirrored"
 msgstr "ライブラリのドライブはミラー済み"
 
-#: pages/Window.svelte:61
+#: pages/Window.svelte:62
 #, fuzzy
 msgid "Minimise"
 msgstr "最小化"
 
-#: pages/Window.svelte:62
+#: pages/Window.svelte:63
 #, fuzzy
 msgid "Maximise"
 msgstr "最大化"
 
-#: pages/Window.svelte:70
+#: pages/Window.svelte:71
 #, fuzzy
 msgid "{app} isn't running. Start or restore it in App Center."
 msgstr "{app}は動作していません。App Centerで起動するか元に戻してください。"
 
-#: pages/Window.svelte:71 tools/RestoreBackup.svelte:141
+#: pages/Window.svelte:72 tools/RestoreBackup.svelte:141
 #, fuzzy
 msgid "Open App Center"
 msgstr "App Centerを開く"
 
-#: pages/Window.svelte:75
+#: pages/Window.svelte:76
 #, fuzzy
 msgid "{app} opens on its own, for its safety."
 msgstr "安全のため、{app} は別に開きます。"
 
-#: pages/Window.svelte:77
+#: pages/Window.svelte:84
 #, fuzzy
 msgid "Open {app}"
 msgstr "{app} を開く"
@@ -2556,7 +2556,7 @@ msgstr "最終使用 {date}"
 msgid "Not used yet"
 msgstr "未使用"
 
-#: tools/Access.svelte:132 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "削除"
@@ -2566,7 +2566,7 @@ msgstr "削除"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "USB メモリの zoomriya/ssh に .pub ファイルを入れてください。"
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:56
+#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "USB メモリを探す"
@@ -2808,122 +2808,126 @@ msgstr "バージョン {version}"
 msgid "Installed {date}"
 msgstr "{date} にインストール"
 
+#: tools/AppsInstalled.svelte:76
+msgid "Installed by hand"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:78
 #, fuzzy
 msgid "This version has a known problem. Update it from a USB stick."
 msgstr "このバージョンには既知の問題があります。USB メモリからアップデートしてください。"
 
-#: tools/AppsInstalled.svelte:82
+#: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
 msgstr "{version} に戻す"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "In dock"
 msgstr "Dockにあります"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "Add to dock"
 msgstr "Dockに追加"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "No apps yet"
 msgstr "まだアプリはありません"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "USB メモリから ZOOMRIYA のアプリを追加してください。"
 
-#: tools/AppsInstalled.svelte:100
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "ボックスをアップデートするまでアプリはインストールできません。"
-
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "Install {app}?"
 msgstr "{app} をインストールしますか？"
 
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "It's checked, then started. This can take a few minutes."
 msgstr "確認してから起動します。数分かかることがあります。"
 
-#: tools/AppsUsb.svelte:34 tools/AppsUsb.svelte:69
+#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
 #, fuzzy
 msgid "Install"
 msgstr "インストール"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
 #, fuzzy
 msgid "On {stick}"
 msgstr "{stick} 内"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
 #, fuzzy
 msgid "the USB stick"
 msgstr "USB メモリ"
 
-#: tools/AppsUsb.svelte:44
+#: tools/AppsUsb.svelte:48
 #, fuzzy
 msgid "Older than {version}, which this box has had."
 msgstr "このボックスにあった {version} より古いバージョンです。"
 
-#: tools/AppsUsb.svelte:45
+#: tools/AppsUsb.svelte:49
 #, fuzzy
 msgid "Has a known problem. Use a newer version."
 msgstr "既知の問題があります。新しいバージョンを使ってください。"
 
-#: tools/AppsUsb.svelte:49 tools/Diagnostics.svelte:66
+#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
 #, fuzzy
 msgid "new"
 msgstr "新規"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "update from {version}"
 msgstr "{version} からのアップデート"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "installed"
 msgstr "インストール済み"
 
-#: tools/AppsUsb.svelte:54
+#: tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
 msgstr "USB メモリの zoomriya/apps に .zapp ファイルを入れてください。ZOOMRIYA のアプリだけがインストールできます。"
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Apps on USB sticks"
 msgstr "USB メモリ内のアプリ"
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Nothing on the stick is changed."
 msgstr "USB メモリの内容は変更しません。"
 
-#: tools/AppsUsb.svelte:61
+#: tools/AppsUsb.svelte:63
+#, fuzzy
+msgid "Apps can't be installed until the box is updated."
+msgstr "ボックスをアップデートするまでアプリはインストールできません。"
+
+#: tools/AppsUsb.svelte:66
 #, fuzzy
 msgid "Found"
 msgstr "見つかったアプリ"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "No apps found"
 msgstr "アプリが見つかりません"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "Plug in a stick with a zoomriya/apps folder."
 msgstr "zoomriya/apps フォルダーのある USB メモリを挿してください。"
 
-#: tools/AppsUsb.svelte:69 tools/Restore.svelte:20 tools/Restore.svelte:20
+#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
 #, fuzzy
 msgid "Update"
 msgstr "アップデート"
@@ -3897,11 +3901,6 @@ msgstr "過去 1 か月にボックスが知らせたこと。ベルに表示す
 #, fuzzy
 msgid "Nothing in the last month."
 msgstr "過去 1 か月は何もありません。"
-
-#: tools/Logs.svelte:55 tools/Logs.svelte:55
-#, fuzzy
-msgid "Search"
-msgstr "検索"
 
 #: tools/Logs.svelte:60
 #, fuzzy

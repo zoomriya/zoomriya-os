@@ -14,7 +14,9 @@
 	let menuLeft = $state(0);
 	let hold: ReturnType<typeof setTimeout> | null = null;
 
-	const pinned = $derived(desk.prefs.dock.map((id) => desk.apps[id]).filter((a): a is App => !!a));
+	// The apps that are always there (Family Hub), then this admin's pins.
+	const always = $derived(desk.shownApps.filter((a) => a.dock).sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id)));
+	const pinned = $derived([...always, ...desk.prefs.dock.map((id) => desk.apps[id]).filter((a): a is App => !!a && !a.dock)]);
 
 	function openMenu(app: App, e: Event): void {
 		e.preventDefault();
@@ -71,7 +73,9 @@
 			<button class="menu-item" onclick={() => act(() => desk.dockClicked('app:' + app.id))}>{_('Open')}</button>
 			<button class="menu-item" onclick={() => act(() => openElsewhere(app.name ?? '', desk.appAddress(app.id)))}>{_('Open on a phone or computer')}</button>
 			<button class="menu-item" onclick={() => act(() => desk.openTool('apps', 'installed'))}>{_('Manage in App Center')}</button>
-			<button class="menu-item" onclick={() => act(() => desk.pinApp(app.id, false))}>{_('Remove from dock')}</button>
+			{#if !app.dock}
+				<button class="menu-item" onclick={() => act(() => desk.pinApp(app.id, false))}>{_('Remove from dock')}</button>
+			{/if}
 		</div>
 	{/if}
 </nav>

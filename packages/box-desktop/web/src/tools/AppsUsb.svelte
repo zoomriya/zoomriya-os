@@ -13,13 +13,17 @@
 	let { shown = true }: { shown?: boolean } = $props();
 	let busy = $state(false);
 	let found = $state<Answer[] | null>(null);
+	// No app key on the box yet: what's on a stick can't be installed (design §6.9).
+	let keys = $state<number | null>(null);
 	let problem = $state('');
 
 	async function look(): Promise<void> {
 		busy = true;
 		problem = '';
 		try {
-			found = (await ask('apps', { action: 'usb' })).found ?? [];
+			const a = await ask('apps', { action: 'usb' });
+			found = a.found ?? [];
+			keys = a.keys ?? null;
 		} catch (e) {
 			problem = (e as Error).message;
 		} finally {
@@ -56,6 +60,7 @@
 			{#snippet ends()}{#if busy}<Spinner />{/if}<button class="primary" disabled={busy} onclick={look}>{_('Look on USB stick')}</button>{/snippet}
 		</Row>
 	</Group>
+	{#if keys === 0}<span class="group-note">{_("Apps can't be installed until the box is updated.")}</span>{/if}
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if found}
 		<Group title={_('Found')}>

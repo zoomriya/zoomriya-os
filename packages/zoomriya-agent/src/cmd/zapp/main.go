@@ -58,7 +58,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: zapp keygen NAME | key-check KEY | key-lock KEY | pack -key K -manifest M -image I [-o OUT] UNITS... | verify -keys F PACKAGE")
+	fmt.Fprintln(os.Stderr, "usage: zapp keygen NAME | key-check KEY | key-lock KEY | pack -key K -manifest M (-image I | -pages P) [-with APP.zapp]... [-o OUT] UNITS... | verify -keys F PACKAGE")
 	os.Exit(2)
 }
 
@@ -156,9 +156,12 @@ func pack(args []string) error {
 	keyFile := fs.String("key", "", "the private key")
 	manifestFile := fs.String("manifest", "", "the app's manifest")
 	image := fs.String("image", "", "the image tar")
+	pages := fs.String("pages", "", "the pages' tar, for an app of pages only")
+	var with listFlag
+	fs.Var(&with, "with", "the package of an app it comes with, <id>-<version>.zapp (again for more)")
 	out := fs.String("o", "", "the package to write")
 	_ = fs.Parse(args)
-	if *keyFile == "" || *manifestFile == "" || *image == "" {
+	if *keyFile == "" || *manifestFile == "" || (*image == "") == (*pages == "") {
 		usage()
 	}
 	priv, err := loadKey(*keyFile, bufio.NewReader(os.Stdin))
@@ -180,7 +183,11 @@ func pack(args []string) error {
 	if err != nil {
 		return err
 	}
-	if err := zapp.Pack(f, m, priv, *image, fs.Args()); err != nil {
+	if *pages != "" {
+		m.Pages, m.Image = "pages.tar", ""
+	}
+	src := zapp.Sources{Image: *image, Pages: *pages, Units: fs.Args(), With: with}
+	if err := zapp.PackSources(f, m, priv, src); err != nil {
 		f.Close()
 		os.Remove(*out)
 		return err
@@ -188,6 +195,12 @@ func pack(args []string) error {
 	fmt.Println(*out)
 	return f.Close()
 }
+
+// listFlag is a flag given more than once.
+type listFlag []string
+
+func (l *listFlag) String() string     { return strings.Join(*l, ",") }
+func (l *listFlag) Set(v string) error { *l = append(*l, v); return nil }
 
 func verify(args []string) error {
 	fs := flag.NewFlagSet("verify", flag.ExitOnError)

@@ -161,3 +161,63 @@ func TestValidate(t *testing.T) {
 		}()
 	}
 }
+
+func TestPagesAndWith(t *testing.T) {
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	keys := []ed25519.PublicKey{priv.Public().(ed25519.PublicKey)}
+	dir := t.TempDir()
+	write := func(name, body string) string {
+		p := filepath.Join(dir, name)
+		_ = os.WriteFile(p, []byte(body), 0o644)
+		return p
+	}
+	pages, image, unit := write("pages.tar", "pages"), write("image.tar", "image"), write("zoomriya-notes-api@.service", "x")
+	hub := Manifest{ID: "hub", Name: "Family Hub", Version: "1.0.0", Pages: "pages.tar", Dock: true}
+	var hubPkg bytes.Buffer
+	if err := PackSources(&hubPkg, hub, priv, Sources{Pages: pages}); err != nil {
+		t.Fatal(err)
+	}
+	hubFile := write("hub-1.0.0.zapp", hubPkg.String())
+	notes := Manifest{ID: "notes", Name: "Notes", Version: "1.2.0", Image: "image.tar", Start: []string{"zoomriya-notes-api@.service"}}
+	var buf bytes.Buffer
+	if err := PackSources(&buf, notes, priv, Sources{Image: image, Units: []string{unit}, With: []string{hubFile}}); err != nil {
+		t.Fatal(err)
+	}
+	m, err := Extract(&buf, keys, t.TempDir())
+	if err != nil || len(m.With) != 1 || m.With[0] != (With{ID: "hub", File: "with/hub-1.0.0.zapp"}) {
+		t.Fatalf("%+v %v", m.With, err)
+	}
+
+	for name, edit := range map[string]func(*Manifest){
+		"pages with an image":  func(m *Manifest) { m.Image = "image.tar" },
+		"pages with a start":   func(m *Manifest) { m.Start = []string{"zoomriya-hub-x@.service"} },
+		"pages with data":      func(m *Manifest) { m.Data = true },
+		"pages with an app":    func(m *Manifest) { m.With = []With{{ID: "notes", File: "with/notes-1.0.zapp"}} },
+		"pages badly named":    func(m *Manifest) { m.Pages = "site.tar" },
+		"with itself":          func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "hub", File: "with/hub-1.0.zapp"}} },
+		"with a name mismatch": func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "photos", File: "with/hub-1.0.zapp"}} },
+		"with a path outside":  func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "hub", File: "../hub-1.0.zapp"}} },
+	} {
+		m := hub
+		edit(&m)
+		if m.Pages == "" {
+			m.Image, m.Start = "image.tar", []string{"zoomriya-hub-api@.service"}
+			m.Units = []string{"units/zoomriya-hub-api@.service"}
+		}
+		m.Files = map[string]File{}
+		for _, f := range append(append([]string{m.Image, m.Pages}, m.Units...), func() (out []string) {
+			for _, w := range m.With {
+				out = append(out, w.File)
+			}
+			return
+		}()...) {
+			if f != "" {
+				m.Files[f] = File{SHA256: strings.Repeat("0", 64)}
+			}
+		}
+		m.Format = Format
+		if err := m.Validate(); err == nil {
+			t.Errorf("%s: valid", name)
+		}
+	}
+}

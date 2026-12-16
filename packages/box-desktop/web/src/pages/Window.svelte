@@ -10,6 +10,7 @@
 	import Icon from '../components/Icon.svelte';
 	import Tile from '../components/Tile.svelte';
 	import { SECTIONS } from '../tools/registry';
+	import { openElsewhere } from './elsewhere';
 
 	let { win, z }: { win: Win; z: number } = $props();
 	/** Apps whose pages no other page may show (Vault keeps an unlocked vault
@@ -73,9 +74,16 @@
 				{:else if NOT_FRAMED.has(win.kind.slice(4))}
 					<div class="unavailable">
 						<p class="lead">{fill(_('{app} opens on its own, for its safety.'), { app: app?.name ?? '' })}</p>
-						<button class="primary" onclick={() => window.open(desk.appAddress(win.kind.slice(4)), '_blank', 'noopener')}>
-							{fill(_('Open {app}'), { app: app?.name ?? '' })}
-						</button>
+						<!-- The box's own screen has no tabs: there, a phone or computer opens it. -->
+						{#if desk.side === 'screen'}
+							<button class="primary" onclick={() => openElsewhere(app?.name ?? '', desk.appAddress(win.kind.slice(4)))}>
+								{_('Open on a phone or computer')}
+							</button>
+						{:else}
+							<button class="primary" onclick={() => window.open(desk.appAddress(win.kind.slice(4)), '_blank', 'noopener')}>
+								{fill(_('Open {app}'), { app: app?.name ?? '' })}
+							</button>
+						{/if}
 					</div>
 				{:else}
 					<iframe class="app-frame" title={desk.title(win.kind)} src={desk.appAddress(win.kind.slice(4))}

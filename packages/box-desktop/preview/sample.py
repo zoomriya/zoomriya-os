@@ -88,8 +88,12 @@ class FakeBoxAgent(FakeAgent):
         self.apps: list[dict[str, Any]] = [
             {"id": "photos", "name": "Photos", "description": "The family's photos and videos", "version": "1.4.2",
              "previous": "1.4.1", "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True},
-            {"id": "hub", "name": "Family Hub", "description": "The family's home page", "version": "1.1.0",
-             "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True}]
+            {"id": "hub", "name": "Family Hub", "description": "The family's home page", "version": "1.1.0", "dock": True, "needed_by": ["Family Vault", "Photos"],
+             "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True},
+            # Installed by hand (agent appsbyhand.go): no Restore or Remove.
+            {"id": "vault", "name": "Family Vault", "description": "Important documents",
+             "version": "0.1.0", "previous": "", "installed": "2026-12-15T18:00:00Z", "by": "hand",
+             "by_hand": True, "health": "running", "data": False}]
         self.job: dict[str, Any] | None = None
         self.job_started = 0.0
         self.sticks = [{"device": "/dev/sdb1", "label": "ANNA", "fstype": "vfat", "size_bytes": 32_000_000_000}]

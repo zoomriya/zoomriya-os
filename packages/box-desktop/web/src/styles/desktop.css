@@ -12,15 +12,15 @@
   --text-secondary: var(--zr-text-secondary);
   --muted: var(--zr-text-muted);
   --panel: var(--zr-surface-raised);
-  --sidebar: #f6f8fa;
-  --line: #e5eaf0;
-  --line-strong: #cdd5dd;
+  --sidebar: var(--zr-surface-chrome);
+  --line: var(--zr-border-subtle);
+  --line-strong: var(--zr-border);
   --hover: rgba(118, 118, 128, 0.12);
   --pressed: rgba(118, 118, 128, 0.2);
-  --selected: #e3eefb;
+  --selected: var(--zr-primary-muted);
   /* The logo's letters: the brand navy, light on Midnight. */
   --brand-text: #02239c;
-  --page: #f2f4f7;
+  --page: var(--zr-background);
   --card: var(--zr-surface-raised);
   --segment: #ffffff;
   --accent: var(--zr-primary);
@@ -33,7 +33,7 @@
   --danger: var(--zr-danger);
   --danger-bg: rgba(215, 0, 21, 0.1);
   --button: #ffffff;
-  --button-hover: #f6f8fa;
+  --button-hover: var(--zr-surface);
   --hairline: rgba(0, 0, 0, 0.08);
   --glass-edge: rgba(255, 255, 255, 0.6);
   --bar-glass: rgba(255, 255, 255, 0.55);
@@ -54,14 +54,14 @@
   color-scheme: dark;
   --brand-text: #eef1f8;
   --page: var(--zr-surface-raised);
-  --card: #21283a;
-  --segment: #3a4257;
+  --card: var(--zr-surface-chrome);
+  --segment: var(--zr-surface-nested);
   --sidebar: var(--zr-surface-chrome);
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.14);
   --hover: rgba(255, 255, 255, 0.08);
   --pressed: rgba(255, 255, 255, 0.14);
-  --selected: rgba(123, 147, 255, 0.14);
+  --selected: var(--zr-primary-muted);
   --ok-bg: rgba(62, 207, 142, 0.12);
   --warn-bg: rgba(242, 193, 78, 0.12);
   --danger-bg: rgba(248, 113, 113, 0.12);
@@ -69,11 +69,11 @@
   --button-hover: rgba(255, 255, 255, 0.09);
   --hairline: rgba(255, 255, 255, 0.08);
   --glass-edge: rgba(255, 255, 255, 0.1);
-  --bar-glass: rgba(14, 18, 28, 0.5);
+  --bar-glass: color-mix(in srgb, var(--zr-background) 50%, transparent);
   --bar-edge: rgba(255, 255, 255, 0.07);
-  --widget-glass: rgba(22, 27, 40, 0.975);
-  --dock-glass: rgba(20, 24, 36, 0.4);
-  --card-glass: rgba(18, 22, 34, 0.58);
+  --widget-glass: color-mix(in srgb, var(--zr-surface) 97.5%, transparent);
+  --dock-glass: color-mix(in srgb, var(--zr-background) 40%, transparent);
+  --card-glass: color-mix(in srgb, var(--zr-background) 58%, transparent);
   --tab-active: rgba(255, 255, 255, 0.12);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
   --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
@@ -136,7 +136,7 @@ input[type="text"], input[type="password"], input[type="search"], input[type="nu
 }
 textarea { padding: 8px 12px; min-height: 90px; resize: vertical; }
 select { width: auto; min-width: 170px; padding-right: 28px; cursor: pointer; }
-:root.midnight select option { background: #181d2b; }
+:root.midnight select option { background: var(--zr-surface-chrome); }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: 2px solid var(--selected); outline-offset: 0; }
 input::placeholder, textarea::placeholder { color: var(--muted); }
 .password { position: relative; }
@@ -309,12 +309,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .clock { padding: 0 4px 0 4px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: pre; }
 
 /* --- The main menu ------------------------------------------------------------- */
-.menu-body { padding: 16px; width: 552px; display: flex; flex-direction: column; gap: 14px; }
+.menu-body { padding: 16px; width: min(552px, calc(100vw - 16px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
 .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .menu-tool { background: transparent; border: none; padding: 12px 6px; border-radius: 12px; min-height: 0;
   display: flex; flex-direction: column; align-items: center; gap: 8px; white-space: normal; }
 .menu-tool:hover { background: var(--hover); }
 .menu-tool span { font-weight: 500; font-size: 13px; text-align: center; }
+/* A phone: three to a row, so the names fit. */
+@media (max-width: 480px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
 .menu-footer { padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
 .menu-avatar { width: 32px; height: 32px; font-size: 12px; }
 .menu-who { font-size: 13px; font-weight: 600; }
@@ -445,7 +447,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   .page-body { padding: 16px 14px 20px; }
   /* A row's title keeps room to read; text fields go on a line of their own. */
   .row { flex-wrap: wrap; }
-  .row .words { min-width: 8.5em; }
+  /* .rows > .row: more specific than the general .row .words below, which
+     would otherwise win and crush the words beside two buttons. */
+  .rows > .row .words, .row .words { min-width: 8.5em; }
   .row-ends:has(> input[type=text], > input[type=password], > input:not([type])) { flex: 1 1 100%; }
   .row-ends > input[type=text], .row-ends > input[type=password], .row-ends > input:not([type]) { width: 100% !important; }
 }
@@ -505,14 +509,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .look-card.on { border-color: var(--accent); background: var(--selected); }
 .look-scene { position: relative; width: 224px; height: 126px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline);
   background-size: cover; background-position: center; }
+/* The theme picker's previews show both themes whichever is on, so their
+   colours are fixed: tokens.css's surfaces of each (keep them in step). */
 .mini-window { position: absolute; width: 96px; height: 58px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .mini-window.daylight { background: #ffffff; }
-.mini-window.daylight.behind { background: #e9edf2; }
-.mini-window.midnight { background: #181d2b; }
-.mini-window.midnight.behind { background: #252c3e; }
+.mini-window.daylight.behind { background: #efeff4; }
+.mini-window.midnight { background: #1e1f2d; }
+.mini-window.midnight.behind { background: #262736; }
 .mini-bar { height: 11px; border-radius: 6px 6px 0 0; }
-.mini-window.daylight .mini-bar { background: #f2f4f7; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
-.mini-window.midnight .mini-bar { background: #131724; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.mini-window.daylight .mini-bar { background: #f2f2f7; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+.mini-window.midnight .mini-bar { background: #1b1c28; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .swatches { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .swatch { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 999px; border: none; display: grid; place-items: center;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); color: #ffffff; }
@@ -552,7 +558,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .card-blur > div { position: absolute; width: 100vw; height: 100vh; transform: scale(1.08);
   background-size: cover; background-position: center; filter: blur(28px); }
 .card-blur::after { content: ''; position: absolute; inset: 0; background: rgba(250, 251, 253, 0.86); }
-:root.midnight .card-blur::after { background: rgba(16, 19, 30, 0.86); }
+:root.midnight .card-blur::after { background: color-mix(in srgb, var(--zr-background) 86%, transparent); }
 .signin-card .lead { color: var(--text); }
 
 /* --- Finish: the web's own refinements over the native look ------------------- */

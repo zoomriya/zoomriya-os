@@ -9,12 +9,14 @@
 package main
 
 import (
+	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -34,6 +36,8 @@ const (
 	machinesDir   = "var/lib/machines"
 	unitDir       = "etc/systemd/system"
 	appDataRoot   = "data/apps"
+	// Where an app of pages only is put, for the gateway to serve (/<id>/).
+	appPagesRoot = "opt/zoomriya"
 	// How long a started release has to be running before it counts as working.
 	appSettle = 8 * time.Second
 	// Room an install needs beyond the image: the package's copy and the import.
@@ -51,6 +55,8 @@ type Release struct {
 	Migrate   string   `json:"migrate,omitempty"`
 	// BackupList: the unit that lists the files the backup copies as they are.
 	BackupList string `json:"backup_list,omitempty"`
+	// Pages: pages only, kept as pages.tar and put in /opt/zoomriya/<id>.
+	Pages bool `json:"pages,omitempty"`
 }
 
 type InstalledApp struct {
@@ -62,6 +68,11 @@ type InstalledApp struct {
 	Releases    map[string]Release `json:"releases"`
 	Data        bool               `json:"data"`
 	Databases   []string           `json:"databases"`
+	// Dock: on Box Desktop's launcher always (its manifest says so).
+	Dock bool `json:"dock,omitempty"`
+	// With: the apps it came with; each stays while an app that came with it
+	// is installed, and goes with the last one.
+	With []string `json:"with,omitempty"`
 }
 
 type AppJob struct {
@@ -173,6 +184,13 @@ type AppStatus struct {
 	Blocked bool `json:"blocked"`
 	// PreviousBlocked: Restore would go back to a blocked release.
 	PreviousBlocked bool `json:"previous_blocked"`
+	// ByHand: installed without App Center (appsbyhand.go); no Restore or Remove.
+	ByHand bool `json:"by_hand,omitempty"`
+	// Dock: always on Box Desktop's launcher, first in the main menu's apps;
+	// the app's record says so (Family Hub's does). The OS names no app.
+	Dock bool `json:"dock,omitempty"`
+	// NeededBy: the apps it came with, so it has no Remove while they're here.
+	NeededBy []string `json:"needed_by,omitempty"`
 }
 
 func (a *Agent) appsList() Response {
@@ -182,8 +200,14 @@ func (a *Agent) appsList() Response {
 	for _, app := range apps {
 		r := app.Releases[app.Active]
 		list = append(list, AppStatus{ID: app.ID, Name: app.Name, Description: app.Description, Version: app.Active,
-			Previous: app.Previous, Installed: r.Installed, By: r.By, Health: a.health(r), Data: app.Data,
-			Blocked: revoked.blocked(app.ID, app.Active), PreviousBlocked: revoked.blocked(app.ID, app.Previous)})
+			Previous: app.Previous, Installed: r.Installed, By: r.By, Health: a.appHealth(app.ID, r), Data: app.Data,
+			Blocked: revoked.blocked(app.ID, app.Active), PreviousBlocked: revoked.blocked(app.ID, app.Previous),
+			Dock: app.Dock, NeededBy: neededBy(app.ID, apps)})
+	}
+	for id, app := range a.appsByHand() {
+		if apps[id] == nil {
+			list = append(list, a.byHandStatus(app))
+		}
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i].Name < list[j].Name })
 	resp := Response{"apps": list, "job": nil, "keys": a.appKeys()}
@@ -191,6 +215,29 @@ func (a *Agent) appsList() Response {
 		resp["job"] = job
 	}
 	return resp
+}
+
+// appHealth: an app of pages only is running while its pages are in place.
+func (a *Agent) appHealth(id string, r Release) string {
+	if r.Pages {
+		if _, err := os.Stat(a.path(filepath.Join(appPagesRoot, id, "index.html"))); err == nil {
+			return "running"
+		}
+		return "stopped"
+	}
+	return a.health(r)
+}
+
+// neededBy names the installed apps that came with id, in order.
+func neededBy(id string, apps map[string]*InstalledApp) []string {
+	var names []string
+	for other, app := range apps {
+		if other != id && slices.Contains(app.With, id) {
+			names = append(names, app.Name)
+		}
+	}
+	sort.Strings(names)
+	return names
 }
 
 func (a *Agent) health(r Release) string {
@@ -334,21 +381,51 @@ func (a *Agent) installApp(device, file, by string) (string, error) {
 	if err := a.canInstall(m); err != nil {
 		return "", finish(err)
 	}
-
-	step("Adding it to the box")
-	machine := m.Machine()
-	if _, err := a.Run("machinectl", "import-tar", "--read-only",
-		filepath.Join(incoming, "files", filepath.FromSlash(m.Image)), machine); err != nil {
+	// The apps it comes with first (Family Hub): each checked on its own,
+	// installed if missing, updated if older, else left as it is.
+	var added []string
+	for _, w := range m.With {
+		isNew, err := a.installWith(m, w, keys, filepath.Join(incoming, "files"), by, step)
+		if err != nil {
+			return "", finish(err)
+		}
+		if isNew {
+			added = append(added, w.ID)
+		}
+	}
+	if err := a.addRelease(m, filepath.Join(incoming, "files"), by, step); err != nil {
+		// What came new with it goes again: nothing installed came with it.
+		for _, id := range added {
+			if apps := a.loadApps(); apps[id] != nil && len(neededBy(id, apps)) == 0 {
+				_ = a.removeApp(id, by, false)
+			}
+		}
 		return "", finish(err)
 	}
+	return m.Name + " " + m.Version, finish(nil)
+}
+
+// addRelease adds a checked package's release (its files under files) and
+// switches to it, going back to the release before if it doesn't run.
+func (a *Agent) addRelease(m zapp.Manifest, files, by string, step func(string)) error {
+	step("Adding it to the box")
+	machine := m.Machine()
 	release := Release{Version: m.Version, Installed: a.now().UTC().Format(time.RFC3339), By: by,
-		Start: m.Start, Migrate: m.Migrate, BackupList: m.BackupList}
+		Start: m.Start, Migrate: m.Migrate, BackupList: m.BackupList, Pages: m.Pages != ""}
+	if release.Pages {
+		if err := copyDurably(filepath.Join(files, m.Pages), a.path(filepath.Join(appsDir, m.ID, m.Version, "pages.tar"))); err != nil {
+			return err
+		}
+	} else if _, err := a.Run("machinectl", "import-tar", "--read-only",
+		filepath.Join(files, filepath.FromSlash(m.Image)), machine); err != nil {
+		return err
+	}
 	keep := a.path(filepath.Join(appsDir, m.ID, m.Version, "units"))
 	_ = os.RemoveAll(keep)
 	for _, u := range m.Units {
 		base := filepath.Base(u)
-		if err := copyDurably(filepath.Join(incoming, "files", filepath.FromSlash(u)), filepath.Join(keep, base)); err != nil {
-			return "", finish(err)
+		if err := copyDurably(filepath.Join(files, filepath.FromSlash(u)), filepath.Join(keep, base)); err != nil {
+			return err
 		}
 		release.Units = append(release.Units, base)
 	}
@@ -358,7 +435,11 @@ func (a *Agent) installApp(device, file, by string) (string, error) {
 	if app == nil {
 		app = &InstalledApp{ID: m.ID, Releases: map[string]Release{}}
 	}
-	app.Name, app.Description, app.Data, app.Databases = m.Name, m.Description, m.Data, m.Databases
+	app.Name, app.Description, app.Data, app.Databases, app.Dock = m.Name, m.Description, m.Data, m.Databases, m.Dock
+	app.With = nil
+	for _, w := range m.With {
+		app.With = append(app.With, w.ID)
+	}
 	if m.Data {
 		_ = os.MkdirAll(a.path(filepath.Join(appDataRoot, m.ID)), 0o750)
 	}
@@ -366,12 +447,14 @@ func (a *Agent) installApp(device, file, by string) (string, error) {
 	step("Starting it")
 	before := app.Active
 	if err := a.switchRelease(app, before, release); err != nil {
-		_, _ = a.Run("machinectl", "remove", machine)
+		if !release.Pages {
+			_, _ = a.Run("machinectl", "remove", machine)
+		}
 		_ = os.RemoveAll(a.path(filepath.Join(appsDir, m.ID, m.Version)))
 		if before == "" {
 			_ = os.RemoveAll(a.path(filepath.Join(appsDir, m.ID)))
 		}
-		return "", finish(err)
+		return err
 	}
 	app.Releases[m.Version] = release
 	app.Previous, app.Active = before, m.Version
@@ -379,9 +462,38 @@ func (a *Agent) installApp(device, file, by string) (string, error) {
 	a.pruneReleases(app)
 	apps[m.ID] = app
 	if err := a.saveApps(apps); err != nil {
-		return "", finish(err)
+		return err
 	}
-	return m.Name + " " + m.Version, finish(nil)
+	return nil
+}
+
+// installWith installs the app m comes with, from its package inside m's:
+// checked on its own, and only if the box hasn't it, or has an older one.
+// isNew: the box hadn't it before.
+func (a *Agent) installWith(m zapp.Manifest, w zapp.With, keys []ed25519.PublicKey, files, by string, step func(string)) (isNew bool, err error) {
+	step("Checking it's a ZOOMRIYA app")
+	f, err := os.Open(filepath.Join(files, filepath.FromSlash(w.File)))
+	if err != nil {
+		return false, err
+	}
+	dir := filepath.Join(files, "..", "with-"+w.ID)
+	inner, err := zapp.Extract(f, keys, dir)
+	f.Close()
+	defer os.RemoveAll(dir)
+	if err != nil || inner.ID != w.ID || len(inner.With) > 0 {
+		return false, refuse("%s can't be installed: the app it comes with isn't right.", m.Name)
+	}
+	if _, byHand := a.appsByHand()[inner.ID]; byHand {
+		return false, nil // put on by hand: left to the way it was installed
+	}
+	have := a.loadApps()[inner.ID]
+	if have != nil && compareVersions(inner.Version, have.Active) <= 0 {
+		return false, nil
+	}
+	if err := a.canInstall(inner); err != nil {
+		return false, err
+	}
+	return have == nil, a.addRelease(inner, dir, by, step)
 }
 
 // canInstall: new to the box, or a release it hasn't got, on a ZOOMRIYA OS
@@ -398,7 +510,7 @@ func (a *Agent) canInstall(m zapp.Manifest) error {
 	if _, _, why := a.stickRefusal(m); why != "" {
 		return refuse("%s %s can't be installed. %s", m.Name, m.Version, why)
 	}
-	need := uint64(m.Files[m.Image].Bytes) + appSpare
+	need := uint64(m.Files[m.Image].Bytes+m.Files[m.Pages].Bytes) + appSpare
 	var fs syscall.Statfs_t
 	if err := os.MkdirAll(a.path(machinesDir), 0o700); err == nil && syscall.Statfs(a.path(machinesDir), &fs) == nil {
 		if free := fs.Bavail * uint64(fs.Bsize); free < need {
@@ -431,6 +543,9 @@ func (a *Agent) switchRelease(app *InstalledApp, from string, to Release) error 
 // startRelease puts the release's units in place, migrates and starts it,
 // and checks it's still running a few seconds later.
 func (a *Agent) startRelease(id string, r Release) error {
+	if r.Pages {
+		return a.publishPages(id, r.Version)
+	}
 	keep := a.path(filepath.Join(appsDir, id, r.Version, "units"))
 	for _, u := range r.Units {
 		if err := copyDurably(filepath.Join(keep, u), a.path(filepath.Join(unitDir, u))); err != nil {
@@ -460,6 +575,9 @@ func (a *Agent) startRelease(id string, r Release) error {
 }
 
 func (a *Agent) stopRelease(r Release) {
+	if r.Pages {
+		return // the next release's pages replace them in one step
+	}
 	units := instances(r.Start, r.Version)
 	_, _ = a.Run("systemctl", append([]string{"disable", "--now"}, units...)...)
 }
@@ -468,7 +586,9 @@ func (a *Agent) stopRelease(r Release) {
 func (a *Agent) pruneReleases(app *InstalledApp) {
 	for v := range app.Releases {
 		if v != app.Active && v != app.Previous {
-			_, _ = a.Run("machinectl", "remove", zapp.Machine(app.ID, v))
+			if !app.Releases[v].Pages {
+				_, _ = a.Run("machinectl", "remove", zapp.Machine(app.ID, v))
+			}
 			_ = os.RemoveAll(a.path(filepath.Join(appsDir, app.ID, v)))
 			delete(app.Releases, v)
 		}
@@ -481,6 +601,9 @@ func (a *Agent) restoreApp(id, by string) error {
 	apps := a.loadApps()
 	app := apps[id]
 	if app == nil {
+		if err := a.refuseByHand(id); err != nil {
+			return err
+		}
 		return refuse("There's no such app.")
 	}
 	prev, ok := app.Releases[app.Previous]
@@ -507,7 +630,13 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 	apps := a.loadApps()
 	app := apps[id]
 	if app == nil {
+		if err := a.refuseByHand(id); err != nil {
+			return err
+		}
 		return refuse("There's no such app.")
+	}
+	if needers := neededBy(id, apps); len(needers) > 0 {
+		return refuse("%s comes with %s, so it stays while they are installed.", app.Name, strings.Join(needers, ", "))
 	}
 	units := map[string]bool{}
 	for _, r := range app.Releases {
@@ -527,6 +656,14 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 	}
 	if err := os.RemoveAll(a.path(filepath.Join(appsDir, id))); err != nil {
 		return err
+	}
+	for _, r := range app.Releases {
+		if r.Pages {
+			if err := os.RemoveAll(a.path(filepath.Join(appPagesRoot, id))); err != nil {
+				return err
+			}
+			break
+		}
 	}
 	if data {
 		if app.Data {
@@ -549,6 +686,14 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 		kept = " Its data was deleted."
 	}
 	a.notify("apps", "info", fmt.Sprintf("%s was removed by %s.%s", app.Name, by, kept))
+	// An app it came with goes with the last app that came with it.
+	for _, w := range app.With {
+		if left := a.loadApps(); left[w] != nil && len(neededBy(w, left)) == 0 {
+			if err := a.removeApp(w, by, data); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 

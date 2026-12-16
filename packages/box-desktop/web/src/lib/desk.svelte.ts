@@ -119,6 +119,8 @@ export interface App {
 	id: string;
 	name?: string;
 	health?: string;
+	/** Always on the launcher, first in the menu: the app's record says so. */
+	dock?: boolean;
 	[key: string]: unknown;
 }
 
@@ -761,12 +763,19 @@ class Desk {
 		for (const w of this.windows) if (w.kind.startsWith('app:') && !(w.kind.slice(4) in this.apps)) this.close(w.kind);
 	}
 
+	/** The apps to offer: one that comes with every app (Family Hub, `dock`)
+	 *  only while another app is installed (design §6.9). */
+	get shownApps(): App[] {
+		const all = Object.values(this.apps);
+		return all.some((a) => !a.dock) ? all : [];
+	}
+
 	inDock(id: string): boolean {
-		return this.prefs.dock.includes(id);
+		return !!this.apps[id]?.dock || this.prefs.dock.includes(id);
 	}
 
 	pinApp(id: string, on: boolean): void {
-		if (!this.member) return;
+		if (!this.member || this.apps[id]?.dock) return;
 		let dock = this.prefs.dock.filter((i) => i !== id);
 		if (on) dock = [...dock, id].slice(0, DOCK_MAX);
 		this.prefs.dock = dock;

@@ -30,7 +30,7 @@ msgstr "隐藏密码"
 msgid "Show password"
 msgstr "显示密码"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:63
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:64
 #, fuzzy
 msgid "Close"
 msgstr "关闭"
@@ -200,7 +200,7 @@ msgstr "应用中心"
 msgid "Resource Monitor"
 msgstr "资源监视器"
 
-#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Log Center"
 msgstr "日志中心"
@@ -317,7 +317,7 @@ msgstr "备份"
 msgid "Installed"
 msgstr "已安装"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:96
+#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
 #, fuzzy
 msgid "Add from USB"
 msgstr "从 U 盘添加"
@@ -342,7 +342,7 @@ msgstr "诊断"
 msgid "Contact us"
 msgstr "联系我们"
 
-#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:57 pages/Window.svelte:57
+#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:58 pages/Window.svelte:58
 #, fuzzy
 msgid "Help"
 msgstr "帮助"
@@ -367,37 +367,37 @@ msgstr "登录记录"
 msgid "Family activity"
 msgstr "家庭动态"
 
-#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "System log"
 msgstr "系统日志"
 
-#: lib/desk.svelte.ts:726
+#: lib/desk.svelte.ts:728
 #, fuzzy
 msgid "Restart the box?"
 msgstr "重启盒子吗？"
 
-#: lib/desk.svelte.ts:727
+#: lib/desk.svelte.ts:729
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "一切会停止一两分钟，然后重新启动。"
 
-#: lib/desk.svelte.ts:728 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:730 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "重启"
 
-#: lib/desk.svelte.ts:740
+#: lib/desk.svelte.ts:742
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "关闭盒子吗？"
 
-#: lib/desk.svelte.ts:741
+#: lib/desk.svelte.ts:743
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "所有应用都会停止，备份也会暂停，直到有人按下电源按钮。"
 
-#: lib/desk.svelte.ts:742
+#: lib/desk.svelte.ts:744
 #, fuzzy
 msgid "Shut down"
 msgstr "关机"
@@ -915,7 +915,7 @@ msgstr ""
 msgid "Keys"
 msgstr "密钥"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:54
+#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "从 U 盘添加"
@@ -969,7 +969,7 @@ msgstr "恢复出厂设置"
 msgid "Erase everything"
 msgstr "清除全部"
 
-#: lib/words.ts:253 pages/MainMenu.svelte:74 tools/About.svelte:53 tools/About.svelte:54
+#: lib/words.ts:253 pages/MainMenu.svelte:86 tools/About.svelte:53 tools/About.svelte:54
 #, fuzzy
 msgid "Family Hub"
 msgstr "Family Hub"
@@ -1057,7 +1057,7 @@ msgstr "联系 ZOOMRIYA 支持"
 msgid "Serial number"
 msgstr "序列号"
 
-#: lib/words.ts:275 pages/MainMenu.svelte:113
+#: lib/words.ts:275 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Restart the box"
 msgstr "重启盒子"
@@ -1077,7 +1077,7 @@ msgstr "关机"
 msgid "power off turn off"
 msgstr "关机 关闭"
 
-#: lib/words.ts:277 pages/MainMenu.svelte:112
+#: lib/words.ts:277 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Lock screen"
 msgstr "锁定屏幕"
@@ -1087,7 +1087,7 @@ msgstr "锁定屏幕"
 msgid "lock away screen saver leave"
 msgstr "锁定 离开 屏保"
 
-#: lib/words.ts:278 pages/MainMenu.svelte:112
+#: lib/words.ts:278 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Open Family Hub on a phone"
 msgstr "在手机上打开 Family Hub"
@@ -1097,7 +1097,7 @@ msgstr "在手机上打开 Family Hub"
 msgid "qr code phone mobile address family hub"
 msgstr "二维码 手机 移动 地址 Family Hub"
 
-#: lib/words.ts:279 pages/MainMenu.svelte:113
+#: lib/words.ts:279 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Sign out"
 msgstr "退出登录"
@@ -1277,7 +1277,7 @@ msgstr "高级访问"
 msgid "When SSH access is turned on or off."
 msgstr "SSH 访问开启或关闭时。"
 
-#: lib/words.ts:306
+#: lib/words.ts:306 pages/MainMenu.svelte:105
 #, fuzzy
 msgid "Apps"
 msgstr "应用"
@@ -1536,27 +1536,27 @@ msgstr "纵向（向左旋转）"
 msgid "Landscape, upside down"
 msgstr "横向（上下颠倒）"
 
-#: pages/Dock.svelte:44
+#: pages/Dock.svelte:46
 #, fuzzy
 msgid "Launcher"
 msgstr "启动栏"
 
-#: pages/Dock.svelte:71 pages/Shortcuts.svelte:34 tools/RestoreBackup.svelte:110
+#: pages/Dock.svelte:73 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:82 tools/RestoreBackup.svelte:110
 #, fuzzy
 msgid "Open"
 msgstr "打开"
 
-#: pages/Dock.svelte:72
+#: pages/Dock.svelte:74 pages/Window.svelte:80
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "在手机或电脑上打开"
 
-#: pages/Dock.svelte:73
+#: pages/Dock.svelte:75
 #, fuzzy
 msgid "Manage in App Center"
 msgstr "在 App Center 中管理"
 
-#: pages/Dock.svelte:74
+#: pages/Dock.svelte:77
 #, fuzzy
 msgid "Remove from dock"
 msgstr "从程序坞移除"
@@ -1581,15 +1581,15 @@ msgstr "切换账户"
 msgid "Unlock"
 msgstr "解锁"
 
-#: pages/MainMenu.svelte:30
+#: pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Search the system log for “{text}”"
 msgstr "在系统日志中搜索“{text}”"
 
-#: pages/MainMenu.svelte:82 pages/MainMenu.svelte:82
+#: pages/MainMenu.svelte:94 pages/MainMenu.svelte:94 tools/Logs.svelte:55 tools/Logs.svelte:55
 #, fuzzy
-msgid "Search tools"
-msgstr "搜索工具"
+msgid "Search"
+msgstr "搜索"
 
 #: pages/MyiraPanel.svelte:18
 msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more."
@@ -2364,32 +2364,32 @@ msgstr "盒子自身的磁盘"
 msgid "Library drives mirrored"
 msgstr "资料库磁盘已镜像"
 
-#: pages/Window.svelte:61
+#: pages/Window.svelte:62
 #, fuzzy
 msgid "Minimise"
 msgstr "最小化"
 
-#: pages/Window.svelte:62
+#: pages/Window.svelte:63
 #, fuzzy
 msgid "Maximise"
 msgstr "最大化"
 
-#: pages/Window.svelte:70
+#: pages/Window.svelte:71
 #, fuzzy
 msgid "{app} isn't running. Start or restore it in App Center."
 msgstr "{app} 未在运行。请在 App Center 中启动或恢复它。"
 
-#: pages/Window.svelte:71 tools/RestoreBackup.svelte:141
+#: pages/Window.svelte:72 tools/RestoreBackup.svelte:141
 #, fuzzy
 msgid "Open App Center"
 msgstr "打开 App Center"
 
-#: pages/Window.svelte:75
+#: pages/Window.svelte:76
 #, fuzzy
 msgid "{app} opens on its own, for its safety."
 msgstr "为了安全，{app} 单独打开。"
 
-#: pages/Window.svelte:77
+#: pages/Window.svelte:84
 #, fuzzy
 msgid "Open {app}"
 msgstr "打开 {app}"
@@ -2556,7 +2556,7 @@ msgstr "上次使用 {date}"
 msgid "Not used yet"
 msgstr "尚未使用"
 
-#: tools/Access.svelte:132 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "移除"
@@ -2566,7 +2566,7 @@ msgstr "移除"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "把 .pub 文件放进 U 盘的 zoomriya/ssh。"
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:56
+#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "在 U 盘中查找"
@@ -2808,122 +2808,126 @@ msgstr "版本 {version}"
 msgid "Installed {date}"
 msgstr "安装于 {date}"
 
+#: tools/AppsInstalled.svelte:76
+msgid "Installed by hand"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:78
 #, fuzzy
 msgid "This version has a known problem. Update it from a USB stick."
 msgstr "此版本存在已知问题。请用 U 盘更新。"
 
-#: tools/AppsInstalled.svelte:82
+#: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
 msgstr "还原到 {version}"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "In dock"
 msgstr "已在程序坞"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "Add to dock"
 msgstr "添加到程序坞"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "No apps yet"
 msgstr "还没有应用"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "从 U 盘添加 ZOOMRIYA 应用。"
 
-#: tools/AppsInstalled.svelte:100
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "盒子更新后才能安装应用。"
-
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "Install {app}?"
 msgstr "安装 {app}？"
 
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "It's checked, then started. This can take a few minutes."
 msgstr "先校验，再启动。可能需要几分钟。"
 
-#: tools/AppsUsb.svelte:34 tools/AppsUsb.svelte:69
+#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
 #, fuzzy
 msgid "Install"
 msgstr "安装"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
 #, fuzzy
 msgid "On {stick}"
 msgstr "在 {stick} 上"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
 #, fuzzy
 msgid "the USB stick"
 msgstr "U 盘"
 
-#: tools/AppsUsb.svelte:44
+#: tools/AppsUsb.svelte:48
 #, fuzzy
 msgid "Older than {version}, which this box has had."
 msgstr "比这台盒子装过的 {version} 旧。"
 
-#: tools/AppsUsb.svelte:45
+#: tools/AppsUsb.svelte:49
 #, fuzzy
 msgid "Has a known problem. Use a newer version."
 msgstr "存在已知问题。请使用更新的版本。"
 
-#: tools/AppsUsb.svelte:49 tools/Diagnostics.svelte:66
+#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
 #, fuzzy
 msgid "new"
 msgstr "新"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "update from {version}"
 msgstr "从 {version} 更新"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "installed"
 msgstr "已安装"
 
-#: tools/AppsUsb.svelte:54
+#: tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
 msgstr "把 .zapp 文件放进 U 盘的 zoomriya/apps。只能安装 ZOOMRIYA 应用。"
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Apps on USB sticks"
 msgstr "U 盘上的应用"
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Nothing on the stick is changed."
 msgstr "不会更改 U 盘上的内容。"
 
-#: tools/AppsUsb.svelte:61
+#: tools/AppsUsb.svelte:63
+#, fuzzy
+msgid "Apps can't be installed until the box is updated."
+msgstr "盒子更新后才能安装应用。"
+
+#: tools/AppsUsb.svelte:66
 #, fuzzy
 msgid "Found"
 msgstr "找到的应用"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "No apps found"
 msgstr "未找到应用"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "Plug in a stick with a zoomriya/apps folder."
 msgstr "插入带有 zoomriya/apps 文件夹的 U 盘。"
 
-#: tools/AppsUsb.svelte:69 tools/Restore.svelte:20 tools/Restore.svelte:20
+#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
 #, fuzzy
 msgid "Update"
 msgstr "更新"
@@ -3897,11 +3901,6 @@ msgstr "盒子在过去一个月报告的内容。可在控制面板 › 通知�
 #, fuzzy
 msgid "Nothing in the last month."
 msgstr "过去一个月没有内容。"
-
-#: tools/Logs.svelte:55 tools/Logs.svelte:55
-#, fuzzy
-msgid "Search"
-msgstr "搜索"
 
 #: tools/Logs.svelte:60
 #, fuzzy

@@ -30,7 +30,7 @@ msgstr "Ocultar contraseña"
 msgid "Show password"
 msgstr "Mostrar contraseña"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:63
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:64
 #, fuzzy
 msgid "Close"
 msgstr "Cerrar"
@@ -200,7 +200,7 @@ msgstr "Centro de apps"
 msgid "Resource Monitor"
 msgstr "Monitor de recursos"
 
-#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Log Center"
 msgstr "Registros"
@@ -317,7 +317,7 @@ msgstr "Copias de seguridad"
 msgid "Installed"
 msgstr "Instaladas"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:96
+#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
 #, fuzzy
 msgid "Add from USB"
 msgstr "Añadir desde USB"
@@ -342,7 +342,7 @@ msgstr "Diagnóstico"
 msgid "Contact us"
 msgstr "Contacto"
 
-#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:57 pages/Window.svelte:57
+#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:58 pages/Window.svelte:58
 #, fuzzy
 msgid "Help"
 msgstr "Ayuda"
@@ -367,37 +367,37 @@ msgstr "Inicios de sesión"
 msgid "Family activity"
 msgstr "Actividad de la familia"
 
-#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "System log"
 msgstr "Registro del sistema"
 
-#: lib/desk.svelte.ts:726
+#: lib/desk.svelte.ts:728
 #, fuzzy
 msgid "Restart the box?"
 msgstr "¿Reiniciar la Box?"
 
-#: lib/desk.svelte.ts:727
+#: lib/desk.svelte.ts:729
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "Todo se detiene uno o dos minutos y luego arranca de nuevo."
 
-#: lib/desk.svelte.ts:728 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:730 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "Reinicio"
 
-#: lib/desk.svelte.ts:740
+#: lib/desk.svelte.ts:742
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "¿Apagar la Box?"
 
-#: lib/desk.svelte.ts:741
+#: lib/desk.svelte.ts:743
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "Todas las apps se detienen y las copias se pausan hasta que alguien pulse el botón de encendido."
 
-#: lib/desk.svelte.ts:742
+#: lib/desk.svelte.ts:744
 #, fuzzy
 msgid "Shut down"
 msgstr "Apagar"
@@ -915,7 +915,7 @@ msgstr ""
 msgid "Keys"
 msgstr "Claves"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:54
+#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "Añadir desde una memoria USB"
@@ -969,7 +969,7 @@ msgstr "Valores de fábrica"
 msgid "Erase everything"
 msgstr "Borrar todo"
 
-#: lib/words.ts:253 pages/MainMenu.svelte:74 tools/About.svelte:53 tools/About.svelte:54
+#: lib/words.ts:253 pages/MainMenu.svelte:86 tools/About.svelte:53 tools/About.svelte:54
 #, fuzzy
 msgid "Family Hub"
 msgstr "Family Hub"
@@ -1057,7 +1057,7 @@ msgstr "Contactar con el soporte de ZOOMRIYA"
 msgid "Serial number"
 msgstr "Número de serie"
 
-#: lib/words.ts:275 pages/MainMenu.svelte:113
+#: lib/words.ts:275 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Restart the box"
 msgstr "Reiniciar la Box"
@@ -1077,7 +1077,7 @@ msgstr "Apagar"
 msgid "power off turn off"
 msgstr "apagar"
 
-#: lib/words.ts:277 pages/MainMenu.svelte:112
+#: lib/words.ts:277 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Lock screen"
 msgstr "Bloquear pantalla"
@@ -1087,7 +1087,7 @@ msgstr "Bloquear pantalla"
 msgid "lock away screen saver leave"
 msgstr "bloquear ausente salvapantallas salir"
 
-#: lib/words.ts:278 pages/MainMenu.svelte:112
+#: lib/words.ts:278 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Open Family Hub on a phone"
 msgstr "Abrir Family Hub en el móvil"
@@ -1097,7 +1097,7 @@ msgstr "Abrir Family Hub en el móvil"
 msgid "qr code phone mobile address family hub"
 msgstr "código qr móvil teléfono dirección family hub"
 
-#: lib/words.ts:279 pages/MainMenu.svelte:113
+#: lib/words.ts:279 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Sign out"
 msgstr "Cerrar sesión"
@@ -1277,7 +1277,7 @@ msgstr "Acceso avanzado"
 msgid "When SSH access is turned on or off."
 msgstr "Cuando el acceso SSH se activa o se desactiva."
 
-#: lib/words.ts:306
+#: lib/words.ts:306 pages/MainMenu.svelte:105
 #, fuzzy
 msgid "Apps"
 msgstr "Apps"
@@ -1536,27 +1536,27 @@ msgstr "Vertical, girada a la izquierda"
 msgid "Landscape, upside down"
 msgstr "Horizontal, al revés"
 
-#: pages/Dock.svelte:44
+#: pages/Dock.svelte:46
 #, fuzzy
 msgid "Launcher"
 msgstr "Lanzador"
 
-#: pages/Dock.svelte:71 pages/Shortcuts.svelte:34 tools/RestoreBackup.svelte:110
+#: pages/Dock.svelte:73 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:82 tools/RestoreBackup.svelte:110
 #, fuzzy
 msgid "Open"
 msgstr "Abrir"
 
-#: pages/Dock.svelte:72
+#: pages/Dock.svelte:74 pages/Window.svelte:80
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "Abrir en un móvil u ordenador"
 
-#: pages/Dock.svelte:73
+#: pages/Dock.svelte:75
 #, fuzzy
 msgid "Manage in App Center"
 msgstr "Gestionar en App Center"
 
-#: pages/Dock.svelte:74
+#: pages/Dock.svelte:77
 #, fuzzy
 msgid "Remove from dock"
 msgstr "Quitar del dock"
@@ -1581,15 +1581,15 @@ msgstr "Cambiar de cuenta"
 msgid "Unlock"
 msgstr "Desbloquear"
 
-#: pages/MainMenu.svelte:30
+#: pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Search the system log for “{text}”"
 msgstr "Buscar «{text}» en el registro del sistema"
 
-#: pages/MainMenu.svelte:82 pages/MainMenu.svelte:82
+#: pages/MainMenu.svelte:94 pages/MainMenu.svelte:94 tools/Logs.svelte:55 tools/Logs.svelte:55
 #, fuzzy
-msgid "Search tools"
-msgstr "Buscar herramientas"
+msgid "Search"
+msgstr "Buscar"
 
 #: pages/MyiraPanel.svelte:18
 msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more."
@@ -2364,32 +2364,32 @@ msgstr "El disco de la Box"
 msgid "Library drives mirrored"
 msgstr "Discos de la biblioteca en espejo"
 
-#: pages/Window.svelte:61
+#: pages/Window.svelte:62
 #, fuzzy
 msgid "Minimise"
 msgstr "Minimizar"
 
-#: pages/Window.svelte:62
+#: pages/Window.svelte:63
 #, fuzzy
 msgid "Maximise"
 msgstr "Maximizar"
 
-#: pages/Window.svelte:70
+#: pages/Window.svelte:71
 #, fuzzy
 msgid "{app} isn't running. Start or restore it in App Center."
 msgstr "{app} no está funcionando. Iníciala o restáurala en App Center."
 
-#: pages/Window.svelte:71 tools/RestoreBackup.svelte:141
+#: pages/Window.svelte:72 tools/RestoreBackup.svelte:141
 #, fuzzy
 msgid "Open App Center"
 msgstr "Abrir App Center"
 
-#: pages/Window.svelte:75
+#: pages/Window.svelte:76
 #, fuzzy
 msgid "{app} opens on its own, for its safety."
 msgstr "{app} se abre aparte, por seguridad."
 
-#: pages/Window.svelte:77
+#: pages/Window.svelte:84
 #, fuzzy
 msgid "Open {app}"
 msgstr "Abrir {app}"
@@ -2556,7 +2556,7 @@ msgstr "Último uso: {date}"
 msgid "Not used yet"
 msgstr "Aún sin usar"
 
-#: tools/Access.svelte:132 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "Quitar"
@@ -2566,7 +2566,7 @@ msgstr "Quitar"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "Pon el archivo .pub en zoomriya/ssh de la memoria."
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:56
+#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "Buscar en la memoria USB"
@@ -2808,122 +2808,126 @@ msgstr "Versión {version}"
 msgid "Installed {date}"
 msgstr "Instalada el {date}"
 
+#: tools/AppsInstalled.svelte:76
+msgid "Installed by hand"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:78
 #, fuzzy
 msgid "This version has a known problem. Update it from a USB stick."
 msgstr "Esta versión tiene un problema conocido. Actualízala desde una memoria USB."
 
-#: tools/AppsInstalled.svelte:82
+#: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
 msgstr "Restaurar {version}"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "In dock"
 msgstr "En el dock"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "Add to dock"
 msgstr "Añadir al dock"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "No apps yet"
 msgstr "Aún no hay apps"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "Añade apps de ZOOMRIYA desde una memoria USB."
 
-#: tools/AppsInstalled.svelte:100
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "No se pueden instalar apps hasta que se actualice la caja."
-
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "Install {app}?"
 msgstr "¿Instalar {app}?"
 
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "It's checked, then started. This can take a few minutes."
 msgstr "Se comprueba y se inicia. Puede tardar unos minutos."
 
-#: tools/AppsUsb.svelte:34 tools/AppsUsb.svelte:69
+#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
 #, fuzzy
 msgid "Install"
 msgstr "Instalar"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
 #, fuzzy
 msgid "On {stick}"
 msgstr "En {stick}"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
 #, fuzzy
 msgid "the USB stick"
 msgstr "la memoria USB"
 
-#: tools/AppsUsb.svelte:44
+#: tools/AppsUsb.svelte:48
 #, fuzzy
 msgid "Older than {version}, which this box has had."
 msgstr "Anterior a {version}, que esta caja ya tuvo."
 
-#: tools/AppsUsb.svelte:45
+#: tools/AppsUsb.svelte:49
 #, fuzzy
 msgid "Has a known problem. Use a newer version."
 msgstr "Tiene un problema conocido. Usa una versión más nueva."
 
-#: tools/AppsUsb.svelte:49 tools/Diagnostics.svelte:66
+#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
 #, fuzzy
 msgid "new"
 msgstr "nuevo"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "update from {version}"
 msgstr "actualización desde {version}"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "installed"
 msgstr "instalada"
 
-#: tools/AppsUsb.svelte:54
+#: tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
 msgstr "Pon el archivo .zapp en zoomriya/apps de la memoria. Solo se instalan apps de ZOOMRIYA."
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Apps on USB sticks"
 msgstr "Apps en memorias USB"
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Nothing on the stick is changed."
 msgstr "No se cambia nada en la memoria."
 
-#: tools/AppsUsb.svelte:61
+#: tools/AppsUsb.svelte:63
+#, fuzzy
+msgid "Apps can't be installed until the box is updated."
+msgstr "No se pueden instalar apps hasta que se actualice la caja."
+
+#: tools/AppsUsb.svelte:66
 #, fuzzy
 msgid "Found"
 msgstr "Encontradas"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "No apps found"
 msgstr "No se encontraron apps"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "Plug in a stick with a zoomriya/apps folder."
 msgstr "Conecta una memoria con una carpeta zoomriya/apps."
 
-#: tools/AppsUsb.svelte:69 tools/Restore.svelte:20 tools/Restore.svelte:20
+#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
 #, fuzzy
 msgid "Update"
 msgstr "Actualización"
@@ -3897,11 +3901,6 @@ msgstr "Lo que la Box informó el último mes. Elige qué aparece en la campana 
 #, fuzzy
 msgid "Nothing in the last month."
 msgstr "Nada en el último mes."
-
-#: tools/Logs.svelte:55 tools/Logs.svelte:55
-#, fuzzy
-msgid "Search"
-msgstr "Buscar"
 
 #: tools/Logs.svelte:60
 #, fuzzy

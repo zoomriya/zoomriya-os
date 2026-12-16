@@ -85,8 +85,10 @@ The taskbar runs along the top of the screen:
 | --- | --- | --- |
 | The main menu button, the ZOOMRIYA mark | One button per open window; click to bring it forward or minimise it | A restart that's needed; notifications; the sound's volume; the network cable, connected or not (it opens Network); the widgets; the weather, its icon and temperature, with the details in a dropdown; the clock |
 
-The main menu shows each tool as a large icon, with a search box. Any
-tool can be dragged to the desktop as a shortcut. Its foot shows who is signed
+The main menu shows each tool as a large icon, then under **Apps** each app
+on the box (those always on the launcher first), with a search box that finds both. An app opens in a window of its
+own, as below, on the box's screen too. Any tool or app can be
+dragged to the desktop as a shortcut. Its foot shows who is signed
 in (their initials and name) and the box, with Open Family Hub on a phone,
 Lock screen, Restart the box and Sign out on the right. **Open Family Hub on
 a phone** shows the box's address (`https://<box>/`, where Family Hub is) and
@@ -95,7 +97,9 @@ member's phone onto it; System Info has it too.
 
 **The launcher** along the bottom holds each tool's tile, its name when the
 pointer is on it, and a dot under each one that's open. The six tools are
-always there, in the same order. After a thin divider come the apps the admin
+always there, in the same order. After a thin divider come the apps whose record
+says they are always there (Family Hub's, `"dock": true`; the OS names no
+app), then the apps the admin
 pinned (up to eight, each admin their own, kept with their settings): the pin
 (Add to dock) beside an installed app in App Center, or **Remove from dock** from
 the app's menu (right-click or press and hold its tile). An app removed from
@@ -121,7 +125,8 @@ inside the desktop, with no address bar around them, so it reads as an app:
   Box Desktop on the box's name at 7443 and 7444, show an app
   (`frame-ancestors`, in `zoomriya-apps`); other sites can't. Vault lets no
   page show it, by its own design: its window offers to open it in a tab of
-  its own.
+  its own. On the box's screen, which has no tabs, it offers Open on a phone
+  or computer instead.
 - **No way past a problem.** An app that isn't running shows a plain message
   with Open App Center.
 
@@ -338,7 +343,7 @@ Photos' `storaged`, and the Replace a drive steps call it through the agent.
 
 | Section | What's in it | From |
 | --- | --- | --- |
-| Installed | What's being installed and its step, or how the last install went; each app with Running, Starting, Stopped or Not working beside its name, then its version and when it was installed; Restore <previous version>; a pin, pressed while the app is on this admin's launcher ([§3](#3-the-desktop)), named Add to dock or In dock; Remove (keep its data, or delete it too) | `apps` |
+| Installed | What's being installed and its step, or how the last install went; each app with Running, Starting, Stopped or Not working beside its name, then its version and when it was installed; Open, in a window of its own; Restore <previous version>; a pin, pressed while the app is on this admin's launcher ([§3](#3-the-desktop)), named Add to dock or In dock; Remove (keep its data, or delete it too) | `apps` |
 | Add from USB | Look on USB stick: each package in `zoomriya/apps/` on the sticks plugged in, as new, an update, older, or already installed, with Install or Update; a package not signed by ZOOMRIYA shows "Not a ZOOMRIYA app. It can't be installed." | `apps` |
 
 Built today: apps from a USB stick, and only ZOOMRIYA's. Planned
@@ -537,7 +542,7 @@ glass, Inter's optical sizes, and smoother motion.
 | Icons and colour tiles (`icons.py`, `tiles.py`) | The same drawings as SVG |
 | QR codes (Open Family Hub on a phone) | Drawn in the page as SVG (`qrcode-generator`) |
 | From a USB stick (apps, SSH keys, a picture, diagnostics) | The same, from a stick in the box (choosing a file on the computer instead: BD-16) |
-| An app's window (`appview.py`) | A window inside the desktop showing the app's page from the box's own address, signed in (§3). Vault opens in a tab of its own |
+| An app's window (`appview.py`) | A window inside the desktop showing the app's page from the box's own address, signed in (§3). Vault opens in a tab of its own; on the box's screen, which has no tabs, on a phone or computer |
 | A link off the box | In a browser, a new tab. On the box's screen, its address and QR code (Open on a phone or computer) |
 
 ### 6.4 Settings and packaging

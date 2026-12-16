@@ -1,6 +1,7 @@
 <script lang="ts">
-	// The main menu (app.py's main_menu): each tool as a large icon, with a
-	// search box; any tool can be dragged to the desktop as a shortcut. Its
+	// The main menu (app.py's main_menu): each tool as a large icon, then each
+	// app on the box, with a search box; any of them can be dragged to the
+	// desktop as a shortcut, and an app opens in a window of its own. Its
 	// foot shows who's signed in and the box, with Open Family Hub on a phone,
 	// Lock screen, Restart the box and Sign out.
 	import { desk, sections, TOOLS } from '../lib/desk.svelte';
@@ -8,6 +9,7 @@
 	import { _, fill } from '../lib/i18n.svelte';
 	import { search, type Found } from '../lib/search';
 	import { HELP } from '../lib/words';
+	import AppTile from '../components/AppTile.svelte';
 	import Icon from '../components/Icon.svelte';
 	import Tile from '../components/Tile.svelte';
 	import { openElsewhere } from './elsewhere';
@@ -18,8 +20,12 @@
 	$effect(() => {
 		field?.focus();
 	});
+	// An app installed since sign-in shows up too.
+	desk.refreshApps();
 
 	const tools = $derived(Object.entries(TOOLS).filter(([, [english]]) => _(english).toLowerCase().includes(typed.toLowerCase())));
+	const apps = $derived(desk.shownApps.filter((a) => (a.name ?? a.id).toLowerCase().includes(typed.trim().toLowerCase()))
+		.sort((a, b) => Number(!!b.dock) - Number(!!a.dock) || (a.name ?? a.id).localeCompare(b.name ?? b.id)));
 	const results = $derived.by((): Found[] => {
 		const text = typed.trim();
 		if (!text) return [];
@@ -59,6 +65,12 @@
 				return;
 			}
 		}
+		// Any word of its name: "vau" opens Family Vault.
+		const app = text ? apps.find((a) => (a.name ?? a.id).toLowerCase().split(/\s+/).some((word) => word.startsWith(text))) : undefined;
+		if (app) {
+			desk.openTool('app:' + app.id);
+			return;
+		}
 		if (results[chosen]) goTo(results[chosen]);
 	}
 
@@ -79,7 +91,7 @@
 
 <div class="popover" style:left="0" style:top="40px">
 	<div class="menu-body">
-		<input bind:this={field} type="search" bind:value={typed} placeholder={_('Search tools')} aria-label={_('Search tools')} onkeydown={keys} />
+		<input bind:this={field} type="search" bind:value={typed} placeholder={_('Search')} aria-label={_('Search')} onkeydown={keys} />
 		<div class="menu-grid">
 			{#each tools as [kind, [english]] (kind)}
 				<button class="menu-tool" draggable="true" onclick={() => desk.openTool(kind)}
@@ -89,6 +101,18 @@
 				</button>
 			{/each}
 		</div>
+		{#if apps.length}
+			<span class="group-title">{_('Apps')}</span>
+			<div class="menu-grid">
+				{#each apps as app (app.id)}
+					<button class="menu-tool" draggable="true" onclick={() => desk.openTool('app:' + app.id)}
+						ondragstart={(e) => { e.dataTransfer?.setData('text/x-box-desktop', 'app:' + app.id); desk.menuOpen = false; }}>
+						<AppTile id={app.id} name={app.name ?? app.id} size={48} />
+						<span>{app.name ?? app.id}</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
 		{#if results.length}
 			<div class="menu-results" role="listbox">
 				{#each results as item, i (i)}

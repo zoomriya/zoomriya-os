@@ -176,3 +176,15 @@ describe('languages', () => {
 		}
 	});
 });
+
+describe('the app that comes with every app', () => {
+	it('shows only while another app is installed, and then first', async () => {
+		const { desk } = await import('./desk.svelte');
+		desk.gotApps([{ id: 'hub', name: 'Family Hub', dock: true }]);
+		expect(desk.shownApps).toEqual([]);
+		desk.gotApps([{ id: 'hub', name: 'Family Hub', dock: true }, { id: 'photos', name: 'Photos' }]);
+		expect(desk.shownApps.map((a) => a.id).sort()).toEqual(['hub', 'photos']);
+		expect(desk.inDock('hub')).toBe(true);
+		expect(desk.inDock('photos')).toBe(false);
+	});
+});

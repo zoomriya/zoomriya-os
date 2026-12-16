@@ -73,21 +73,30 @@
 		<Group title={_('Installed apps')} icon="app">
 			{#each answer.apps ?? [] as app (app.id)}
 				{@const [words, role] = health(app.health ?? '')}
-				{@const about = [fill(_('Version {version}'), { version: app.version ?? '' }), app.installed ? fill(_('Installed {date}'), { date: day(app.installed) }) : ''].filter(Boolean).join(' · ')}
+				{@const about = [app.version ? fill(_('Version {version}'), { version: app.version }) : '', app.installed ? fill(_('Installed {date}'), { date: day(app.installed) }) : '', app.by_hand ? _('Installed by hand') : ''].filter(Boolean).join(' · ')}
 				<Row big icon={app.blocked ? 'alert' : 'app'} role={app.blocked ? 'warn' : 'accent'} title={app.name ?? ''}
 					sub={app.blocked ? _('This version has a known problem. Update it from a USB stick.') + '\n' + about : about}>
 					{#snippet beside()}<span class="badge {role === 'ok' ? 'healthy' : 'warning'}">{_(words)}</span>{/snippet}
 					{#snippet ends()}
-						{#if app.previous && !app.previous_blocked}
+						<!-- In a window of its own, on this desktop, signed in. -->
+						<button onclick={() => desk.openTool('app:' + app.id)}>{_('Open')}</button>
+						<!-- Installed by hand (agent appsbyhand.go): App Center can't undo what it didn't do. -->
+						{#if app.previous && !app.previous_blocked && !app.by_hand}
 							<button onclick={() => restore(app)}>{fill(_('Restore {version}'), { version: app.previous })}</button>
 						{/if}
-						<button onclick={() => desk.sheet(RemoveApp, { app, done: load })}>{_('Remove')}</button>
+						<!-- An app others came with (Family Hub) goes with the last of them. -->
+						{#if !app.by_hand && !(app.needed_by ?? []).length}
+							<button onclick={() => desk.sheet(RemoveApp, { app, done: load })}>{_('Remove')}</button>
+						{/if}
 						<!-- Last, at the right edge: on this admin's dock or not. -->
+						<!-- An app that is always on the launcher has no pin. -->
+						{#if !app.dock}
 						<button class="dock-pin" class:on={desk.inDock(app.id)} aria-pressed={desk.inDock(app.id)}
 							title={desk.inDock(app.id) ? _('In dock') : _('Add to dock')} aria-label={desk.inDock(app.id) ? _('In dock') : _('Add to dock')}
 							onclick={() => desk.pinApp(app.id, !desk.inDock(app.id))}>
 							<Icon name="pushpin" px={17} role={desk.inDock(app.id) ? 'accent' : 'muted'} />
 						</button>
+						{/if}
 					{/snippet}
 				</Row>
 			{/each}
@@ -97,7 +106,6 @@
 				</Row>
 			{/if}
 		</Group>
-		{#if answer.keys === 0}<span class="group-note">{_("Apps can't be installed until the box is updated.")}</span>{/if}
 	{/if}
 	{#if problem}<p class="error">{problem}</p>{/if}
 </div>

@@ -30,7 +30,7 @@ msgstr "கடவுச்சொல்லை மறை"
 msgid "Show password"
 msgstr "கடவுச்சொல்லைக் காட்டு"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:63
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:64
 #, fuzzy
 msgid "Close"
 msgstr "மூடு"
@@ -200,7 +200,7 @@ msgstr "செயலி மையம்"
 msgid "Resource Monitor"
 msgstr "வளக் கண்காணிப்பு"
 
-#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:20 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Log Center"
 msgstr "பதிவு மையம்"
@@ -317,7 +317,7 @@ msgstr "காப்புப்பிரதிகள்"
 msgid "Installed"
 msgstr "நிறுவப்பட்டவை"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:96
+#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
 #, fuzzy
 msgid "Add from USB"
 msgstr "USB இலிருந்து சேர்"
@@ -342,7 +342,7 @@ msgstr "கண்டறிதல்"
 msgid "Contact us"
 msgstr "எங்களைத் தொடர்புகொள்ள"
 
-#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:57 pages/Window.svelte:57
+#: lib/desk.svelte.ts:54 lib/search.ts:71 pages/Window.svelte:58 pages/Window.svelte:58
 #, fuzzy
 msgid "Help"
 msgstr "உதவி"
@@ -367,37 +367,37 @@ msgstr "உள்நுழைவுகள்"
 msgid "Family activity"
 msgstr "குடும்பச் செயல்பாடு"
 
-#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:30
+#: lib/desk.svelte.ts:58 pages/MainMenu.svelte:36
 #, fuzzy
 msgid "System log"
 msgstr "கணினிப் பதிவு"
 
-#: lib/desk.svelte.ts:726
+#: lib/desk.svelte.ts:728
 #, fuzzy
 msgid "Restart the box?"
 msgstr "பெட்டியை மறுதொடக்கம் செய்யவா?"
 
-#: lib/desk.svelte.ts:727
+#: lib/desk.svelte.ts:729
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "அனைத்தும் ஓரிரு நிமிடங்கள் நின்று, பின் மீண்டும் தொடங்கும்."
 
-#: lib/desk.svelte.ts:728 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:730 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "மறுதொடக்கம்"
 
-#: lib/desk.svelte.ts:740
+#: lib/desk.svelte.ts:742
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "பெட்டியை அணைக்கவா?"
 
-#: lib/desk.svelte.ts:741
+#: lib/desk.svelte.ts:743
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "யாராவது ஆற்றல் பொத்தானை அழுத்தும் வரை அனைத்துச் செயலிகளும் நிற்கும், காப்புப்பிரதிகள் இடைநிறுத்தப்படும்."
 
-#: lib/desk.svelte.ts:742
+#: lib/desk.svelte.ts:744
 #, fuzzy
 msgid "Shut down"
 msgstr "அணை"
@@ -915,7 +915,7 @@ msgstr ""
 msgid "Keys"
 msgstr "சாவிகள்"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:54
+#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "USB குச்சியிலிருந்து சேர்"
@@ -969,7 +969,7 @@ msgstr "தொழிற்சாலை மீளமைப்பு"
 msgid "Erase everything"
 msgstr "அனைத்தையும் அழி"
 
-#: lib/words.ts:253 pages/MainMenu.svelte:74 tools/About.svelte:53 tools/About.svelte:54
+#: lib/words.ts:253 pages/MainMenu.svelte:86 tools/About.svelte:53 tools/About.svelte:54
 #, fuzzy
 msgid "Family Hub"
 msgstr "Family Hub"
@@ -1057,7 +1057,7 @@ msgstr "ZOOMRIYA உதவியைத் தொடர்புகொள்ள"
 msgid "Serial number"
 msgstr "வரிசை எண்"
 
-#: lib/words.ts:275 pages/MainMenu.svelte:113
+#: lib/words.ts:275 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Restart the box"
 msgstr "பெட்டியை மறுதொடக்கு"
@@ -1077,7 +1077,7 @@ msgstr "அணை"
 msgid "power off turn off"
 msgstr "அணை நிறுத்து"
 
-#: lib/words.ts:277 pages/MainMenu.svelte:112
+#: lib/words.ts:277 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Lock screen"
 msgstr "திரையைப் பூட்டு"
@@ -1087,7 +1087,7 @@ msgstr "திரையைப் பூட்டு"
 msgid "lock away screen saver leave"
 msgstr "பூட்டு விலகி திரைக்காப்பு வெளியேறு"
 
-#: lib/words.ts:278 pages/MainMenu.svelte:112
+#: lib/words.ts:278 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Open Family Hub on a phone"
 msgstr "Family Hub-ஐக் கைபேசியில் திற"
@@ -1097,7 +1097,7 @@ msgstr "Family Hub-ஐக் கைபேசியில் திற"
 msgid "qr code phone mobile address family hub"
 msgstr "qr குறியீடு கைபேசி முகவரி family hub"
 
-#: lib/words.ts:279 pages/MainMenu.svelte:113
+#: lib/words.ts:279 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Sign out"
 msgstr "வெளியேறு"
@@ -1277,7 +1277,7 @@ msgstr "மேம்பட்ட அணுகல்"
 msgid "When SSH access is turned on or off."
 msgstr "SSH அணுகல் இயக்கப்படும்போதும் அணைக்கப்படும்போதும்."
 
-#: lib/words.ts:306
+#: lib/words.ts:306 pages/MainMenu.svelte:105
 #, fuzzy
 msgid "Apps"
 msgstr "செயலிகள்"
@@ -1536,27 +1536,27 @@ msgstr "செங்குத்து, இடப்புறம் திரு
 msgid "Landscape, upside down"
 msgstr "கிடைமட்டம், தலைகீழாக"
 
-#: pages/Dock.svelte:44
+#: pages/Dock.svelte:46
 #, fuzzy
 msgid "Launcher"
 msgstr "தொடக்கப் பட்டை"
 
-#: pages/Dock.svelte:71 pages/Shortcuts.svelte:34 tools/RestoreBackup.svelte:110
+#: pages/Dock.svelte:73 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:82 tools/RestoreBackup.svelte:110
 #, fuzzy
 msgid "Open"
 msgstr "திற"
 
-#: pages/Dock.svelte:72
+#: pages/Dock.svelte:74 pages/Window.svelte:80
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "கைபேசி அல்லது கணினியில் திற"
 
-#: pages/Dock.svelte:73
+#: pages/Dock.svelte:75
 #, fuzzy
 msgid "Manage in App Center"
 msgstr "App Center-இல் நிர்வகி"
 
-#: pages/Dock.svelte:74
+#: pages/Dock.svelte:77
 #, fuzzy
 msgid "Remove from dock"
 msgstr "டாக்கிலிருந்து நீக்கு"
@@ -1581,15 +1581,15 @@ msgstr "கணக்கை மாற்று"
 msgid "Unlock"
 msgstr "திற"
 
-#: pages/MainMenu.svelte:30
+#: pages/MainMenu.svelte:36
 #, fuzzy
 msgid "Search the system log for “{text}”"
 msgstr "கணினிப் பதிவில் “{text}” ஐத் தேடு"
 
-#: pages/MainMenu.svelte:82 pages/MainMenu.svelte:82
+#: pages/MainMenu.svelte:94 pages/MainMenu.svelte:94 tools/Logs.svelte:55 tools/Logs.svelte:55
 #, fuzzy
-msgid "Search tools"
-msgstr "கருவிகளைத் தேடு"
+msgid "Search"
+msgstr "தேடு"
 
 #: pages/MyiraPanel.svelte:18
 msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more."
@@ -2364,32 +2364,32 @@ msgstr "பெட்டியின் சொந்த வட்டு"
 msgid "Library drives mirrored"
 msgstr "நூலக இயக்ககங்கள் பிரதியாக்கப்பட்டவை"
 
-#: pages/Window.svelte:61
+#: pages/Window.svelte:62
 #, fuzzy
 msgid "Minimise"
 msgstr "சிறிதாக்கு"
 
-#: pages/Window.svelte:62
+#: pages/Window.svelte:63
 #, fuzzy
 msgid "Maximise"
 msgstr "பெரிதாக்கு"
 
-#: pages/Window.svelte:70
+#: pages/Window.svelte:71
 #, fuzzy
 msgid "{app} isn't running. Start or restore it in App Center."
 msgstr "{app} இயங்கவில்லை. App Center-இல் தொடங்குங்கள் அல்லது மீட்டெடுங்கள்."
 
-#: pages/Window.svelte:71 tools/RestoreBackup.svelte:141
+#: pages/Window.svelte:72 tools/RestoreBackup.svelte:141
 #, fuzzy
 msgid "Open App Center"
 msgstr "App Center-ஐத் திற"
 
-#: pages/Window.svelte:75
+#: pages/Window.svelte:76
 #, fuzzy
 msgid "{app} opens on its own, for its safety."
 msgstr "பாதுகாப்புக்காக {app} தனியாகத் திறக்கும்."
 
-#: pages/Window.svelte:77
+#: pages/Window.svelte:84
 #, fuzzy
 msgid "Open {app}"
 msgstr "{app} திற"
@@ -2556,7 +2556,7 @@ msgstr "கடைசியாக {date}"
 msgid "Not used yet"
 msgstr "இன்னும் பயன்படுத்தவில்லை"
 
-#: tools/Access.svelte:132 tools/AppsInstalled.svelte:84 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "நீக்கு"
@@ -2566,7 +2566,7 @@ msgstr "நீக்கு"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "குச்சியில் zoomriya/ssh இல் .pub கோப்பை வைக்கவும்."
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:56
+#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "USB குச்சியில் தேடு"
@@ -2808,122 +2808,126 @@ msgstr "பதிப்பு {version}"
 msgid "Installed {date}"
 msgstr "{date} அன்று நிறுவப்பட்டது"
 
+#: tools/AppsInstalled.svelte:76
+msgid "Installed by hand"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:78
 #, fuzzy
 msgid "This version has a known problem. Update it from a USB stick."
 msgstr "இந்தப் பதிப்பில் அறியப்பட்ட சிக்கல் உள்ளது. USB குச்சியிலிருந்து புதுப்பிக்கவும்."
 
-#: tools/AppsInstalled.svelte:82
+#: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
 msgstr "{version} ஐ மீட்டமை"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "In dock"
 msgstr "டாக்கில் உள்ளது"
 
-#: tools/AppsInstalled.svelte:87 tools/AppsInstalled.svelte:87
+#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
 #, fuzzy
 msgid "Add to dock"
 msgstr "டாக்கில் சேர்"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "No apps yet"
 msgstr "இன்னும் செயலிகள் இல்லை"
 
-#: tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:104
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "USB குச்சியிலிருந்து ZOOMRIYA செயலிகளைச் சேர்க்கவும்."
 
-#: tools/AppsInstalled.svelte:100
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "பெட்டி புதுப்பிக்கப்படும் வரை செயலிகளை நிறுவ முடியாது."
-
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "Install {app}?"
 msgstr "{app} ஐ நிறுவவா?"
 
-#: tools/AppsUsb.svelte:33
+#: tools/AppsUsb.svelte:37
 #, fuzzy
 msgid "It's checked, then started. This can take a few minutes."
 msgstr "சரிபார்த்து, பிறகு இயக்கப்படும். சில நிமிடங்கள் ஆகலாம்."
 
-#: tools/AppsUsb.svelte:34 tools/AppsUsb.svelte:69
+#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
 #, fuzzy
 msgid "Install"
 msgstr "நிறுவு"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
 #, fuzzy
 msgid "On {stick}"
 msgstr "{stick} இல்"
 
-#: tools/AppsUsb.svelte:42 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
 #, fuzzy
 msgid "the USB stick"
 msgstr "USB குச்சி"
 
-#: tools/AppsUsb.svelte:44
+#: tools/AppsUsb.svelte:48
 #, fuzzy
 msgid "Older than {version}, which this box has had."
 msgstr "இந்தப் பெட்டியில் இருந்த {version} ஐ விடப் பழையது."
 
-#: tools/AppsUsb.svelte:45
+#: tools/AppsUsb.svelte:49
 #, fuzzy
 msgid "Has a known problem. Use a newer version."
 msgstr "அறியப்பட்ட சிக்கல் உள்ளது. புதிய பதிப்பைப் பயன்படுத்தவும்."
 
-#: tools/AppsUsb.svelte:49 tools/Diagnostics.svelte:66
+#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
 #, fuzzy
 msgid "new"
 msgstr "புதியது"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "update from {version}"
 msgstr "{version} இலிருந்து புதுப்பிப்பு"
 
-#: tools/AppsUsb.svelte:49
+#: tools/AppsUsb.svelte:53
 #, fuzzy
 msgid "installed"
 msgstr "நிறுவப்பட்டது"
 
-#: tools/AppsUsb.svelte:54
+#: tools/AppsUsb.svelte:58
 #, fuzzy
 msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
 msgstr "குச்சியில் zoomriya/apps இல் .zapp கோப்பை வைக்கவும். ZOOMRIYA செயலிகள் மட்டுமே நிறுவப்படும்."
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Apps on USB sticks"
 msgstr "USB குச்சிகளில் உள்ள செயலிகள்"
 
-#: tools/AppsUsb.svelte:55
+#: tools/AppsUsb.svelte:59
 #, fuzzy
 msgid "Nothing on the stick is changed."
 msgstr "குச்சியில் எதுவும் மாறாது."
 
-#: tools/AppsUsb.svelte:61
+#: tools/AppsUsb.svelte:63
+#, fuzzy
+msgid "Apps can't be installed until the box is updated."
+msgstr "பெட்டி புதுப்பிக்கப்படும் வரை செயலிகளை நிறுவ முடியாது."
+
+#: tools/AppsUsb.svelte:66
 #, fuzzy
 msgid "Found"
 msgstr "கிடைத்தவை"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "No apps found"
 msgstr "செயலிகள் எதுவும் இல்லை"
 
-#: tools/AppsUsb.svelte:62
+#: tools/AppsUsb.svelte:67
 #, fuzzy
 msgid "Plug in a stick with a zoomriya/apps folder."
 msgstr "zoomriya/apps கோப்புறை உள்ள குச்சியைச் செருகவும்."
 
-#: tools/AppsUsb.svelte:69 tools/Restore.svelte:20 tools/Restore.svelte:20
+#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
 #, fuzzy
 msgid "Update"
 msgstr "புதுப்பிப்பு"
@@ -3897,11 +3901,6 @@ msgstr "கடந்த மாதம் பெட்டி தெரிவித
 #, fuzzy
 msgid "Nothing in the last month."
 msgstr "கடந்த மாதம் எதுவும் இல்லை."
-
-#: tools/Logs.svelte:55 tools/Logs.svelte:55
-#, fuzzy
-msgid "Search"
-msgstr "தேடு"
 
 #: tools/Logs.svelte:60
 #, fuzzy
