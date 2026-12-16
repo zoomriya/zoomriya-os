@@ -19,7 +19,8 @@ func TestAppsInstalledByHand(t *testing.T) {
 	agent, box, key, failing := appsBox(t)
 	box.write(appsByHandDir+"/vault.json", `{"id": "vault", "name": "Family Vault", "version": "1.0.0",
 		"installed": "2026-12-15T18:00:00Z", "units": ["zoomriya-vault.service", "zoomriya-vault.socket"], "dock": true}`)
-	box.write(appsByHandDir+"/planner.json", `{"id": "planner", "name": "Family Planner", "units": ["zoomriya-planner.service"]}`)
+	box.write(appsByHandDir+"/planner.json", `{"id": "planner", "name": "Family Planner", "units": ["zoomriya-planner.service"], "route": "/vault/"}`)
+	box.write(appsByHandDir+"/hub.json", `{"id": "hub", "name": "Family Hub", "units": [], "route": "/"}`)
 	// Skipped: the id doesn't match the file, bad JSON, an id that isn't plain.
 	box.write(appsByHandDir+"/chat.json", `{"id": "health", "name": "Mixed up"}`)
 	box.write(appsByHandDir+"/broken.json", `{"id": "broken",`)
@@ -29,8 +30,12 @@ func TestAppsInstalledByHand(t *testing.T) {
 	failing["zoomriya-planner.service"] = true
 
 	apps := listed(t, agent)
-	if len(apps) != 3 {
-		t.Fatalf("listed %v, want vault, planner and tracker", apps)
+	if len(apps) != 4 {
+		t.Fatalf("listed %v, want vault, planner, tracker and hub", apps)
+	}
+	// Where each is: /<id>/, whatever else a record says, or the front page.
+	if apps["vault"].Route != "/vault/" || apps["planner"].Route != "/planner/" || apps["hub"].Route != "/" {
+		t.Errorf("routes: %s %s %s", apps["vault"].Route, apps["planner"].Route, apps["hub"].Route)
 	}
 	v := apps["vault"]
 	if !v.ByHand || v.By != "hand" || v.Name != "Family Vault" || v.Version != "1.0.0" || v.Health != "running" || !v.Dock {

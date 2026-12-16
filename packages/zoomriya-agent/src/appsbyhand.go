@@ -8,10 +8,11 @@ package main
 //
 //	{"id": "vault", "name": "Family Vault", "description": "…",
 //	 "version": "1.0.0", "installed": "2026-12-15T18:00:00Z",
-//	 "units": ["zoomriya-vault.service"], "dock": false}
+//	 "units": ["zoomriya-vault.service"], "dock": false, "route": "/vault/"}
 //
 // "dock": true keeps the app on Box Desktop's launcher, first in its menu.
-// id is also where the gateway serves the app (/vault/). An app App Center
+// "route" is where the gateway serves it: /<id>/ (also when left out), or "/"
+// for the box's front page. An app App Center
 // installed with the same id is listed as App Center's, not twice.
 
 import (
@@ -37,6 +38,7 @@ type appByHand struct {
 	Installed   string   `json:"installed"`
 	Units       []string `json:"units"`
 	Dock        bool     `json:"dock"`
+	Route       string   `json:"route"`
 }
 
 // appsByHand reads the records, skipping any that are unreadable or name
@@ -73,7 +75,7 @@ func (a *Agent) appsByHand() map[string]appByHand {
 // byHandStatus is a hand-installed app as App Center lists it.
 func (a *Agent) byHandStatus(app appByHand) AppStatus {
 	return AppStatus{ID: app.ID, Name: app.Name, Description: app.Description, Version: app.Version,
-		Installed: app.Installed, By: "hand", ByHand: true, Dock: app.Dock, Health: a.health(Release{Start: app.Units})}
+		Installed: app.Installed, By: "hand", ByHand: true, Dock: app.Dock, Route: appRoute(app.ID, app.Route), Health: a.health(Release{Start: app.Units})}
 }
 
 // refuseByHand: Restore and Remove can't undo what App Center didn't do.

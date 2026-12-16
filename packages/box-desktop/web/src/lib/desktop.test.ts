@@ -187,4 +187,17 @@ describe('the app that comes with every app', () => {
 		expect(desk.inDock('hub')).toBe(true);
 		expect(desk.inDock('photos')).toBe(false);
 	});
+
+	it('opens each app at its route', async () => {
+		const { desk } = await import('./desk.svelte');
+		desk.boxName = 'box.local';
+		desk.gotApps([{ id: 'hub', route: '/' }, { id: 'photos', route: '/photos/' }, { id: 'notes' }]);
+		expect(desk.appAddress('hub')).toBe('https://box.local/');
+		expect(desk.appAddress('photos')).toBe('https://box.local/photos/');
+		expect(desk.appAddress('notes')).toBe('https://box.local/notes/');
+		desk.appBase = 'http://zoomriya.localhost:7480/';
+		expect(desk.appAddress('hub')).toBe('http://zoomriya.localhost:7480/');
+		expect(desk.appAddress('notes')).toBe('http://zoomriya.localhost:7480/notes/');
+		desk.appBase = '';
+	});
 });

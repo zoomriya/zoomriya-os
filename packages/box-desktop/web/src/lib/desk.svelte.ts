@@ -121,6 +121,8 @@ export interface App {
 	health?: string;
 	/** Always on the launcher, first in the menu: the app's record says so. */
 	dock?: boolean;
+	/** Where the gateway serves it: /<id>/, or "/" for the box's front page. */
+	route?: string;
 	[key: string]: unknown;
 }
 
@@ -796,10 +798,11 @@ class Desk {
 		this.savePrefs();
 	}
 
-	/** Where an app is: the box's address and the app's id, as a phone opens it. */
+	/** Where an app is: the box's address and the app's route, as a phone opens it. */
 	appAddress(id: string): string {
-		if (this.appBase) return `${this.appBase}${id}/`;
-		return `https://${this.boxName || location.hostname}/${id}/`;
+		const route = this.apps[id]?.route === '/' ? '' : `${id}/`;
+		if (this.appBase) return `${this.appBase}${route}`;
+		return `https://${this.boxName || location.hostname}/${route}`;
 	}
 
 	// --- the widgets, the bell and the pill --------------------------------------

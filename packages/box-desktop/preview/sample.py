@@ -88,7 +88,7 @@ class FakeBoxAgent(FakeAgent):
         self.apps: list[dict[str, Any]] = [
             {"id": "photos", "name": "Photos", "description": "The family's photos and videos", "version": "1.4.2",
              "previous": "1.4.1", "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True},
-            {"id": "hub", "name": "Family Hub", "description": "The family's home page", "version": "1.1.0", "dock": True, "needed_by": ["Family Vault", "Photos"],
+            {"id": "hub", "name": "Family Hub", "description": "The family's home page", "version": "1.1.0", "dock": True, "route": "/", "needed_by": ["Family Vault", "Photos"],
              "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True},
             # Installed by hand (agent appsbyhand.go): no Restore or Remove.
             {"id": "vault", "name": "Family Vault", "description": "Important documents",

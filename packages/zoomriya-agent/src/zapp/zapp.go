@@ -82,9 +82,12 @@ type Manifest struct {
 	MinOS int `json:"min_os"`
 	// The image, imported as zoomriya-<id>-<version>.
 	Image string `json:"image,omitempty"`
-	// Pages: an app with no service, only its pages (pages.tar), which the
-	// gateway serves; then there's no image, units, data or databases.
+	// Pages: the app's web pages (pages.tar), which the gateway serves at its
+	// route. An app of pages only has no image, units, data or databases.
 	Pages string `json:"pages,omitempty"`
+	// Route: where the gateway serves it, /<id>/ when empty, or "/" for the
+	// box's front page (pages only; one app at a time).
+	Route string `json:"route,omitempty"`
 	// Dock: always on Box Desktop's launcher, first among its apps.
 	Dock bool `json:"dock,omitempty"`
 	// With: the apps it comes with, each its own package inside this one.
@@ -123,19 +126,33 @@ func (m *Manifest) Validate() error {
 	}
 	wanted := map[string]bool{}
 	if m.Pages != "" {
-		if m.Image != "" || len(m.Units) > 0 || len(m.Start) > 0 || m.Migrate != "" || m.BackupList != "" ||
-			m.Data || len(m.Databases) > 0 || len(m.With) > 0 {
-			return errors.New("an app of pages only has no image, units, data or apps of its own")
-		}
 		if !pagesName.MatchString(m.Pages) {
 			return fmt.Errorf("pages %q isn't valid", m.Pages)
 		}
 		wanted[m.Pages] = true
+	}
+	if m.Image == "" {
+		if m.Pages == "" {
+			return errors.New("the app has neither an image nor pages")
+		}
+		if len(m.Units) > 0 || len(m.Start) > 0 || m.Migrate != "" || m.BackupList != "" ||
+			m.Data || len(m.Databases) > 0 || len(m.With) > 0 {
+			return errors.New("an app of pages only has no image, units, data or apps of its own")
+		}
 	} else {
 		if !imageName.MatchString(m.Image) {
 			return fmt.Errorf("image %q isn't valid", m.Image)
 		}
 		wanted[m.Image] = true
+	}
+	switch m.Route {
+	case "", "/" + m.ID + "/":
+	case "/":
+		if m.Image != "" {
+			return errors.New("only an app of pages only may be the front page")
+		}
+	default:
+		return fmt.Errorf("route %q isn't valid: /%s/ or /", m.Route, m.ID)
 	}
 	if len(m.With) > maxWith {
 		return fmt.Errorf("it comes with %d apps; %d at most", len(m.With), maxWith)
@@ -168,7 +185,7 @@ func (m *Manifest) Validate() error {
 			templates = append(templates, t)
 		}
 	}
-	if len(m.Start) == 0 && m.Pages == "" {
+	if len(m.Start) == 0 && m.Image != "" {
 		return errors.New("the app starts nothing")
 	}
 	for _, t := range templates {
@@ -320,8 +337,8 @@ func Pack(w io.Writer, m Manifest, key ed25519.PrivateKey, image string, units [
 	return PackSources(w, m, key, Sources{Image: image, Units: units})
 }
 
-// Sources are the files on disk a package is made from: the image (or, for
-// pages only, the pages' tar), the units, and the packages of the apps it
+// Sources are the files on disk a package is made from: the image, the
+// pages' tar (either or both), the units, and the packages of the apps it
 // comes with (each named <id>-<version>.zapp, as `zapp pack` writes them).
 type Sources struct {
 	Image, Pages string
@@ -335,10 +352,18 @@ func PackSources(w io.Writer, m Manifest, key ed25519.PrivateKey, src Sources) e
 	m.Format = Format
 	m.Files = map[string]File{}
 	sources := map[string]string{}
-	if m.Pages != "" {
-		sources[m.Pages] = src.Pages
+	if src.Image == "" {
+		m.Image = ""
 	} else {
+		if m.Image == "" {
+			m.Image = "image.tar"
+		}
 		sources[m.Image] = src.Image
+	}
+	m.Pages = ""
+	if src.Pages != "" {
+		m.Pages = "pages.tar"
+		sources[m.Pages] = src.Pages
 	}
 	m.With = nil
 	for _, p := range src.With {

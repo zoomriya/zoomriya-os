@@ -36,8 +36,11 @@ const (
 	machinesDir   = "var/lib/machines"
 	unitDir       = "etc/systemd/system"
 	appDataRoot   = "data/apps"
-	// Where an app of pages only is put, for the gateway to serve (/<id>/).
+	// Where an app's pages are put, for the gateway to serve at its route.
 	appPagesRoot = "opt/zoomriya"
+	// The apps' routes, one <id>.json each, for the apps' gateway (when the
+	// apps are installed) to serve; the OS itself serves none of them.
+	appRoutesDir = "etc/zoomriya/routes.d"
 	// How long a started release has to be running before it counts as working.
 	appSettle = 8 * time.Second
 	// Room an install needs beyond the image: the package's copy and the import.
@@ -55,9 +58,15 @@ type Release struct {
 	Migrate   string   `json:"migrate,omitempty"`
 	// BackupList: the unit that lists the files the backup copies as they are.
 	BackupList string `json:"backup_list,omitempty"`
-	// Pages: pages only, kept as pages.tar and put in /opt/zoomriya/<id>.
+	// Pages: it has web pages, kept as pages.tar and put in /opt/zoomriya/<id>.
+	// With no Start, it is pages only.
 	Pages bool `json:"pages,omitempty"`
+	// Route: where the gateway serves it, "/" for the front page.
+	Route string `json:"route,omitempty"`
 }
+
+// pagesOnly: no image and no service, just pages.
+func (r Release) pagesOnly() bool { return r.Pages && len(r.Start) == 0 }
 
 type InstalledApp struct {
 	ID          string             `json:"id"`
@@ -191,6 +200,16 @@ type AppStatus struct {
 	Dock bool `json:"dock,omitempty"`
 	// NeededBy: the apps it came with, so it has no Remove while they're here.
 	NeededBy []string `json:"needed_by,omitempty"`
+	// Route: where the gateway serves it, /<id>/ or "/" for the front page.
+	Route string `json:"route"`
+}
+
+// appRoute: where the gateway serves app id; "/" only when its record says so.
+func appRoute(id, route string) string {
+	if route == "/" {
+		return route
+	}
+	return "/" + id + "/"
 }
 
 func (a *Agent) appsList() Response {
@@ -202,7 +221,7 @@ func (a *Agent) appsList() Response {
 		list = append(list, AppStatus{ID: app.ID, Name: app.Name, Description: app.Description, Version: app.Active,
 			Previous: app.Previous, Installed: r.Installed, By: r.By, Health: a.appHealth(app.ID, r), Data: app.Data,
 			Blocked: revoked.blocked(app.ID, app.Active), PreviousBlocked: revoked.blocked(app.ID, app.Previous),
-			Dock: app.Dock, NeededBy: neededBy(app.ID, apps)})
+			Dock: app.Dock, NeededBy: neededBy(app.ID, apps), Route: appRoute(app.ID, r.Route)})
 	}
 	for id, app := range a.appsByHand() {
 		if apps[id] == nil {
@@ -219,7 +238,7 @@ func (a *Agent) appsList() Response {
 
 // appHealth: an app of pages only is running while its pages are in place.
 func (a *Agent) appHealth(id string, r Release) string {
-	if r.Pages {
+	if r.pagesOnly() {
 		if _, err := os.Stat(a.path(filepath.Join(appPagesRoot, id, "index.html"))); err == nil {
 			return "running"
 		}
@@ -411,14 +430,20 @@ func (a *Agent) addRelease(m zapp.Manifest, files, by string, step func(string))
 	step("Adding it to the box")
 	machine := m.Machine()
 	release := Release{Version: m.Version, Installed: a.now().UTC().Format(time.RFC3339), By: by,
-		Start: m.Start, Migrate: m.Migrate, BackupList: m.BackupList, Pages: m.Pages != ""}
+		Start: m.Start, Migrate: m.Migrate, BackupList: m.BackupList, Pages: m.Pages != "", Route: m.Route}
+	if release.Route == "" {
+		release.Route = "/" + m.ID + "/"
+	}
 	if release.Pages {
 		if err := copyDurably(filepath.Join(files, m.Pages), a.path(filepath.Join(appsDir, m.ID, m.Version, "pages.tar"))); err != nil {
 			return err
 		}
-	} else if _, err := a.Run("machinectl", "import-tar", "--read-only",
-		filepath.Join(files, filepath.FromSlash(m.Image)), machine); err != nil {
-		return err
+	}
+	if m.Image != "" {
+		if _, err := a.Run("machinectl", "import-tar", "--read-only",
+			filepath.Join(files, filepath.FromSlash(m.Image)), machine); err != nil {
+			return err
+		}
 	}
 	keep := a.path(filepath.Join(appsDir, m.ID, m.Version, "units"))
 	_ = os.RemoveAll(keep)
@@ -447,7 +472,7 @@ func (a *Agent) addRelease(m zapp.Manifest, files, by string, step func(string))
 	step("Starting it")
 	before := app.Active
 	if err := a.switchRelease(app, before, release); err != nil {
-		if !release.Pages {
+		if m.Image != "" {
 			_, _ = a.Run("machinectl", "remove", machine)
 		}
 		_ = os.RemoveAll(a.path(filepath.Join(appsDir, m.ID, m.Version)))
@@ -464,7 +489,24 @@ func (a *Agent) addRelease(m zapp.Manifest, files, by string, step func(string))
 	if err := a.saveApps(apps); err != nil {
 		return err
 	}
-	return nil
+	return a.writeRoute(m.ID, release)
+}
+
+// writeRoute tells the gateway where release r of app id is served: its
+// pages, its API (/<route>api/* to /run/zoomriya/<id>.sock), or both.
+func (a *Agent) writeRoute(id string, r Release) error {
+	if r.Route == "" {
+		r.Route = "/" + id + "/" // a release from before routes
+	}
+	data, err := json.Marshal(map[string]any{"id": id, "route": r.Route, "pages": r.Pages, "api": len(r.Start) > 0})
+	if err != nil {
+		return err
+	}
+	dir := a.path(appRoutesDir)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	return writeFileAtomic(filepath.Join(dir, id+".json"), append(data, '\n'), 0o644)
 }
 
 // installWith installs the app m comes with, from its package inside m's:
@@ -510,6 +552,13 @@ func (a *Agent) canInstall(m zapp.Manifest) error {
 	if _, _, why := a.stickRefusal(m); why != "" {
 		return refuse("%s %s can't be installed. %s", m.Name, m.Version, why)
 	}
+	if m.Route == "/" {
+		for id, app := range a.loadApps() {
+			if r := app.Releases[app.Active]; id != m.ID && r.Route == "/" {
+				return refuse("%s can't be installed: %s is the box's front page.", m.Name, app.Name)
+			}
+		}
+	}
 	need := uint64(m.Files[m.Image].Bytes+m.Files[m.Pages].Bytes) + appSpare
 	var fs syscall.Statfs_t
 	if err := os.MkdirAll(a.path(machinesDir), 0o700); err == nil && syscall.Statfs(a.path(machinesDir), &fs) == nil {
@@ -544,7 +593,9 @@ func (a *Agent) switchRelease(app *InstalledApp, from string, to Release) error 
 // and checks it's still running a few seconds later.
 func (a *Agent) startRelease(id string, r Release) error {
 	if r.Pages {
-		return a.publishPages(id, r.Version)
+		if err := a.publishPages(id, r.Version); err != nil || r.pagesOnly() {
+			return err
+		}
 	}
 	keep := a.path(filepath.Join(appsDir, id, r.Version, "units"))
 	for _, u := range r.Units {
@@ -575,7 +626,7 @@ func (a *Agent) startRelease(id string, r Release) error {
 }
 
 func (a *Agent) stopRelease(r Release) {
-	if r.Pages {
+	if r.pagesOnly() {
 		return // the next release's pages replace them in one step
 	}
 	units := instances(r.Start, r.Version)
@@ -586,7 +637,7 @@ func (a *Agent) stopRelease(r Release) {
 func (a *Agent) pruneReleases(app *InstalledApp) {
 	for v := range app.Releases {
 		if v != app.Active && v != app.Previous {
-			if !app.Releases[v].Pages {
+			if !app.Releases[v].pagesOnly() {
 				_, _ = a.Run("machinectl", "remove", zapp.Machine(app.ID, v))
 			}
 			_ = os.RemoveAll(a.path(filepath.Join(appsDir, app.ID, v)))
@@ -618,6 +669,9 @@ func (a *Agent) restoreApp(id, by string) error {
 	}
 	app.Active, app.Previous = app.Previous, app.Active
 	if err := a.saveApps(apps); err != nil {
+		return err
+	}
+	if err := a.writeRoute(id, prev); err != nil {
 		return err
 	}
 	a.notify("apps", "info", fmt.Sprintf("%s went back to %s, as %s asked.", app.Name, app.Active, by))
@@ -655,6 +709,10 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 		_, _ = a.Run("machinectl", "remove", zapp.Machine(id, v))
 	}
 	if err := os.RemoveAll(a.path(filepath.Join(appsDir, id))); err != nil {
+		return err
+	}
+	// Its route first, so the gateway never serves pages that are gone.
+	if err := os.Remove(a.path(filepath.Join(appRoutesDir, id+".json"))); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	for _, r := range app.Releases {

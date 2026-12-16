@@ -188,8 +188,32 @@ func TestPagesAndWith(t *testing.T) {
 		t.Fatalf("%+v %v", m.With, err)
 	}
 
+	// Pages beside a service, and pages only at the front page, are fine.
+	both := Manifest{ID: "notes", Name: "Notes", Version: "1.2.0", Start: []string{"zoomriya-notes-api@.service"}}
+	buf.Reset()
+	if err := PackSources(&buf, both, priv, Sources{Image: image, Pages: pages, Units: []string{unit}}); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := Extract(&buf, keys, t.TempDir()); err != nil || m.Image != "image.tar" || m.Pages != "pages.tar" {
+		t.Errorf("pages and an image: %+v %v", m, err)
+	}
+	front := hub
+	front.Route = "/"
+	buf.Reset()
+	if err := PackSources(&buf, front, priv, Sources{Pages: pages}); err != nil {
+		t.Fatal(err)
+	}
+	if m, err := Extract(&buf, keys, t.TempDir()); err != nil || m.Route != "/" {
+		t.Errorf("the front page: %+v %v", m, err)
+	}
+
 	for name, edit := range map[string]func(*Manifest){
-		"pages with an image":  func(m *Manifest) { m.Image = "image.tar" },
+		"front page with an image": func(m *Manifest) {
+			m.Route, m.Image, m.Start = "/", "image.tar", []string{"zoomriya-hub-api@.service"}
+			m.Units = []string{"units/zoomriya-hub-api@.service"}
+		},
+		"another app's route":  func(m *Manifest) { m.Route = "/photos/" },
+		"a route outside":      func(m *Manifest) { m.Route = "/hub/../" },
 		"pages with a start":   func(m *Manifest) { m.Start = []string{"zoomriya-hub-x@.service"} },
 		"pages with data":      func(m *Manifest) { m.Data = true },
 		"pages with an app":    func(m *Manifest) { m.With = []With{{ID: "notes", File: "with/notes-1.0.zapp"}} },
