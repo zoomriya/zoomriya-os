@@ -105,9 +105,9 @@ func TestListedFilesStayInTheirPlaces(t *testing.T) {
 
 func TestDriveNamesAreSafe(t *testing.T) {
 	for in, want := range map[string]string{
-		"Photos/Priya/2026/2026-11/IMG 1.jpg": "Photos/Priya/2026/2026-11/IMG 1.jpg",
+		"Photos/Sarah/2026/2026-11/IMG 1.jpg": "Photos/Sarah/2026/2026-11/IMG 1.jpg",
 		"Photos/../../etc/passwd":             "Photos/etc/passwd",
-		`Vault/Bala: "tax"?/a*b.pdf`:          "Vault/Bala_ _tax__/a_b.pdf",
+		`Vault/Mike: "tax"?/a*b.pdf`:          "Vault/Mike_ _tax__/a_b.pdf",
 		"App data/x.zbak.001":                 "_App data/x.zbak.001",
 		".zoomriya/copies.json":               "_.zoomriya/copies.json",
 		"/":                                   "",
@@ -165,7 +165,7 @@ func newBackupFake(t *testing.T) *backupFake {
 		case strings.Contains(line, "pg_get_userbyid"):
 			return []byte("owner\n"), nil
 		case strings.Contains(line, "json_agg"):
-			return []byte(`[{"username": "priya", "name": "Priya"}]`), nil
+			return []byte(`[{"username": "sarah", "name": "Sarah"}]`), nil
 		case name == "systemctl" && len(args) > 1 && args[0] == "is-active":
 			return []byte("active\n"), nil
 		}
@@ -181,9 +181,9 @@ func newBackupFake(t *testing.T) *backupFake {
 	box.write("data/apps/photos/thumbs/ab/abcd.webp", "small Grandma")
 	box.write("data/zoomriya/volumes/library/originals/ef/efgh.jpg", "a photo on the library drive")
 	box.write("data/apps/photos/backup/files.jsonl",
-		`{"path": "originals/ab/abcd.jpg", "as": "Photos/Priya/2026/2026-11/Grandma.jpg"}`+"\n"+
-			`{"path": "originals/cd/cdef.jpg", "as": "Photos/Bala/2025/2025-07/Lake.jpg"}`+"\n"+
-			`{"path": "/data/zoomriya/volumes/library/originals/ef/efgh.jpg", "as": "Photos/Bala/2026/2026-01/Snow.jpg"}`+"\n")
+		`{"path": "originals/ab/abcd.jpg", "as": "Photos/Sarah/2026/2026-11/Grandma.jpg"}`+"\n"+
+			`{"path": "originals/cd/cdef.jpg", "as": "Photos/Mike/2025/2025-07/Lake.jpg"}`+"\n"+
+			`{"path": "/data/zoomriya/volumes/library/originals/ef/efgh.jpg", "as": "Photos/Mike/2026/2026-01/Snow.jpg"}`+"\n")
 	return f
 }
 
@@ -202,7 +202,7 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 	a := f.agent
 
 	// Choosing the drive makes the key, shown once to print.
-	resp, err := a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "priya"})
+	resp, err := a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "sarah"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,20 +214,20 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 		t.Error("the key shown again isn't the one printed")
 	}
 
-	if _, err := a.Handle(Request{Op: "backups", Action: ptr("now"), By: "priya"}); err != nil {
+	if _, err := a.Handle(Request{Op: "backups", Action: ptr("now"), By: "sarah"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := a.runBackup(); err != nil {
 		t.Fatal(err)
 	}
 	last := a.readBackupJob(backupLast)
-	if last == nil || !last.OK || last.By != "priya" {
+	if last == nil || !last.OK || last.By != "sarah" {
 		t.Fatalf("last backup %+v", last)
 	}
 
 	// Photos as they are, under the names Photos gave; nothing else plain.
 	drive := f.drive()
-	if got, _ := os.ReadFile(filepath.Join(drive, "Photos/Priya/2026/2026-11/Grandma.jpg")); string(got) != "a photo of Grandma" {
+	if got, _ := os.ReadFile(filepath.Join(drive, "Photos/Sarah/2026/2026-11/Grandma.jpg")); string(got) != "a photo of Grandma" {
 		t.Errorf("Grandma's photo on the drive: %q", got)
 	}
 	set := filepath.Join(drive, backupSets, "2026-11-22 0400")
@@ -252,16 +252,16 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 	f.now = f.now.Add(24 * time.Hour)
 	f.box.write("data/apps/photos/originals/ab/abcd.jpg", "Grandma, brightened")
 	os.Chtimes(filepath.Join(f.box.root, "data/apps/photos/originals/ab/abcd.jpg"), f.now, f.now)
-	f.box.write("data/apps/photos/backup/files.jsonl", `{"path": "originals/ab/abcd.jpg", "as": "Photos/Priya/2026/2026-11/Grandma.jpg"}`+"\n"+
-		`{"path": "/data/zoomriya/volumes/library/originals/ef/efgh.jpg", "as": "Photos/Bala/2026/2026-01/Snow.jpg"}`+"\n")
+	f.box.write("data/apps/photos/backup/files.jsonl", `{"path": "originals/ab/abcd.jpg", "as": "Photos/Sarah/2026/2026-11/Grandma.jpg"}`+"\n"+
+		`{"path": "/data/zoomriya/volumes/library/originals/ef/efgh.jpg", "as": "Photos/Mike/2026/2026-01/Snow.jpg"}`+"\n")
 	f.databases["photos"] = "albums v2"
 	if err := a.runBackup(); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := os.ReadFile(filepath.Join(drive, backupOlder, "2026-11-23", "Photos/Priya/2026/2026-11/Grandma.jpg")); string(got) != "a photo of Grandma" {
+	if got, _ := os.ReadFile(filepath.Join(drive, backupOlder, "2026-11-23", "Photos/Sarah/2026/2026-11/Grandma.jpg")); string(got) != "a photo of Grandma" {
 		t.Errorf("the copy before the change: %q", got)
 	}
-	if got, _ := os.ReadFile(filepath.Join(drive, backupDeleted, "2026-11-23", "Photos/Bala/2025/2025-07/Lake.jpg")); string(got) != "a photo of the lake" {
+	if got, _ := os.ReadFile(filepath.Join(drive, backupDeleted, "2026-11-23", "Photos/Mike/2025/2025-07/Lake.jpg")); string(got) != "a photo of the lake" {
 		t.Errorf("the deleted photo: %q", got)
 	}
 
@@ -282,7 +282,7 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if accounts := check["accounts"].([]restoreAccount); len(accounts) != 1 || accounts[0].Username != "priya" {
+	if accounts := check["accounts"].([]restoreAccount); len(accounts) != 1 || accounts[0].Username != "sarah" {
 		t.Errorf("accounts %+v", accounts)
 	}
 
@@ -294,7 +294,7 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 	f.box.write("etc/zoomriya/photos.key", "a new box's own key")
 	f.databases = map[string]string{}
 	if _, err := a.Handle(Request{Op: "backups", Action: ptr("restore"), Device: ptr("/dev/sdb1"), Name: ptr(sets[1].Name),
-		Key: ptr(key), Username: ptr("priya"), Password: ptr("a new password"), By: "setup-admin"}); err != nil {
+		Key: ptr(key), Username: ptr("sarah"), Password: ptr("a new password"), By: "setup-admin"}); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(f.read(restoreSecrets), "a new password") {
@@ -327,7 +327,7 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 	var recovered, noticed bool
 	for _, c := range f.box.ran {
 		line := strings.Join(c, " ")
-		recovered = recovered || strings.HasSuffix(line, "app.recover_admin priya")
+		recovered = recovered || strings.HasSuffix(line, "app.recover_admin sarah")
 		noticed = noticed || strings.Contains(line, "app.restored --date "+time.Date(2026, 11, 22, 4, 0, 0, 0, time.UTC).Local().Format("2 January 2006")+" --by setup-admin")
 	}
 	if !recovered || !noticed {
@@ -338,7 +338,7 @@ func TestBackupToADriveAndBringItBack(t *testing.T) {
 func TestRestoreWaitsForTheAppsToBeInstalled(t *testing.T) {
 	f := newBackupFake(t)
 	a := f.agent
-	resp, _ := a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "priya"})
+	resp, _ := a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "sarah"})
 	key := resp["key"].(string)
 	if err := a.runBackup(); err != nil {
 		t.Fatal(err)
@@ -366,7 +366,7 @@ func TestRestoreWaitsForTheAppsToBeInstalled(t *testing.T) {
 func TestBackupNamesAPartThatFailedAndKeepsTheRest(t *testing.T) {
 	f := newBackupFake(t)
 	a := f.agent
-	a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "priya"})
+	a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "sarah"})
 	os.Remove(filepath.Join(f.box.root, "data/apps/photos/originals/cd/cdef.jpg"))
 	if err := a.runBackup(); err != nil {
 		t.Fatal(err)
@@ -386,7 +386,7 @@ func TestBackupNamesAPartThatFailedAndKeepsTheRest(t *testing.T) {
 func TestBackupWithoutItsDrive(t *testing.T) {
 	f := newBackupFake(t)
 	a := f.agent
-	a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "priya"})
+	a.Handle(Request{Op: "backups", Action: ptr("setup"), Device: ptr("/dev/sdb1"), By: "sarah"})
 	f.agent.saveBackupSettings(BackupSettings{Drive: &BackupDrive{UUID: "GONE-0000", Label: "Old drive", FSType: "exfat"}})
 	if err := a.runBackup(); err == nil || !strings.Contains(err.Error(), "isn't plugged in") {
 		t.Errorf("no drive: %v", err)

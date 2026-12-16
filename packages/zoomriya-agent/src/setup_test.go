@@ -89,15 +89,15 @@ func TestFirstAdmin(t *testing.T) {
 		input, command = in, append([]string{name}, args...)
 		return nil, nil
 	}
-	resp, err := agent.Handle(Request{Op: "first-admin", Username: str(" amma "), Password: str("a long passphrase")})
-	if err != nil || resp["username"] != "amma" {
+	resp, err := agent.Handle(Request{Op: "first-admin", Username: str(" laura "), Password: str("a long passphrase")})
+	if err != nil || resp["username"] != "laura" {
 		t.Fatalf("got %v, %v", resp, err)
 	}
 	if input != "a long passphrase" {
 		t.Errorf("password not on standard input: %q", input)
 	}
 	got := strings.Join(command, " ")
-	if !strings.Contains(got, "--property=User=zoomriya-id") || !strings.HasSuffix(got, "-m app.first_admin amma") {
+	if !strings.Contains(got, "--property=User=zoomriya-id") || !strings.HasSuffix(got, "-m app.first_admin laura") {
 		t.Errorf("ran %s", got)
 	}
 	if strings.Contains(got, "passphrase") {
@@ -110,13 +110,13 @@ func TestFirstAdminRefused(t *testing.T) {
 	agent.RunInput = func(string, string, ...string) ([]byte, error) {
 		return nil, exec.Command("sh", "-c", "exit 3").Run()
 	}
-	if _, err := agent.Handle(Request{Op: "first-admin", Username: str("amma"), Password: str("a long passphrase")}); err == nil || !strings.Contains(err.Error(), "already has an admin") {
+	if _, err := agent.Handle(Request{Op: "first-admin", Username: str("laura"), Password: str("a long passphrase")}); err == nil || !strings.Contains(err.Error(), "already has an admin") {
 		t.Errorf("accounts exist: %v", err)
 	}
 	for _, r := range []Request{
-		{Op: "first-admin", Username: str("amma"), Password: str("short")},
+		{Op: "first-admin", Username: str("laura"), Password: str("short")},
 		{Op: "first-admin", Username: str("  "), Password: str("a long passphrase")},
-		{Op: "first-admin", Username: str("amma"), Password: str("a long\npassphrase")},
+		{Op: "first-admin", Username: str("laura"), Password: str("a long\npassphrase")},
 		{Op: "first-admin", Password: str("a long passphrase")},
 	} {
 		if _, err := agent.Handle(r); err == nil {
@@ -124,7 +124,7 @@ func TestFirstAdminRefused(t *testing.T) {
 		}
 	}
 	box.write(setupDoneFile, "")
-	if _, err := agent.Handle(Request{Op: "first-admin", Username: str("amma"), Password: str("a long passphrase")}); err == nil {
+	if _, err := agent.Handle(Request{Op: "first-admin", Username: str("laura"), Password: str("a long passphrase")}); err == nil {
 		t.Error("accepted after setup")
 	}
 }
@@ -149,8 +149,8 @@ func TestSetupFinish(t *testing.T) {
 }
 
 func TestFirstAdminPasswordNeverLogged(t *testing.T) {
-	got := detail(Request{Op: "first-admin", Username: str("amma"), Password: str("a long passphrase")})
-	if got != "amma" {
+	got := detail(Request{Op: "first-admin", Username: str("laura"), Password: str("a long passphrase")})
+	if got != "laura" {
 		t.Errorf("logged %q", got)
 	}
 }

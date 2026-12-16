@@ -4,7 +4,7 @@
 //  1. Each part in turn: ZOOMRIYA ID first, then each installed app an admin
 //     didn't leave out.
 //  2. Files the app lists (its backup_list unit writes
-//     /data/apps/<id>/backup/files.jsonl: {"path": …, "as": "Photos/Priya/…"})
+//     /data/apps/<id>/backup/files.jsonl: {"path": …, "as": "Photos/Sarah/…"})
 //     are copied as they are, under the names it gives. A copy is never
 //     overwritten: when the file changed, the copy before goes to Older
 //     versions; when it's gone from the box, its copy goes to Deleted. Both

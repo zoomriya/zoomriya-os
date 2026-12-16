@@ -13,7 +13,7 @@
 		close();
 		const include = withData ? ['data'] : undefined;
 		desk.confirm({
-			title: fill(_('Remove {app}?'), { app: app.name ?? '' }), text: withData ? _('Its data is deleted too.') : _('Its data is kept.'),
+			title: fill(_('Remove {app}?'), { app: app.name ?? '' }), text: withData ? _('Its data is deleted too.') : app.by_hand && !app.data ? '' : _('Its data is kept.'),
 			button: _('Remove'), action: (password) => ask('apps', { action: 'remove', name: app.id, include }, password), done
 		});
 	}
@@ -21,7 +21,10 @@
 
 <Sheet title={fill(_('Remove {app}?'), { app: app.name ?? '' })} {close}>
 	<p class="lead">{fill(_('{app} stops and is removed.'), { app: app.name ?? '' })}</p>
-	<label class="check"><input type="radio" name="data" checked={!withData} onchange={() => (withData = false)} />{_('Keep its data')}</label>
-	<label class="check"><input type="radio" name="data" checked={withData} onchange={() => (withData = true)} />{_("Delete its data too (can't be undone)")}</label>
+	<!-- Installed by hand with no data listed: nothing to choose. -->
+	{#if !app.by_hand || app.data}
+		<label class="check"><input type="radio" name="data" checked={!withData} onchange={() => (withData = false)} />{_('Keep its data')}</label>
+		<label class="check"><input type="radio" name="data" checked={withData} onchange={() => (withData = true)} />{_("Delete its data too (can't be undone)")}</label>
+	{/if}
 	<div class="row-end"><button class="danger" onclick={ahead}>{_('Remove')}</button></div>
 </Sheet>

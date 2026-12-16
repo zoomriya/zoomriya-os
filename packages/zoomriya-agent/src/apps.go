@@ -684,8 +684,8 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 	apps := a.loadApps()
 	app := apps[id]
 	if app == nil {
-		if err := a.refuseByHand(id); err != nil {
-			return err
+		if hand, ok := a.appsByHand()[id]; ok {
+			return a.removeByHand(hand, by, data)
 		}
 		return refuse("There's no such app.")
 	}

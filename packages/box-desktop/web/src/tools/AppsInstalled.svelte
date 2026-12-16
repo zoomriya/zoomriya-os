@@ -85,7 +85,7 @@
 							<button onclick={() => restore(app)}>{fill(_('Restore {version}'), { version: app.previous })}</button>
 						{/if}
 						<!-- An app others came with (Family Hub) goes with the last of them. -->
-						{#if !app.by_hand && !(app.needed_by ?? []).length}
+						{#if !(app.needed_by ?? []).length}
 							<button onclick={() => desk.sheet(RemoveApp, { app, done: load })}>{_('Remove')}</button>
 						{/if}
 						<!-- Last, at the right edge: on this admin's dock or not. -->

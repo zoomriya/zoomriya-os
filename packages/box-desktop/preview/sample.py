@@ -2,7 +2,7 @@
 runs on a development machine (scripts/preview-desktop.sh; fakebox.py serves
 them as the box does). Carried over from the native desktop's fake.py.
 
-Signs in "amma" with any password of 8 characters or more; "kid" isn't an admin;
+Signs in "emma" with any password of 8 characters or more; "kid" isn't an admin;
 "new" has a temporary password, so it's asked for its own first.
 People shows a family of four, one of them a child and one turned off.
 """
@@ -81,26 +81,26 @@ class FakeBoxAgent(FakeAgent):
         self.keys: list[dict[str, Any]] = [
             {"name": "Anna's laptop", "type": "ED25519", "bits": 256,
              "fingerprint": "SHA256:q8fV2mH0bWQyZ3Rk9cNnXlP1sE4uJ7aD6tY5rB2oKiM",
-             "added": "2026-11-02T18:20:00Z", "by": "amma", "last_used": "2026-11-05T21:12:00Z"}]
+             "added": "2026-11-02T18:20:00Z", "by": "emma", "last_used": "2026-11-05T21:12:00Z"}]
         self.bundles: list[dict[str, Any]] = [
             {"name": "zoomriya-diagnostics-20261103-091500.tar.gz", "size_bytes": 3_400_000,
              "made": "2026-11-03T09:15:00Z", "errors": 0, "warnings": 1}]
         self.apps: list[dict[str, Any]] = [
             {"id": "photos", "name": "Photos", "description": "The family's photos and videos", "version": "1.4.2",
-             "previous": "1.4.1", "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True},
+             "previous": "1.4.1", "installed": "2026-11-04T10:00:00Z", "by": "emma", "health": "running", "data": True},
             {"id": "hub", "name": "Family Hub", "description": "The family's home page", "version": "1.1.0", "dock": True, "route": "/", "needed_by": ["Family Vault", "Photos"],
-             "installed": "2026-11-04T10:00:00Z", "by": "amma", "health": "running", "data": True},
-            # Installed by hand (agent appsbyhand.go): no Restore or Remove.
+             "installed": "2026-11-04T10:00:00Z", "by": "emma", "health": "running", "data": True},
+            # Installed by hand (agent appsbyhand.go): Remove, no Restore.
             {"id": "vault", "name": "Family Vault", "description": "Important documents",
              "version": "0.1.0", "previous": "", "installed": "2026-12-15T18:00:00Z", "by": "hand",
-             "by_hand": True, "health": "running", "data": False}]
+             "by_hand": True, "health": "running", "data": True}]
         self.job: dict[str, Any] | None = None
         self.job_started = 0.0
         self.sticks = [{"device": "/dev/sdb1", "label": "ANNA", "fstype": "vfat", "size_bytes": 32_000_000_000}]
 
     def access(self) -> dict[str, Any]:
         return {"on": self.access_on, "since": "2026-11-08T09:00:00Z" if self.access_on else None,
-                "by": "amma" if self.access_on else None, "keys": list(self.keys), "user": "admin",
+                "by": "emma" if self.access_on else None, "keys": list(self.keys), "user": "admin",
                 "address": "zoomriya-7k2q.local", "host_key": "SHA256:Hk3vYt1Qm9wLx2Rb7cPz0sN4uE6aJ8dF5gT2yK1oWiQ",
                 "console": dict(self.console)}
 
@@ -333,10 +333,10 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
             elif action == "key-remove":
                 self.keys = [k for k in self.keys if k["fingerprint"] != fields.get("fingerprint")]
             elif action == "usb-keys":
-                return {"found": [{"name": "ravi-desktop", "type": "ED25519", "bits": 256, "stick": "ANNA",
+                return {"found": [{"name": "ben-desktop", "type": "ED25519", "bits": 256, "stick": "ANNA",
                                    "fingerprint": "SHA256:Rv7kQ2mLp9Xw4Tz1Bc8Nd5Hf3Gj6Ys0Ua2Ei4Ol7Pq",
-                                   "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIRavi ravi@desktop",
-                                   "file": "ravi-desktop.pub"}]}
+                                   "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIRavi ben@desktop",
+                                   "file": "ben-desktop.pub"}]}
             return self.access()
         if op == "pictures":
             return self._pictures(fields)
@@ -381,7 +381,7 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
                 else:
                     self.job.update(done=True, ok=True)
                     self.apps.append({"id": "notes", "name": "Notes", "description": "The family's notes",
-                                      "version": "1.2.0", "previous": "", "health": "running", "by": "amma",
+                                      "version": "1.2.0", "previous": "", "health": "running", "by": "emma",
                                       "installed": datetime.now(timezone.utc).isoformat(), "data": True})
             return {"apps": sorted(self.apps, key=lambda a: a["name"]), "job": self.job, "keys": 1}
         if op == "diagnostics":
@@ -434,15 +434,15 @@ class FakeID:
     def __init__(self) -> None:
         year = datetime.now().year
         self.family: list[dict[str, Any]] = [
-            {"id": 1, "username": "amma", "display_name": "Amma", "role": "admin", "kind": "adult",
+            {"id": 1, "username": "emma", "display_name": "Emma", "role": "admin", "kind": "adult",
              "level": "adult", "birth_year": None, "guardians": [], "is_active": True},
-            {"id": 2, "username": "appa", "display_name": "Appa", "role": "family", "kind": "adult",
+            {"id": 2, "username": "tom", "display_name": "Tom", "role": "family", "kind": "adult",
              "level": "adult", "birth_year": None, "guardians": [], "is_active": True},
-            {"id": 3, "username": "kid", "display_name": "Nila", "role": "family", "kind": "child",
+            {"id": 3, "username": "kid", "display_name": "Grace", "role": "family", "kind": "child",
              "level": "child", "birth_year": year - 9, "is_active": True,
-             "guardians": [{"id": 1, "display_name": "Amma", "is_active": True},
-                           {"id": 2, "display_name": "Appa", "is_active": True}]},
-            {"id": 4, "username": "paati", "display_name": "Paati", "role": "family", "kind": "adult",
+             "guardians": [{"id": 1, "display_name": "Emma", "is_active": True},
+                           {"id": 2, "display_name": "Tom", "is_active": True}]},
+            {"id": 4, "username": "rose", "display_name": "Rose", "role": "family", "kind": "adult",
              "level": "adult", "birth_year": None, "guardians": [], "is_active": False},
         ]
 
@@ -481,11 +481,11 @@ class FakeID:
         time.sleep(0.2)
         return {"more": False, "activity": [
             {"id": 3, "at": "2026-11-09T21:05:00Z", "kind": "sign-in-failed", "what": "Wrong password",
-             "member": "Appa", "by": None, "source": "ZOOMRIYA ID", "address": "192.168.1.31"},
+             "member": "Tom", "by": None, "source": "ZOOMRIYA ID", "address": "192.168.1.31"},
             {"id": 2, "at": "2026-11-09T19:40:00Z", "kind": "share-link", "what": "Made a guest link: Trip",
-             "member": "Amma", "by": None, "source": "Family Photos", "address": "192.168.1.20"},
+             "member": "Emma", "by": None, "source": "Family Photos", "address": "192.168.1.20"},
             {"id": 1, "at": "2026-11-09T08:12:00Z", "kind": "sign-in", "what": "Signed in",
-             "member": "Nila", "by": None, "source": "ZOOMRIYA ID", "address": "192.168.1.44"}]}
+             "member": "Grace", "by": None, "source": "ZOOMRIYA ID", "address": "192.168.1.44"}]}
 
     def people(self, member: Member) -> list[dict[str, Any]]:
         time.sleep(0.2)

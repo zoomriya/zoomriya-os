@@ -1,7 +1,7 @@
 <script lang="ts">
-	// The widgets down the right (app.py's widgets): one card with a tab each
-	// for Box health, CPU and memory, and Network (the tab last shown is kept
-	// in the admin's prefs), then Space; each tinted in its own colour.
+	// The widgets down the right (app.py's widgets): Box health on its own, then
+	// one card with a tab each for Space, CPU and memory, and Network (the tab
+	// last shown is kept in the admin's prefs); each tinted in its own colour.
 	import { desk } from '../lib/desk.svelte';
 	import { duration, rate, size, when } from '../lib/format';
 	import { _, fill } from '../lib/i18n.svelte';
@@ -34,13 +34,13 @@
 	const speed = $derived(Number(link?.speed_mbps ?? 0));
 	const last = $derived(desk.netHistory[desk.netHistory.length - 1]);
 
-	type Tab = 'health' | 'cpu' | 'network';
+	type Tab = 'space' | 'cpu' | 'network';
 	const tabs = $derived<{ key: Tab; name: string; icon: string; shade: string; tint: string }[]>([
-		{ key: 'health', name: _('Box health'), icon: needs ? 'alert' : 'box', shade: needs ? 'orange' : 'blue', tint: 'widget-blue' },
+		{ key: 'space', name: _('Space'), icon: 'disk', shade: 'cyan', tint: 'widget-cyan' },
 		{ key: 'cpu', name: _('CPU'), icon: 'cpu', shade: 'indigo', tint: 'widget-indigo' },
 		{ key: 'network', name: _('Network'), icon: 'ethernet', shade: 'green', tint: 'widget-green' }
 	]);
-	const tab = $derived<Tab>(desk.prefs.widget_tab ?? 'health');
+	const tab = $derived<Tab>(tabs.some((t) => t.key === desk.prefs.widget_tab) ? desk.prefs.widget_tab : 'space');
 	const tabButtons: HTMLButtonElement[] = [];
 
 	function choose(key: Tab): void {
@@ -61,7 +61,33 @@
 </script>
 
 <aside class="widget-column" aria-label={_('Widgets')}>
-	<!-- Box health, CPU and memory, and Network: one card, a tab each. The
+	<!-- Box health: the box's state at a glance, always shown. -->
+	<section class="widget widget-blue">
+		<div class="widget-head">
+			<Badge name={needs ? 'alert' : 'box'} px={20} shade={needs ? 'orange' : 'blue'} />
+			<span class="widget-title">{_('Box health')}</span>
+			<span class="widget-aside">{desk.boxName.replace(/\.local$/, '')}</span>
+		</div>
+		<div style:display="flex" style:gap="12px" style:align-items="center">
+			<Badge name={needs ? 'alert' : 'check'} px={40} role={needs ? 'warn' : 'ok'} />
+			<div style:display="flex" style:flex-direction="column">
+				<span class="widget-big">{desk.status.os ? (needs ? _('Needs a look') : _("Everything's fine")) : _('Checking the box…')}</span>
+				{#if desk.status.os}
+					<span class="widget-small">{fill(_('{os} · up {time}'), { os: desk.osName, time: duration(Number(desk.status.uptime_seconds ?? 0)) })}</span>
+				{/if}
+			</div>
+		</div>
+		{#if desk.status.os}
+			<div class="widget-rows">
+				{#each rows as [name, value, warn] (name)}
+					<span class="widget-small">{name}</span>
+					<span class="widget-value" class:warn class:ok={!warn}>{value}</span>
+				{/each}
+			</div>
+		{/if}
+	</section>
+
+	<!-- Space, CPU and memory, and Network: one card, a tab each. The
 	     card takes the tab's colour; every panel sits in the same place, so
 	     the card keeps the tallest one's height and never jumps. -->
 	<section class="widget {tabs.find((t) => t.key === tab)?.tint}">
@@ -77,26 +103,16 @@
 		</div>
 
 		<div class="widget-panels">
-			<div class="widget-panel" class:shown={tab === 'health'} id="widget-panel-health" role="tabpanel"
-				aria-labelledby="widget-tab-health" inert={tab !== 'health'}>
-				<span class="widget-aside">{desk.boxName.replace(/\.local$/, '')}</span>
-				<div style:display="flex" style:gap="12px" style:align-items="center">
-					<Badge name={needs ? 'alert' : 'check'} px={40} role={needs ? 'warn' : 'ok'} />
-					<div style:display="flex" style:flex-direction="column">
-						<span class="widget-big">{desk.status.os ? (needs ? _('Needs a look') : _("Everything's fine")) : _('Checking the box…')}</span>
-						{#if desk.status.os}
-							<span class="widget-small">{fill(_('{os} · up {time}'), { os: desk.osName, time: duration(Number(desk.status.uptime_seconds ?? 0)) })}</span>
-						{/if}
-					</div>
-				</div>
-				{#if desk.status.os}
-					<div class="widget-rows">
-						{#each rows as [name, value, warn] (name)}
-							<span class="widget-small">{name}</span>
-							<span class="widget-value" class:warn class:ok={!warn}>{value}</span>
-						{/each}
-					</div>
-				{/if}
+			<div class="widget-panel" class:shown={tab === 'space'} id="widget-panel-space" role="tabpanel"
+				aria-labelledby="widget-tab-space" inert={tab !== 'space'}>
+				<span class="widget-aside">{total ? `${((used / total) * 100).toFixed(0)}%` : ''}</span>
+				<span class="widget-figure-line">
+					{#if total}{@html fill(_('<b>{used}</b> <small>of {total} used</small>'), { used: size(used), total: size(total) })}{:else}–{/if}
+				</span>
+				<Meter fraction={total ? used / total : 0} kind="bar-space" />
+				<span class="widget-small">
+					{!library.path ? _("The box's own disk") : library.mirror ? _('Library drives mirrored') : _('Library')}
+				</span>
 			</div>
 
 			<div class="widget-panel" class:shown={tab === 'cpu'} id="widget-panel-cpu" role="tabpanel"
@@ -139,20 +155,6 @@
 		</div>
 	</section>
 
-	<section class="widget widget-cyan">
-		<div class="widget-head">
-			<Badge name="disk" px={20} shade="cyan" />
-			<span class="widget-title">{_('Space')}</span>
-			<span class="widget-aside">{total ? `${((used / total) * 100).toFixed(0)}%` : ''}</span>
-		</div>
-		<span class="widget-figure-line">
-			{#if total}{@html fill(_('<b>{used}</b> <small>of {total} used</small>'), { used: size(used), total: size(total) })}{:else}–{/if}
-		</span>
-		<Meter fraction={total ? used / total : 0} kind="bar-space" />
-		<span class="widget-small">
-			{!library.path ? _("The box's own disk") : library.mirror ? _('Library drives mirrored') : _('Library')}
-		</span>
-	</section>
 </aside>
 
 <style>

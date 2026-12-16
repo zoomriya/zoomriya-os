@@ -4,8 +4,8 @@
 //
 //	ZOOMRIYA Backup/
 //	  README.txt
-//	  Photos/Priya/2026/2026-11/IMG_2041.jpg   files an app lists, copied as they are
-//	  Vault/Priya/…                            (Vault's are sealed by each member's PIN)
+//	  Photos/Sarah/2026/2026-11/IMG_2041.jpg   files an app lists, copied as they are
+//	  Vault/Sarah/…                            (Vault's are sealed by each member's PIN)
 //	  Older versions/2026-11-22/…              a listed file's copy before it changed
 //	  Deleted/2026-11-22/…                     a listed file gone from the box, 30 days
 //	  App data/2026-11-22 0400/                one backup: backup.json, and each app's

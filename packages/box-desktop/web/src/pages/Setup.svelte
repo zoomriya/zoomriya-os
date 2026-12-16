@@ -441,7 +441,7 @@
 					<p class="lead">{_("Your ZOOMRIYA ID signs in to the box and every ZOOMRIYA app. There's no other way in, so keep the password safe.")}</p>
 					<label class="field"><span class="field-label">{_('Username')}</span>
 						<!-- svelte-ignore a11y_autofocus -->
-						<input type="text" bind:value={username} placeholder={_('For example, amma')} autocapitalize="none" autofocus /></label>
+						<input type="text" bind:value={username} placeholder={_('For example, laura')} autocapitalize="none" autofocus /></label>
 					<label class="field"><span class="field-label">{fill(_('Password (at least {count} characters)'), { count: MIN_PASSWORD })}</span>
 						<Password bind:value={password} autocomplete="new-password" /></label>
 					<label class="field"><span class="field-label">{_('The password again')}</span>

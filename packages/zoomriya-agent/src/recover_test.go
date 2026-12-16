@@ -21,7 +21,7 @@ func TestAdminRecover(t *testing.T) {
 		return nil, nil
 	}
 	ask := func(code string) error {
-		_, err := agent.Handle(Request{Op: "admin-recover", SetupCode: str(code), Username: str(" amma "),
+		_, err := agent.Handle(Request{Op: "admin-recover", SetupCode: str(code), Username: str(" laura "),
 			Password: str("a new long one")})
 		return err
 	}
@@ -45,10 +45,10 @@ func TestAdminRecover(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := strings.Join(command, " ")
-	if !strings.HasSuffix(got, "-m app.recover_admin amma") || strings.Contains(got, "new long") || input != "a new long one" {
+	if !strings.HasSuffix(got, "-m app.recover_admin laura") || strings.Contains(got, "new long") || input != "a new long one" {
 		t.Errorf("ran %s with %q", got, input)
 	}
-	if last := n.list[len(n.list)-1]; !strings.Contains(last.message, "amma was let back in") {
+	if last := n.list[len(n.list)-1]; !strings.Contains(last.message, "laura was let back in") {
 		t.Errorf("told: %+v", last)
 	}
 
@@ -68,7 +68,7 @@ func TestAdminRecover(t *testing.T) {
 	agent.RunInput = func(string, string, ...string) ([]byte, error) {
 		return nil, exec.Command("sh", "-c", "exit 3").Run()
 	}
-	if err := ask("K7QM-4XRT"); err == nil || !strings.Contains(err.Error(), "no admin called amma") {
+	if err := ask("K7QM-4XRT"); err == nil || !strings.Contains(err.Error(), "no admin called laura") {
 		t.Errorf("no such admin: %v", err)
 	}
 }

@@ -181,9 +181,14 @@ shortcuts and widgets, so their layout is ready at their next sign-in.
 
 Widgets appear in a panel on the right, which can be hidden. They show box
 health, CPU and memory, storage space, network, backups and updates. Admins
-choose which widgets to show and in what order. Box health, CPU and memory, and Network share one card,
-with a tab each; Box Desktop remembers each admin's last tab. Each widget opens its related
-tool when clicked. Box events appear in Notifications and in full in Log
+choose which widgets to show and in what order.
+
+| Card | Shows |
+| --- | --- |
+| Box health | On its own, first: everything's fine or what needs a look, drives, security fixes, a restart needed, advanced access |
+| Space, CPU and memory, Network | One card, a tab each; Box Desktop remembers each admin's last tab |
+
+Each widget opens its related tool when clicked. Box events appear in Notifications and in full in Log
 Center.
 
 The agent's watcher (`zoomriya-agent watch`) supplies notifications. It runs

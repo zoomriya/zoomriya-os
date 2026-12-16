@@ -111,7 +111,7 @@ func TestOurAptSource(t *testing.T) {
 
 func TestSecurityCheckNow(t *testing.T) {
 	agent, box := newFakeBox(t)
-	resp, err := agent.Handle(Request{Op: "security-check-now", By: "amma"})
+	resp, err := agent.Handle(Request{Op: "security-check-now", By: "laura"})
 	if err != nil {
 		t.Fatal(err)
 	}

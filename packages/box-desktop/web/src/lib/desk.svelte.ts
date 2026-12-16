@@ -97,7 +97,7 @@ export interface Prefs {
 	shortcuts: string[];
 	notifications: { off: string[]; read_until: string };
 	/** The widgets' first card: the tab last shown. */
-	widget_tab: 'health' | 'cpu' | 'network';
+	widget_tab: 'space' | 'cpu' | 'network';
 }
 
 export interface SavedWindow {
@@ -170,7 +170,7 @@ export function defaultPrefs(): Prefs {
 	return {
 		version: 1, theme: DEFAULT_THEME, accent: DEFAULT_ACCENT, keyboard: '', handed: 'right',
 		mouse: { speed: 0, accel: true, natural: false }, windows: [], dock: [], shortcuts: [],
-		notifications: { off: [], read_until: '' }, widget_tab: 'health'
+		notifications: { off: [], read_until: '' }, widget_tab: 'space'
 	};
 }
 

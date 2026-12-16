@@ -11,8 +11,8 @@ import (
 
 func TestRedact(t *testing.T) {
 	for in, want := range map[string]string{
-		`login failed password=hunter22 for amma`:                                      `login failed password=[removed] for amma`,
-		`{"token": "abc.def.ghi", "user": "amma"}`:                                     `{"token": "[removed]", "user": "amma"}`,
+		`login failed password=hunter22 for laura`:                                      `login failed password=[removed] for laura`,
+		`{"token": "abc.def.ghi", "user": "laura"}`:                                     `{"token": "[removed]", "user": "laura"}`,
 		`Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.x`:                             `Authorization: Bearer [removed]`,
 		"-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl\n-----END OPENSSH PRIVATE KEY-----": "[private key removed]",
 		`setup_code=ABCD-EFGH`:                                                         `setup_code=[removed]`,
@@ -30,7 +30,7 @@ func TestDiagnostics(t *testing.T) {
 		"sticks": sticksJSON,
 		"systemctl --failed --plain --no-legend --no-pager": "zoomriya-photos.service loaded failed failed Photos\n",
 	}
-	box.journal = "2026-11-08T09:59:00+0000 box zoomriya-agent[1]: restart by amma\n" +
+	box.journal = "2026-11-08T09:59:00+0000 box zoomriya-agent[1]: restart by laura\n" +
 		"2026-11-08T09:59:01+0000 box app[2]: connecting with token=s3cr3tvalue\n"
 
 	resp, err := agent.Handle(Request{Op: "diagnostics", Action: str("make"), Include: []string{"journal"},
@@ -83,7 +83,7 @@ func TestDiagnostics(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := resp["text"].(string)
-	if !strings.Contains(text, "restart by amma") || strings.Contains(text, "s3cr3tvalue") {
+	if !strings.Contains(text, "restart by laura") || strings.Contains(text, "s3cr3tvalue") {
 		t.Errorf("journal.txt = %q", text)
 	}
 	for _, bad := range []string{"../../etc/shadow", "missing.txt"} {

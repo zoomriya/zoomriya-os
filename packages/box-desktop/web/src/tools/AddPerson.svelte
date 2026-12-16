@@ -56,8 +56,8 @@
 <Sheet title={_('Add a person')} {close}>
 	{#if !secret}
 		<!-- svelte-ignore a11y_autofocus -->
-		<input type="text" bind:value={name} placeholder={_('Name, like Priya')} aria-label={_('Name, like Priya')} autofocus />
-		<input type="text" bind:value={username} placeholder={_('Username, like priya')} aria-label={_('Username, like priya')} autocapitalize="none"
+		<input type="text" bind:value={name} placeholder={_('Name, like Sarah')} aria-label={_('Name, like Sarah')} autofocus />
+		<input type="text" bind:value={username} placeholder={_('Username, like sarah')} aria-label={_('Username, like sarah')} autocapitalize="none"
 			onkeydown={(e) => e.key === 'Enter' && toPassword()} />
 		<div class="row-between">
 			<span class="row-title grow">{_('Adult or child')}</span>

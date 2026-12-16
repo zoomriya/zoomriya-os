@@ -23,7 +23,7 @@ func TestConsole(t *testing.T) {
 	agent, box, sent := consoleBox(t)
 
 	for _, bad := range []string{"", "short", "has a: colon", "two\nlines here", strings.Repeat("x", 257)} {
-		if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str(bad), By: "amma"}); err == nil {
+		if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str(bad), By: "laura"}); err == nil {
 			t.Errorf("turned on with %q", bad)
 		}
 	}
@@ -31,7 +31,7 @@ func TestConsole(t *testing.T) {
 		t.Fatalf("chpasswd ran for a refused password: %q", box.inputs)
 	}
 
-	resp, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "amma"})
+	resp, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "laura"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestConsole(t *testing.T) {
 	if ranCommand(box, "systemctl start getty@tty2.service") {
 		t.Error("tty2's sign-in started: the terminal is a window")
 	}
-	if c := resp["console"].(Response); c["on"] != true || c["by"] != "amma" || c["tty"] != "tty2" {
+	if c := resp["console"].(Response); c["on"] != true || c["by"] != "laura" || c["tty"] != "tty2" {
 		t.Errorf("console = %v", c)
 	}
 	if resp["on"] != false {
@@ -54,7 +54,7 @@ func TestConsole(t *testing.T) {
 	if info, _ := os.Stat(filepath.Join(box.root, consoleState)); info.Mode().Perm() != 0o600 {
 		t.Errorf("state mode = %v", info.Mode().Perm())
 	}
-	if len(sent.sent) != 1 || !strings.Contains(sent.sent[0], "access warning: The terminal on the box's screen was turned on by amma") {
+	if len(sent.sent) != 1 || !strings.Contains(sent.sent[0], "access warning: The terminal on the box's screen was turned on by laura") {
 		t.Errorf("notes = %q", sent.sent)
 	}
 	if status, _ := agent.Handle(Request{Op: "status"}); status["advanced_access"] != true {
@@ -65,7 +65,7 @@ func TestConsole(t *testing.T) {
 	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("another long one"), By: "sam"}); err != nil {
 		t.Fatal(err)
 	}
-	if on := agent.consoleIsOn(); on.By != "amma" || !strings.Contains(sent.sent[1], "password was changed by sam") {
+	if on := agent.consoleIsOn(); on.By != "laura" || !strings.Contains(sent.sent[1], "password was changed by sam") {
 		t.Errorf("on = %+v, notes = %q", on, sent.sent)
 	}
 
@@ -80,7 +80,7 @@ func TestConsole(t *testing.T) {
 
 	// Off: no password, no sign-in, admin's tty2 session ended (not SSH's).
 	box.ran, box.inputs = nil, nil
-	resp, err = agent.Handle(Request{Op: "advanced-access", Action: str("console-off"), By: "amma"})
+	resp, err = agent.Handle(Request{Op: "advanced-access", Action: str("console-off"), By: "laura"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +100,7 @@ func TestConsole(t *testing.T) {
 // way in (Ctrl+Alt+F2 can't reach tty2).
 func TestConsoleOnStartsNoTextConsole(t *testing.T) {
 	agent, box, _ := consoleBox(t)
-	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "amma"}); err != nil {
+	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "laura"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := agent.sshApply(); err != nil {
@@ -116,7 +116,7 @@ func TestConsoleOnStartsNoTextConsole(t *testing.T) {
 func TestConsoleOnFails(t *testing.T) {
 	agent, box, sent := consoleBox(t)
 	box.answers["getent shadow admin"] = "admin:!*:20430::::::\n"
-	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "amma"}); err == nil {
+	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "laura"}); err == nil {
 		t.Fatal("turned on")
 	}
 	if agent.consoleIsOn() != nil || box.inputs[len(box.inputs)-1] != "admin:!*\n" || ranCommand(box, "systemctl start getty@tty2.service") || len(sent.sent) != 0 {
@@ -127,7 +127,7 @@ func TestConsoleOnFails(t *testing.T) {
 // Reset the system turns the console off too.
 func TestConsoleReset(t *testing.T) {
 	agent, box, _ := consoleBox(t)
-	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "amma"}); err != nil {
+	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("console-on"), Password: str("a long console password"), By: "laura"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := agent.accessReset(); err != nil {

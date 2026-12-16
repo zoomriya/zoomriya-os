@@ -624,7 +624,23 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 3px
 .myira-line.you { align-self: flex-end; align-items: flex-end; }
 .myira-line.you p { background: var(--accent); color: #fff; box-shadow: none; }
 .myira-line.failed p { color: var(--text-secondary); }
-.myira-dots { margin-left: 2px; opacity: 0.6; }
+/* Myira is working: three dots rising in turn, alone until her first words,
+   then on a line under them until she is done. The same dots, sizes and
+   timing as the apps' Myira (zoomriya-apps, packages/ui chat-drawer.css). */
+.myira-dots { display: flex; align-items: center; gap: 0.3rem; height: 1.25rem; margin-top: 4px; }
+.myira-dots.alone { display: inline-flex; margin-top: 0; vertical-align: middle; }
+.myira-dots i { display: block; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); opacity: 0.35;
+  animation: myira-dots 1.2s ease-in-out infinite; }
+.myira-dots i:nth-child(2) { animation-delay: 0.15s; }
+.myira-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes myira-dots { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-0.2rem); } }
+@keyframes myira-dots-fade { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+/* Without movement (every other animation stops): the dots still fade in turn. */
+@media (prefers-reduced-motion: reduce) {
+  .myira-dots i { animation: myira-dots-fade 1.2s ease-in-out infinite !important; }
+  .myira-dots i:nth-child(2) { animation-delay: 0.15s !important; }
+  .myira-dots i:nth-child(3) { animation-delay: 0.3s !important; }
+}
 .myira-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--panel);
   box-shadow: 0 0 0 1px var(--hairline); }
 /* The question's field, as the apps' Myira drawer has it: one line, Send inside it on the right. */

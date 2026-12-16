@@ -97,8 +97,8 @@ describe('words for numbers', () => {
 	});
 
 	it("initials and an app's letters", () => {
-		expect(initials('Anna Kumar')).toBe('AK');
-		expect(initials('amma')).toBe('AM');
+		expect(initials('Anna Miller')).toBe('AM');
+		expect(initials('emma')).toBe('EM');
 		expect(appLetters('Photos')).toBe('Ph');
 		expect(appLetters('Family Hub')).toBe('FH');
 	});
@@ -128,10 +128,10 @@ describe('a fixed address', () => {
 
 describe('People', () => {
 	const family = [
-		{ id: 1, username: 'amma', display_name: 'Amma', role: 'admin', is_active: true, kind: 'adult', level: 'adult' },
+		{ id: 1, username: 'emma', display_name: 'Emma', role: 'admin', is_active: true, kind: 'adult', level: 'adult' },
 		{ id: 2, username: 'zed', display_name: 'Zed', role: 'family', is_active: true, kind: 'adult', level: 'adult' },
-		{ id: 3, username: 'kid', display_name: 'Nila', role: 'family', is_active: true, kind: 'child', level: 'child' },
-		{ id: 4, username: 'paati', display_name: 'Paati', role: 'family', is_active: false, kind: 'adult', level: 'adult' }
+		{ id: 3, username: 'kid', display_name: 'Grace', role: 'family', is_active: true, kind: 'child', level: 'child' },
+		{ id: 4, username: 'rose', display_name: 'Rose', role: 'family', is_active: false, kind: 'adult', level: 'adult' }
 	];
 
 	it('lists admins first, then by name, the turned off last', () => {
@@ -148,9 +148,9 @@ describe('People', () => {
 		expect(passwordProblem('long enough', 'long enougH')).toMatch(/match/);
 		expect(passwordProblem('long enough', 'long enough')).toBe('');
 		expect(detailsProblem('', 'x', false, [])).toMatch(/name/);
-		expect(detailsProblem('Priya', 'pri ya', false, [])).toMatch(/no spaces/);
-		expect(detailsProblem('Priya', 'priya', true, [])).toMatch(/guardian/);
-		expect(detailsProblem('Priya', 'priya', true, [1])).toBe('');
+		expect(detailsProblem('Sarah', 'pri ya', false, [])).toMatch(/no spaces/);
+		expect(detailsProblem('Sarah', 'sarah', true, [])).toMatch(/guardian/);
+		expect(detailsProblem('Sarah', 'sarah', true, [1])).toBe('');
 	});
 });
 

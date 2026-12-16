@@ -339,7 +339,7 @@
 						</div>
 					{:else}
 						<div class="myira-line {s.who}" class:failed={s.failed}>
-							<p>{s.text}{#if s.busy}<span class="myira-dots" aria-label={_('Myira is answering')}>…</span>{/if}</p>
+							<p>{s.text}{#if s.busy}<span class="myira-dots" class:alone={!s.text} role="status" aria-label={_('Myira is answering')}><i></i><i></i><i></i></span>{/if}</p>
 							{#if s.source}<span class="field-label">{fill(_('From Help: {name}'), { name: s.source })}</span>{/if}
 							{#if s.open && TOOLS[s.open.tool]}
 								<button onclick={() => desk.openTool(s.open!.tool, s.open!.section)}>{fill(_('Open {tool}'), { tool: _(TOOLS[s.open.tool][0]) })}</button>

@@ -99,7 +99,7 @@ class IDHandler(BaseHTTPRequestHandler):
             self.answer(403, {"code": "second_step_needed", "ticket": exc.ticket, "sent_to": "c•••@example.org"})
         elif "admins" in str(exc):
             # A family member: signed in, but /auth/me says they aren't an admin.
-            self.signed_in(Member(9, "kid", "Nila", ""))
+            self.signed_in(Member(9, "kid", "Grace", ""))
         elif "aren't using now" in str(exc):
             self.answer(400, {"detail": str(exc)})
         elif "code isn't right" in str(exc):
@@ -127,6 +127,8 @@ class IDHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/x-ndjson")
             self.end_headers()
+            # A real model takes a moment before its first words: Myira's dots show meanwhile.
+            time.sleep(float(os.environ.get("FAKEBOX_THINK", "1.5")))
             for line in samplemodel.answer_lines(messages[0].get("content", "")):
                 self.wfile.write(line)
                 self.wfile.flush()

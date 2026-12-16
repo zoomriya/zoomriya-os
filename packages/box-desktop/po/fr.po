@@ -310,7 +310,7 @@ msgstr "Vue d'ensemble"
 msgid "Drives"
 msgstr "Disques"
 
-#: lib/desk.svelte.ts:48 pages/Widgets.svelte:145 tools/Space.svelte:21
+#: lib/desk.svelte.ts:48 pages/Widgets.svelte:39 tools/Space.svelte:21
 #, fuzzy
 msgid "Space"
 msgstr "Espace"
@@ -380,32 +380,32 @@ msgstr "Activité de la famille"
 msgid "System log"
 msgstr "Journal système"
 
-#: lib/desk.svelte.ts:728
+#: lib/desk.svelte.ts:730
 #, fuzzy
 msgid "Restart the box?"
 msgstr "Redémarrer la box ?"
 
-#: lib/desk.svelte.ts:729
+#: lib/desk.svelte.ts:731
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "Tout s'arrête une minute ou deux, puis redémarre."
 
-#: lib/desk.svelte.ts:730 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:732 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "Redémarrage"
 
-#: lib/desk.svelte.ts:742
+#: lib/desk.svelte.ts:744
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "Éteindre la box ?"
 
-#: lib/desk.svelte.ts:743
+#: lib/desk.svelte.ts:745
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "Toutes les apps s'arrêtent et les sauvegardes sont suspendues jusqu'à ce que quelqu'un appuie sur le bouton d'alimentation."
 
-#: lib/desk.svelte.ts:744
+#: lib/desk.svelte.ts:746
 #, fuzzy
 msgid "Shut down"
 msgstr "Éteindre"
@@ -1020,7 +1020,7 @@ msgstr "Système d'exploitation"
 msgid "Security updates"
 msgstr "Mises à jour de sécurité"
 
-#: lib/words.ts:259 pages/Widgets.svelte:153 tools/StorageOverview.svelte:52
+#: lib/words.ts:259 pages/Widgets.svelte:114 tools/StorageOverview.svelte:52
 #, fuzzy
 msgid "Library"
 msgstr "Bibliothèque"
@@ -1150,7 +1150,7 @@ msgstr "Jour"
 msgid "light theme day"
 msgstr "clair thème jour"
 
-#: lib/words.ts:282 pages/TopBar.svelte:139 pages/TopBar.svelte:139 pages/Widgets.svelte:63 pages/Widgets.svelte:68
+#: lib/words.ts:282 pages/TopBar.svelte:139 pages/TopBar.svelte:139 pages/Widgets.svelte:63 pages/Widgets.svelte:94
 #, fuzzy
 msgid "Widgets"
 msgstr "Widgets"
@@ -1715,7 +1715,7 @@ msgstr "Téléchargement… {percent} %"
 msgid "From a USB stick"
 msgstr "Depuis une clé USB"
 
-#: pages/MyiraPanel.svelte:317 pages/Widgets.svelte:124 tools/Resources.svelte:44
+#: pages/MyiraPanel.svelte:317 pages/Widgets.svelte:140 tools/Resources.svelte:44
 #, fuzzy
 msgid "Download"
 msgstr "Réception"
@@ -2087,8 +2087,8 @@ msgstr "Nom d'utilisateur"
 
 #: pages/Setup.svelte:444
 #, fuzzy
-msgid "For example, amma"
-msgstr "Par exemple, amma"
+msgid "For example, laura"
+msgstr "Par exemple, laura"
 
 #: pages/Setup.svelte:445
 #, fuzzy
@@ -2290,7 +2290,7 @@ msgstr "Haut-parleurs"
 msgid "Sound settings"
 msgstr "Réglages du son"
 
-#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:136 tools/Network.svelte:115
+#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:152 tools/Network.svelte:115
 #, fuzzy
 msgid "Connected"
 msgstr "Connecté"
@@ -2365,80 +2365,80 @@ msgstr "Nécessaire"
 msgid "On"
 msgstr "Activé"
 
-#: pages/Widgets.svelte:39
-#, fuzzy
-msgid "Box health"
-msgstr "État de la box"
-
-#: pages/Widgets.svelte:40 pages/Widgets.svelte:107 tools/ByApp.svelte:20
+#: pages/Widgets.svelte:40 pages/Widgets.svelte:123 tools/ByApp.svelte:20
 #, fuzzy
 msgid "CPU"
 msgstr "Processeur"
 
-#: pages/Widgets.svelte:86 tools/Security.svelte:106
+#: pages/Widgets.svelte:68
+#, fuzzy
+msgid "Box health"
+msgstr "État de la box"
+
+#: pages/Widgets.svelte:74 tools/Security.svelte:106
 #, fuzzy
 msgid "Needs a look"
 msgstr "À vérifier"
 
-#: pages/Widgets.svelte:86
+#: pages/Widgets.svelte:74
 #, fuzzy
 msgid "Everything's fine"
 msgstr "Tout va bien"
 
-#: pages/Widgets.svelte:86
+#: pages/Widgets.svelte:74
 #, fuzzy
 msgid "Checking the box…"
 msgstr "Vérification de la box…"
 
-#: pages/Widgets.svelte:88
+#: pages/Widgets.svelte:76
 #, fuzzy
 msgid "{os} · up {time}"
 msgstr "{os} · allumée depuis {time}"
 
-#: pages/Widgets.svelte:112 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39 tools/Temperature.svelte:21 tools/Temperature.svelte:21
-#, fuzzy
-msgid "Memory"
-msgstr "Mémoire"
-
-#: pages/Widgets.svelte:113
-#, fuzzy
-msgid "{used} of {total}"
-msgstr "{used} sur {total}"
-
-#: pages/Widgets.svelte:120
-#, fuzzy
-msgid "Open Resource Monitor"
-msgstr "Ouvrir le Moniteur de ressources"
-
-#: pages/Widgets.svelte:124 tools/Resources.svelte:44
-#, fuzzy
-msgid "Upload"
-msgstr "Envoi"
-
-#: pages/Widgets.svelte:136
-#, fuzzy
-msgid "Connected · {speed}"
-msgstr "Connecté · {speed}"
-
-#: pages/Widgets.svelte:136
-#, fuzzy
-msgid "Cable unplugged"
-msgstr "Câble débranché"
-
-#: pages/Widgets.svelte:149
+#: pages/Widgets.svelte:110
 #, fuzzy
 msgid "<b>{used}</b> <small>of {total} used</small>"
 msgstr "<b>{used}</b> <small>sur {total} utilisés</small>"
 
-#: pages/Widgets.svelte:153 tools/StorageOverview.svelte:56
+#: pages/Widgets.svelte:114 tools/StorageOverview.svelte:56
 #, fuzzy
 msgid "The box's own disk"
 msgstr "Le disque de la box"
 
-#: pages/Widgets.svelte:153
+#: pages/Widgets.svelte:114
 #, fuzzy
 msgid "Library drives mirrored"
 msgstr "Disques de la bibliothèque en miroir"
+
+#: pages/Widgets.svelte:128 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39 tools/Temperature.svelte:21 tools/Temperature.svelte:21
+#, fuzzy
+msgid "Memory"
+msgstr "Mémoire"
+
+#: pages/Widgets.svelte:129
+#, fuzzy
+msgid "{used} of {total}"
+msgstr "{used} sur {total}"
+
+#: pages/Widgets.svelte:136
+#, fuzzy
+msgid "Open Resource Monitor"
+msgstr "Ouvrir le Moniteur de ressources"
+
+#: pages/Widgets.svelte:140 tools/Resources.svelte:44
+#, fuzzy
+msgid "Upload"
+msgstr "Envoi"
+
+#: pages/Widgets.svelte:152
+#, fuzzy
+msgid "Connected · {speed}"
+msgstr "Connecté · {speed}"
+
+#: pages/Widgets.svelte:152
+#, fuzzy
+msgid "Cable unplugged"
+msgstr "Câble débranché"
 
 #: pages/Window.svelte:62
 #, fuzzy
@@ -2640,7 +2640,7 @@ msgstr "Dernière utilisation : {date}"
 msgid "Not used yet"
 msgstr "Jamais utilisée"
 
-#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:26 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:29 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "Supprimer"
@@ -2757,13 +2757,13 @@ msgstr "Plus anciens"
 
 #: tools/AddPerson.svelte:59 tools/AddPerson.svelte:59
 #, fuzzy
-msgid "Name, like Priya"
-msgstr "Nom, par ex. Priya"
+msgid "Name, like Sarah"
+msgstr "Nom, par ex. Sarah"
 
 #: tools/AddPerson.svelte:60 tools/AddPerson.svelte:60
 #, fuzzy
-msgid "Username, like priya"
-msgstr "Nom d'utilisateur, par ex. priya"
+msgid "Username, like sarah"
+msgstr "Nom d'utilisateur, par ex. sarah"
 
 #: tools/AddPerson.svelte:63
 #, fuzzy
@@ -4735,12 +4735,12 @@ msgstr "Ses données sont gardées."
 msgid "{app} stops and is removed."
 msgstr "{app} s'arrête et est supprimée."
 
-#: tools/RemoveApp.svelte:24
+#: tools/RemoveApp.svelte:26
 #, fuzzy
 msgid "Keep its data"
 msgstr "Garder ses données"
 
-#: tools/RemoveApp.svelte:25
+#: tools/RemoveApp.svelte:27
 #, fuzzy
 msgid "Delete its data too (can't be undone)"
 msgstr "Supprimer aussi ses données (définitif)"

@@ -53,7 +53,7 @@ func accessBox(t *testing.T) (*Agent, *fakeBox, *sentNotes) {
 func TestAdvancedAccess(t *testing.T) {
 	agent, box, sent := accessBox(t)
 
-	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("on"), By: "amma"}); err == nil {
+	if _, err := agent.Handle(Request{Op: "advanced-access", Action: str("on"), By: "laura"}); err == nil {
 		t.Error("turned on with no key")
 	}
 	for _, bad := range []string{"", "not a key", edKey + "\n" + edKey, "-----BEGIN OPENSSH PRIVATE KEY-----", rsaKey,
@@ -63,7 +63,7 @@ func TestAdvancedAccess(t *testing.T) {
 		}
 	}
 
-	resp, err := agent.Handle(Request{Op: "advanced-access", Action: str("key-add"), Key: str(edKey), Name: str("Anna's laptop"), By: "amma"})
+	resp, err := agent.Handle(Request{Op: "advanced-access", Action: str("key-add"), Key: str(edKey), Name: str("Anna's laptop"), By: "laura"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,11 +78,11 @@ func TestAdvancedAccess(t *testing.T) {
 		t.Error("added the same key twice")
 	}
 
-	resp, err = agent.Handle(Request{Op: "advanced-access", Action: str("on"), By: "amma"})
+	resp, err = agent.Handle(Request{Op: "advanced-access", Action: str("on"), By: "laura"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp["on"] != true || resp["by"] != "amma" || resp["address"] != "zoomriya-7k2q.local" {
+	if resp["on"] != true || resp["by"] != "laura" || resp["address"] != "zoomriya-7k2q.local" {
 		t.Errorf("on: %v", resp)
 	}
 	for _, want := range []string{
@@ -114,7 +114,7 @@ func TestAdvancedAccess(t *testing.T) {
 	}
 
 	box.ran = nil
-	resp, err = agent.Handle(Request{Op: "advanced-access", Action: str("off"), By: "amma"})
+	resp, err = agent.Handle(Request{Op: "advanced-access", Action: str("off"), By: "laura"})
 	if err != nil || resp["on"] != false {
 		t.Fatal(resp, err)
 	}
