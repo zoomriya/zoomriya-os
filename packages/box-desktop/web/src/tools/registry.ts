@@ -6,7 +6,7 @@ import Access from './Access.svelte';
 import Activity from './Activity.svelte';
 import Appearance from './Appearance.svelte';
 import AppsInstalled from './AppsInstalled.svelte';
-import AppsUsb from './AppsUsb.svelte';
+import AppsFile from './AppsFile.svelte';
 import Backups from './Backups.svelte';
 import ByApp from './ByApp.svelte';
 import Contact from './Contact.svelte';
@@ -48,7 +48,7 @@ export const SECTIONS: Record<string, Section> = {
 	'control notifications': Notifications, 'control security': Security, 'control codes': SignInCodes, 'control access': Access,
 	'control restarts': Restarts, 'control restore': Restore, 'control about': About,
 	'storage overview': StorageOverview, 'storage drives': Drives, 'storage space': Space, 'storage backups': Backups,
-	'apps installed': AppsInstalled, 'apps usb': AppsUsb,
+	'apps installed': AppsInstalled, 'apps file': AppsFile,
 	'resources overview': Resources, 'resources apps': ByApp, 'resources temperature': Temperature,
 	'logs events': log('events'), 'logs notifications': LogNotifications, 'logs audit': log('audit'),
 	'logs signins': log('signins'), 'logs activity': Activity, 'logs system': log('system'),

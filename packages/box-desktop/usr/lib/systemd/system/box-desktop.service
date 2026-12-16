@@ -12,10 +12,10 @@ User=box-desktop
 Group=box-desktop
 # zoomriya-link: its socket for paired laptops, which connectd opens
 # (/run/zoomriya-link/desktop.sock).
-SupplementaryGroups=zoomriya-box zoomriya-tls zoomriya-connect-api zoomriya-link \
+SupplementaryGroups=zoomriya-agent zoomriya-tls zoomriya-connect-api zoomriya-link \
     zoomriya-app-client
 ExecStart=/usr/lib/box-desktop/box-desktopd
-Environment=BOX_DESKTOP_ADMIN_DIR=/data/zoomriya/admin
+Environment=BOX_DESKTOP_ADMIN_DIR=/data/zoomriya/admin BOX_DESKTOP_UPLOAD_DIR=/data/zoomriya-uploads
 # The first setup's progress, so a setup cut short goes on from where it was.
 StateDirectory=box-desktop
 Restart=always
@@ -23,7 +23,7 @@ RestartSec=3
 # 7443 is above 1024: no privilege to listen.
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=-/data/zoomriya/admin -/run/zoomriya-link
+ReadWritePaths=-/data/zoomriya/admin -/data/zoomriya-uploads -/run/zoomriya-link
 # /home and /root hidden, as ProtectHome=yes would, but not /run/user:
 # sway's socket is in its own (0700, this account's only), and the screen's
 # changes (the terminal window, the keyboard, the mouse) go through it

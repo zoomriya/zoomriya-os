@@ -67,7 +67,7 @@ func TestAppsInstalledByHand(t *testing.T) {
 	// App Center's own install of the same id is the one listed.
 	box.write(appsByHandDir+"/notes.json", `{"id": "notes", "name": "Notes by hand", "units": []}`)
 	file := onStick(t, box, key, "1.2.0")
-	if _, err := agent.installApp("/dev/sdb1", file, "Emma"); err != nil {
+	if _, err := agent.installUpload(file, "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	notes := listed(t, agent)["notes"]

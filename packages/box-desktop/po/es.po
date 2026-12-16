@@ -156,7 +156,7 @@ msgstr "La Box no responde. Inténtalo de nuevo en un momento."
 msgid "The box gave an answer the setup can't read."
 msgstr "La Box dio una respuesta que no se puede leer."
 
-#: lib/api.ts:71 lib/api.ts:76 tools/devices.ts:31
+#: lib/api.ts:71 lib/api.ts:81 tools/devices.ts:31
 #, fuzzy
 msgid "The box couldn't do that."
 msgstr "La Box no pudo hacerlo."
@@ -179,6 +179,22 @@ msgstr "La caja no pudo guardar esa imagen."
 #, fuzzy
 msgid "ZOOMRIYA ID isn't responding. Try again, or do this later."
 msgstr "ZOOMRIYA ID no responde. Reintenta o hazlo más tarde."
+
+#: lib/api.ts:76 tools/AppsFile.svelte:28
+msgid "Choose an app package: a file ending in .zapp."
+msgstr ""
+
+#: lib/api.ts:77
+msgid "There isn't room on the box for this file."
+msgstr ""
+
+#: lib/api.ts:78
+msgid "The upload stopped. Try again."
+msgstr ""
+
+#: lib/api.ts:80
+msgid "The box couldn't keep that file. Try again."
+msgstr ""
 
 #: lib/desk.svelte.ts:16
 #, fuzzy
@@ -317,10 +333,9 @@ msgstr "Copias de seguridad"
 msgid "Installed"
 msgstr "Instaladas"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
-#, fuzzy
-msgid "Add from USB"
-msgstr "Añadir desde USB"
+#: lib/desk.svelte.ts:50 tools/AppsFile.svelte:63 tools/AppsInstalled.svelte:105
+msgid "Add from file"
+msgstr ""
 
 #: lib/desk.svelte.ts:52 tools/ByApp.svelte:17
 #, fuzzy
@@ -628,9 +643,8 @@ msgid "apps applications installed remove uninstall delete restore version updat
 msgstr "apps aplicaciones instaladas quitar desinstalar borrar restaurar versión actualización en marcha"
 
 #: lib/words.ts:179
-#, fuzzy
-msgid "install add app usb stick package zapp sideload new update"
-msgstr "instalar añadir app memoria usb paquete zapp nueva actualización"
+msgid "install add app file upload package zapp sideload new update"
+msgstr ""
 
 #: lib/words.ts:180
 #, fuzzy
@@ -915,7 +929,7 @@ msgstr ""
 msgid "Keys"
 msgstr "Claves"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
+#: lib/words.ts:242 tools/Access.svelte:135
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "Añadir desde una memoria USB"
@@ -1477,6 +1491,10 @@ msgid "Copying from the USB stick"
 msgstr "Copiando desde la memoria USB"
 
 #: lib/words.ts:362
+msgid "Copying it"
+msgstr ""
+
+#: lib/words.ts:362
 #, fuzzy
 msgid "Checking it's a ZOOMRIYA app"
 msgstr "Comprobando que es una app de ZOOMRIYA"
@@ -1546,7 +1564,7 @@ msgstr "Lanzador"
 msgid "Open"
 msgstr "Abrir"
 
-#: pages/Dock.svelte:74 pages/Window.svelte:80
+#: pages/Dock.svelte:74 pages/Window.svelte:80 tools/AppsFile.svelte:66
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "Abrir en un móvil u ordenador"
@@ -2566,7 +2584,7 @@ msgstr "Quitar"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "Pon el archivo .pub en zoomriya/ssh de la memoria."
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
+#: tools/Access.svelte:136
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "Buscar en la memoria USB"
@@ -2758,6 +2776,49 @@ msgstr "Para botones, interruptores y lo seleccionado."
 msgid "The box's, for everyone: the sign-in screen, the desktop and the lock screen."
 msgstr "Es de la caja, para todos: inicio de sesión, escritorio y pantalla bloqueada."
 
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "Install {app}?"
+msgstr "¿Instalar {app}?"
+
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "It's checked, then started. This can take a few minutes."
+msgstr "Se comprueba y se inicia. Puede tardar unos minutos."
+
+#: tools/AppsFile.svelte:47
+#, fuzzy
+msgid "Install"
+msgstr "Instalar"
+
+#: tools/AppsFile.svelte:63
+msgid "Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install."
+msgstr ""
+
+#: tools/AppsFile.svelte:65
+msgid "On a phone or computer"
+msgstr ""
+
+#: tools/AppsFile.svelte:65
+msgid "The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app."
+msgstr ""
+
+#: tools/AppsFile.svelte:69
+msgid "An app package"
+msgstr ""
+
+#: tools/AppsFile.svelte:70
+msgid "Sending… {sent} of {total}"
+msgstr ""
+
+#: tools/AppsFile.svelte:70
+msgid "Downloaded from ZOOMRIYA, on this computer or phone."
+msgstr ""
+
+#: tools/AppsFile.svelte:74
+msgid "Choose a file"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:47
 #, fuzzy
 msgid "Go back to {app} {version}?"
@@ -2812,11 +2873,6 @@ msgstr "Instalada el {date}"
 msgid "Installed by hand"
 msgstr ""
 
-#: tools/AppsInstalled.svelte:78
-#, fuzzy
-msgid "This version has a known problem. Update it from a USB stick."
-msgstr "Esta versión tiene un problema conocido. Actualízala desde una memoria USB."
-
 #: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
@@ -2841,96 +2897,6 @@ msgstr "Aún no hay apps"
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "Añade apps de ZOOMRIYA desde una memoria USB."
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "Install {app}?"
-msgstr "¿Instalar {app}?"
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "It's checked, then started. This can take a few minutes."
-msgstr "Se comprueba y se inicia. Puede tardar unos minutos."
-
-#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
-#, fuzzy
-msgid "Install"
-msgstr "Instalar"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
-#, fuzzy
-msgid "On {stick}"
-msgstr "En {stick}"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
-#, fuzzy
-msgid "the USB stick"
-msgstr "la memoria USB"
-
-#: tools/AppsUsb.svelte:48
-#, fuzzy
-msgid "Older than {version}, which this box has had."
-msgstr "Anterior a {version}, que esta caja ya tuvo."
-
-#: tools/AppsUsb.svelte:49
-#, fuzzy
-msgid "Has a known problem. Use a newer version."
-msgstr "Tiene un problema conocido. Usa una versión más nueva."
-
-#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
-#, fuzzy
-msgid "new"
-msgstr "nuevo"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "update from {version}"
-msgstr "actualización desde {version}"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "installed"
-msgstr "instalada"
-
-#: tools/AppsUsb.svelte:58
-#, fuzzy
-msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
-msgstr "Pon el archivo .zapp en zoomriya/apps de la memoria. Solo se instalan apps de ZOOMRIYA."
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Apps on USB sticks"
-msgstr "Apps en memorias USB"
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Nothing on the stick is changed."
-msgstr "No se cambia nada en la memoria."
-
-#: tools/AppsUsb.svelte:63
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "No se pueden instalar apps hasta que se actualice la caja."
-
-#: tools/AppsUsb.svelte:66
-#, fuzzy
-msgid "Found"
-msgstr "Encontradas"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "No apps found"
-msgstr "No se encontraron apps"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "Plug in a stick with a zoomriya/apps folder."
-msgstr "Conecta una memoria con una carpeta zoomriya/apps."
-
-#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
-#, fuzzy
-msgid "Update"
-msgstr "Actualización"
 
 #: tools/BackupKey.svelte:12
 msgid "ZOOMRIYA backup key"
@@ -3375,6 +3341,11 @@ msgstr "Paquetes en la caja"
 msgid "The newest five are kept."
 msgstr "Se guardan los cinco más recientes."
 
+#: tools/Diagnostics.svelte:66
+#, fuzzy
+msgid "new"
+msgstr "nuevo"
+
 #: tools/Diagnostics.svelte:68
 #, fuzzy
 msgid "Review"
@@ -3793,6 +3764,16 @@ msgstr "Claves en memorias USB"
 #, fuzzy
 msgid "No keys found in zoomriya/ssh on the stick."
 msgstr "No hay claves en zoomriya/ssh de la memoria."
+
+#: tools/KeysFromUsb.svelte:24
+#, fuzzy
+msgid "On {stick}"
+msgstr "En {stick}"
+
+#: tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#, fuzzy
+msgid "the USB stick"
+msgstr "la memoria USB"
 
 #: tools/Language.svelte:47 tools/Language.svelte:94 tools/Time.svelte:34
 #, fuzzy
@@ -4620,6 +4601,11 @@ msgstr "Si se apaga, hay que encenderla en persona."
 #, fuzzy
 msgid "before update"
 msgstr "antes de actualizar"
+
+#: tools/Restore.svelte:20 tools/Restore.svelte:20
+#, fuzzy
+msgid "Update"
+msgstr "Actualización"
 
 #: tools/Restore.svelte:20
 #, fuzzy

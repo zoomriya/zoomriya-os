@@ -29,8 +29,10 @@ type Config struct {
 	ScreenAddr string
 	CertsDir   string
 	AdminDir   string
-	IDAPI      string
-	Agent      string
+	// UploadDir: App Center's packages from a browser (apps_upload.go).
+	UploadDir string
+	IDAPI     string
+	Agent     string
 	// Web is a folder of the built desktop to serve instead of the one built
 	// into the program (development).
 	Web string
@@ -74,6 +76,7 @@ func configFromEnv() Config {
 		ScreenAddr:   env("BOX_DESKTOP_SCREEN", "127.0.0.1:7444"),
 		CertsDir:     env("BOX_DESKTOP_CERTS", "/etc/zoomriya/tls/certs"),
 		AdminDir:     env("BOX_DESKTOP_ADMIN_DIR", "/data/zoomriya/admin"),
+		UploadDir:    env("BOX_DESKTOP_UPLOAD_DIR", "/data/zoomriya-uploads"),
 		IDAPI:        env("BOX_DESKTOP_ID_API", "unix:id.sock:/id/api/v1"),
 		Agent:        env("BOX_DESKTOP_AGENT", "/run/zoomriya/agent.sock"),
 		Web:          os.Getenv("BOX_DESKTOP_WEB"),

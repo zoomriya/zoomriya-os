@@ -98,8 +98,8 @@ and, if it is a bug, a line in §5.
 | Boot mode | UEFI only | |
 | Secure Boot | Off for now ([install.md](install.md#3-install)); record whether the stick starts with it on | |
 | Power on after power loss | **On**: the box is always on | |
-| Power mode | Default first; performance in step 9 (H-3) | |
-| UMA graphics memory | Record the default; 8 GB in step 9 (H-2) | |
+| Power mode | Record the default; it stays | |
+| UMA graphics memory | Record the default; it stays | |
 | Wi-Fi, Bluetooth | **On** for steps 2–8, to check Box Desktop shows Wi-Fi off (OS-14); off for the bench | |
 | Firmware password | Set one, note it | |
 | RAM | Record sticks, speed, single or dual channel | |
@@ -221,7 +221,6 @@ The restore onto a fresh box is in step 8.
 | Graphics memory against `MemoryMax=8G` (OS-21) | 6 GB share, 1.9 GB of it used; the service 1.45 GB of the box's memory, none locked (B-13) |
 | `zoomriya-bench model`: slots, context, cache, CPU only (T-5, T-7, T-8) | Slots 4, 6, 8 nearly the same: 6 kept. CPU only 11.9 pieces/s alone (the 760M 21) |
 | `zoomriya-bench heat`: 30 min, 3+ askers (T-10) | On the 760M 70 °C steady, 1356 → 1241 MHz. On the CPU alone up to 85 °C |
-| UMA 8 GB, then performance mode: `zoomriya-bench all` again (H-2, H-3) | |
 | Model files: QAT Q4_0, Q4_K_M, IQ4_XS, E2B and E4B (H-4) | E2B QAT Q4_0 with its drafter 2 ahead: fastest and the best answers. Q4_K_M kept as the backup (weaker on the polite rewrite). E4B: about half the speed on the CPU, answers no better, and with its drafter it stopped the box (B-13): set aside for 32 GB, see the note below. Q5_K_M, Q6_K and two Q8_0 compared on 15 December: slower and no more accurate, see the tables under the decision below |
 
 Pick N: the most askers where 3 people each still get first words under 2 s.

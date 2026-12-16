@@ -156,7 +156,7 @@ msgstr "ボックスが応答しません。しばらくしてからお試しく
 msgid "The box gave an answer the setup can't read."
 msgstr "ボックスの応答を読み取れませんでした。"
 
-#: lib/api.ts:71 lib/api.ts:76 tools/devices.ts:31
+#: lib/api.ts:71 lib/api.ts:81 tools/devices.ts:31
 #, fuzzy
 msgid "The box couldn't do that."
 msgstr "ボックスはそれを実行できませんでした。"
@@ -179,6 +179,22 @@ msgstr "ボックスに画像を保存できませんでした。"
 #, fuzzy
 msgid "ZOOMRIYA ID isn't responding. Try again, or do this later."
 msgstr "ZOOMRIYA ID が応答しません。もう一度試すか、あとで行ってください。"
+
+#: lib/api.ts:76 tools/AppsFile.svelte:28
+msgid "Choose an app package: a file ending in .zapp."
+msgstr ""
+
+#: lib/api.ts:77
+msgid "There isn't room on the box for this file."
+msgstr ""
+
+#: lib/api.ts:78
+msgid "The upload stopped. Try again."
+msgstr ""
+
+#: lib/api.ts:80
+msgid "The box couldn't keep that file. Try again."
+msgstr ""
 
 #: lib/desk.svelte.ts:16
 #, fuzzy
@@ -317,10 +333,9 @@ msgstr "バックアップ"
 msgid "Installed"
 msgstr "インストール済み"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
-#, fuzzy
-msgid "Add from USB"
-msgstr "USB から追加"
+#: lib/desk.svelte.ts:50 tools/AppsFile.svelte:63 tools/AppsInstalled.svelte:105
+msgid "Add from file"
+msgstr ""
 
 #: lib/desk.svelte.ts:52 tools/ByApp.svelte:17
 #, fuzzy
@@ -628,9 +643,8 @@ msgid "apps applications installed remove uninstall delete restore version updat
 msgstr "アプリ アプリケーション インストール済み 削除 アンインストール 消去 復元 バージョン アップデート 実行中"
 
 #: lib/words.ts:179
-#, fuzzy
-msgid "install add app usb stick package zapp sideload new update"
-msgstr "インストール 追加 アプリ USB メモリ パッケージ zapp 新規 アップデート"
+msgid "install add app file upload package zapp sideload new update"
+msgstr ""
 
 #: lib/words.ts:180
 #, fuzzy
@@ -915,7 +929,7 @@ msgstr ""
 msgid "Keys"
 msgstr "鍵"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
+#: lib/words.ts:242 tools/Access.svelte:135
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "USB メモリから追加"
@@ -1477,6 +1491,10 @@ msgid "Copying from the USB stick"
 msgstr "USB メモリからコピーしています"
 
 #: lib/words.ts:362
+msgid "Copying it"
+msgstr ""
+
+#: lib/words.ts:362
 #, fuzzy
 msgid "Checking it's a ZOOMRIYA app"
 msgstr "ZOOMRIYA のアプリか確認しています"
@@ -1546,7 +1564,7 @@ msgstr "ランチャー"
 msgid "Open"
 msgstr "開く"
 
-#: pages/Dock.svelte:74 pages/Window.svelte:80
+#: pages/Dock.svelte:74 pages/Window.svelte:80 tools/AppsFile.svelte:66
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "スマホやパソコンで開く"
@@ -2566,7 +2584,7 @@ msgstr "削除"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "USB メモリの zoomriya/ssh に .pub ファイルを入れてください。"
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
+#: tools/Access.svelte:136
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "USB メモリを探す"
@@ -2758,6 +2776,49 @@ msgstr "ボタン、スイッチ、選択中の項目に使われます。"
 msgid "The box's, for everyone: the sign-in screen, the desktop and the lock screen."
 msgstr "ボックス全体の設定です。サインイン画面、デスクトップ、ロック画面に使われます。"
 
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "Install {app}?"
+msgstr "{app} をインストールしますか？"
+
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "It's checked, then started. This can take a few minutes."
+msgstr "確認してから起動します。数分かかることがあります。"
+
+#: tools/AppsFile.svelte:47
+#, fuzzy
+msgid "Install"
+msgstr "インストール"
+
+#: tools/AppsFile.svelte:63
+msgid "Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install."
+msgstr ""
+
+#: tools/AppsFile.svelte:65
+msgid "On a phone or computer"
+msgstr ""
+
+#: tools/AppsFile.svelte:65
+msgid "The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app."
+msgstr ""
+
+#: tools/AppsFile.svelte:69
+msgid "An app package"
+msgstr ""
+
+#: tools/AppsFile.svelte:70
+msgid "Sending… {sent} of {total}"
+msgstr ""
+
+#: tools/AppsFile.svelte:70
+msgid "Downloaded from ZOOMRIYA, on this computer or phone."
+msgstr ""
+
+#: tools/AppsFile.svelte:74
+msgid "Choose a file"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:47
 #, fuzzy
 msgid "Go back to {app} {version}?"
@@ -2812,11 +2873,6 @@ msgstr "{date} にインストール"
 msgid "Installed by hand"
 msgstr ""
 
-#: tools/AppsInstalled.svelte:78
-#, fuzzy
-msgid "This version has a known problem. Update it from a USB stick."
-msgstr "このバージョンには既知の問題があります。USB メモリからアップデートしてください。"
-
 #: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
@@ -2841,96 +2897,6 @@ msgstr "まだアプリはありません"
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "USB メモリから ZOOMRIYA のアプリを追加してください。"
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "Install {app}?"
-msgstr "{app} をインストールしますか？"
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "It's checked, then started. This can take a few minutes."
-msgstr "確認してから起動します。数分かかることがあります。"
-
-#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
-#, fuzzy
-msgid "Install"
-msgstr "インストール"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
-#, fuzzy
-msgid "On {stick}"
-msgstr "{stick} 内"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
-#, fuzzy
-msgid "the USB stick"
-msgstr "USB メモリ"
-
-#: tools/AppsUsb.svelte:48
-#, fuzzy
-msgid "Older than {version}, which this box has had."
-msgstr "このボックスにあった {version} より古いバージョンです。"
-
-#: tools/AppsUsb.svelte:49
-#, fuzzy
-msgid "Has a known problem. Use a newer version."
-msgstr "既知の問題があります。新しいバージョンを使ってください。"
-
-#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
-#, fuzzy
-msgid "new"
-msgstr "新規"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "update from {version}"
-msgstr "{version} からのアップデート"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "installed"
-msgstr "インストール済み"
-
-#: tools/AppsUsb.svelte:58
-#, fuzzy
-msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
-msgstr "USB メモリの zoomriya/apps に .zapp ファイルを入れてください。ZOOMRIYA のアプリだけがインストールできます。"
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Apps on USB sticks"
-msgstr "USB メモリ内のアプリ"
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Nothing on the stick is changed."
-msgstr "USB メモリの内容は変更しません。"
-
-#: tools/AppsUsb.svelte:63
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "ボックスをアップデートするまでアプリはインストールできません。"
-
-#: tools/AppsUsb.svelte:66
-#, fuzzy
-msgid "Found"
-msgstr "見つかったアプリ"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "No apps found"
-msgstr "アプリが見つかりません"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "Plug in a stick with a zoomriya/apps folder."
-msgstr "zoomriya/apps フォルダーのある USB メモリを挿してください。"
-
-#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
-#, fuzzy
-msgid "Update"
-msgstr "アップデート"
 
 #: tools/BackupKey.svelte:12
 msgid "ZOOMRIYA backup key"
@@ -3375,6 +3341,11 @@ msgstr "ボックス内のパッケージ"
 msgid "The newest five are kept."
 msgstr "最新の 5 件を保存します。"
 
+#: tools/Diagnostics.svelte:66
+#, fuzzy
+msgid "new"
+msgstr "新規"
+
 #: tools/Diagnostics.svelte:68
 #, fuzzy
 msgid "Review"
@@ -3793,6 +3764,16 @@ msgstr "USB メモリ内の鍵"
 #, fuzzy
 msgid "No keys found in zoomriya/ssh on the stick."
 msgstr "USB メモリの zoomriya/ssh に鍵がありません。"
+
+#: tools/KeysFromUsb.svelte:24
+#, fuzzy
+msgid "On {stick}"
+msgstr "{stick} 内"
+
+#: tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#, fuzzy
+msgid "the USB stick"
+msgstr "USB メモリ"
 
 #: tools/Language.svelte:47 tools/Language.svelte:94 tools/Time.svelte:34
 #, fuzzy
@@ -4620,6 +4601,11 @@ msgstr "電源が切れた場合は、その場で入れ直す必要がありま
 #, fuzzy
 msgid "before update"
 msgstr "アップデート前"
+
+#: tools/Restore.svelte:20 tools/Restore.svelte:20
+#, fuzzy
+msgid "Update"
+msgstr "アップデート"
 
 #: tools/Restore.svelte:20
 #, fuzzy

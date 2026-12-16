@@ -1,9 +1,9 @@
 // zoomriya-agent: the one root helper ZOOMRIYA OS adds (design §7).
 //
 // Socket-activated on /run/zoomriya/agent.sock, mode 0660, group
-// zoomriya-box. Its clients are the box's own screen: the first setup and
+// zoomriya-agent. Its clients are the box's own screen: the first setup and
 // Box Desktop, which signs an admin in with ZOOMRIYA ID before it asks; the
-// agent checks that the process connecting is root or in zoomriya-box.
+// agent checks that the process connecting is root or in zoomriya-agent.
 //
 // Protocol: one JSON object per line in, one per line out
 // ({"op": "status", "by": "<member>"} -> {"ok": true, ...} or
@@ -40,7 +40,7 @@ import (
 
 const (
 	socketPath = "/run/zoomriya/agent.sock"
-	group      = "zoomriya-box"
+	group      = "zoomriya-agent"
 	// A request line is small; anything longer is refused.
 	maxRequest  = 64 << 10
 	readTimeout = 10 * time.Second
@@ -58,6 +58,12 @@ func main() {
 	}
 	if len(os.Args) == 2 && os.Args[1] == "watch" {
 		if err := NewAgent().watch(NewJournal()); err != nil {
+			log.Fatal(err)
+		}
+		os.Exit(0)
+	}
+	if len(os.Args) == 2 && os.Args[1] == "factory-apps" {
+		if err := NewAgent().factoryApps(); err != nil {
 			log.Fatal(err)
 		}
 		os.Exit(0)
@@ -173,7 +179,7 @@ func listen() (net.Listener, error) {
 	return net.Listen("unix", socketPath)
 }
 
-// allowedPeer: root, or a member of zoomriya-box.
+// allowedPeer: root, or a member of zoomriya-agent.
 func allowedPeer(cred *syscall.Ucred) bool {
 	if cred.Uid == 0 {
 		return true

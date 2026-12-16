@@ -50,7 +50,7 @@ func hubPackage(t *testing.T, key ed25519.PrivateKey, version string, extra ...*
 	return file
 }
 
-// appWith packs app id onto the stick, coming with the packages given.
+// appWith packs app id as Add from file leaves it, coming with the packages given.
 func appWith(t *testing.T, box *fakeBox, key ed25519.PrivateKey, id, version string, with ...string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -68,7 +68,7 @@ func appWith(t *testing.T, box *fakeBox, key ed25519.PrivateKey, id, version str
 		t.Fatal(err)
 	}
 	file := id + "-" + version + ".zapp"
-	box.write(filepath.Join(usbMount, usbAppsFolder, file), buf.String())
+	box.write(filepath.Join(appUploads, file), buf.String())
 	return file
 }
 
@@ -77,7 +77,7 @@ func TestAnAppComesWithAnother(t *testing.T) {
 	pages := filepath.Join(box.root, appPagesRoot, "hub")
 
 	// The first app brings Family Hub: pages only, put where the gateway serves them.
-	if _, err := agent.installApp("/dev/sdb1", appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")), "Emma"); err != nil {
+	if _, err := agent.installUpload(appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")), "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	if data, err := os.ReadFile(filepath.Join(pages, "index.html")); err != nil || string(data) != "Family Hub 1.0.0" {
@@ -103,13 +103,13 @@ func TestAnAppComesWithAnother(t *testing.T) {
 	}
 
 	// Another app with an older Hub leaves it; one with a newer Hub updates it.
-	if _, err := agent.installApp("/dev/sdb1", appWith(t, box, key, "diary", "1.0.0", hubPackage(t, key, "0.9.0")), "Emma"); err != nil {
+	if _, err := agent.installUpload(appWith(t, box, key, "diary", "1.0.0", hubPackage(t, key, "0.9.0")), "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	if v := listed(t, agent)["hub"].Version; v != "1.0.0" {
 		t.Errorf("an older Hub replaced 1.0.0: %s", v)
 	}
-	if _, err := agent.installApp("/dev/sdb1", appWith(t, box, key, "diary", "1.1.0", hubPackage(t, key, "1.1.0")), "Emma"); err != nil {
+	if _, err := agent.installUpload(appWith(t, box, key, "diary", "1.1.0", hubPackage(t, key, "1.1.0")), "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	if data, _ := os.ReadFile(filepath.Join(pages, "index.html")); string(data) != "Family Hub 1.1.0" {
@@ -168,7 +168,7 @@ func pack(t *testing.T, box *fakeBox, key ed25519.PrivateKey, m zapp.Manifest, s
 		t.Fatal(err)
 	}
 	file := m.ID + "-" + m.Version + ".zapp"
-	box.write(filepath.Join(usbMount, usbAppsFolder, file), buf.String())
+	box.write(filepath.Join(appUploads, file), buf.String())
 	return file
 }
 
@@ -181,7 +181,7 @@ func TestPagesBesideAService(t *testing.T) {
 	m := zapp.Manifest{ID: "notes", Name: "Notes", Version: "1.0.0", Publisher: "ZOOMRIYA", MinOS: 1,
 		Start: []string{"zoomriya-notes-api@.service"}}
 	file := pack(t, box, key, m, zapp.Sources{Image: image, Pages: pagesTar(t, "notes"), Units: []string{api}})
-	if _, err := agent.installApp("/dev/sdb1", file, "Emma"); err != nil {
+	if _, err := agent.installUpload(file, "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	if data, _ := os.ReadFile(filepath.Join(box.root, appPagesRoot, "notes", "index.html")); string(data) != "Family Hub notes" {
@@ -210,7 +210,7 @@ func TestOneFrontPage(t *testing.T) {
 		return pack(t, box, key, zapp.Manifest{ID: id, Name: strings.ToUpper(id[:1]) + id[1:], Version: "1.0.0",
 			Publisher: "ZOOMRIYA", MinOS: 1, Route: "/"}, zapp.Sources{Pages: pagesTar(t, id)})
 	}
-	if _, err := agent.installApp("/dev/sdb1", front("hub"), "Emma"); err != nil {
+	if _, err := agent.installUpload(front("hub"), "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	if got := route(t, box, "hub"); got != `{"api":false,"id":"hub","pages":true,"route":"/"}` {
@@ -219,7 +219,7 @@ func TestOneFrontPage(t *testing.T) {
 	if r := listed(t, agent)["hub"].Route; r != "/" {
 		t.Errorf("listed at %s", r)
 	}
-	if _, err := agent.installApp("/dev/sdb1", front("lobby"), "Emma"); err == nil || !strings.Contains(err.Error(), "Hub is the box's front page") {
+	if _, err := agent.installUpload(front("lobby"), "", "Emma"); err == nil || !strings.Contains(err.Error(), "Hub is the box's front page") {
 		t.Errorf("a second front page: %v", err)
 	}
 }
@@ -228,7 +228,7 @@ func TestBadPagesStopTheInstall(t *testing.T) {
 	agent, box, key, _ := appsBox(t)
 	link := &tar.Header{Name: "./secrets", Linkname: "/etc/shadow", Typeflag: tar.TypeSymlink}
 	file := appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0", link))
-	if _, err := agent.installApp("/dev/sdb1", file, "Emma"); err == nil || !strings.Contains(err.Error(), "isn't a plain file") {
+	if _, err := agent.installUpload(file, "", "Emma"); err == nil || !strings.Contains(err.Error(), "isn't a plain file") {
 		t.Errorf("installed pages with a link: %v", err)
 	}
 	if apps := listed(t, agent); len(apps) != 0 {
@@ -241,7 +241,7 @@ func TestBadPagesStopTheInstall(t *testing.T) {
 	// A package that comes with a stranger's app: refused before anything.
 	_, stranger, _ := ed25519.GenerateKey(nil)
 	file = appWith(t, box, key, "notes", "1.0.0", hubPackage(t, stranger, "1.0.0"))
-	if _, err := agent.installApp("/dev/sdb1", file, "Emma"); err == nil || !strings.Contains(err.Error(), "isn't right") {
+	if _, err := agent.installUpload(file, "", "Emma"); err == nil || !strings.Contains(err.Error(), "isn't right") {
 		t.Errorf("came with a stranger's app: %v", err)
 	}
 	if apps := listed(t, agent); len(apps) != 0 {
@@ -252,7 +252,7 @@ func TestBadPagesStopTheInstall(t *testing.T) {
 func TestAFailedAppTakesItsNewHubAway(t *testing.T) {
 	agent, box, key, failing := appsBox(t)
 	failing["zoomriya-notes-api@1.0.0.service"] = true
-	if _, err := agent.installApp("/dev/sdb1", appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")), "Emma"); err == nil {
+	if _, err := agent.installUpload(appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")), "", "Emma"); err == nil {
 		t.Fatal("installed an app that doesn't run")
 	}
 	if apps := listed(t, agent); len(apps) != 0 {
@@ -266,7 +266,7 @@ func TestAFailedAppTakesItsNewHubAway(t *testing.T) {
 func TestHubInstalledByHandIsLeftAlone(t *testing.T) {
 	agent, box, key, _ := appsBox(t)
 	box.write(appsByHandDir+"/hub.json", `{"id": "hub", "name": "Family Hub", "units": [], "dock": true}`)
-	if _, err := agent.installApp("/dev/sdb1", appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")), "Emma"); err != nil {
+	if _, err := agent.installUpload(appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")), "", "Emma"); err != nil {
 		t.Fatal(err)
 	}
 	apps := listed(t, agent)

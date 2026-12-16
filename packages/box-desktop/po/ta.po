@@ -156,7 +156,7 @@ msgstr "பெட்டி பதிலளிக்கவில்லை. சற
 msgid "The box gave an answer the setup can't read."
 msgstr "பெட்டி அளித்த பதிலைப் படிக்க முடியவில்லை."
 
-#: lib/api.ts:71 lib/api.ts:76 tools/devices.ts:31
+#: lib/api.ts:71 lib/api.ts:81 tools/devices.ts:31
 #, fuzzy
 msgid "The box couldn't do that."
 msgstr "பெட்டியால் அதைச் செய்ய முடியவில்லை."
@@ -179,6 +179,22 @@ msgstr "அந்தப் படத்தைப் பெட்டியால�
 #, fuzzy
 msgid "ZOOMRIYA ID isn't responding. Try again, or do this later."
 msgstr "ZOOMRIYA ID பதிலளிக்கவில்லை. மீண்டும் முயலுங்கள், அல்லது பிறகு செய்யுங்கள்."
+
+#: lib/api.ts:76 tools/AppsFile.svelte:28
+msgid "Choose an app package: a file ending in .zapp."
+msgstr ""
+
+#: lib/api.ts:77
+msgid "There isn't room on the box for this file."
+msgstr ""
+
+#: lib/api.ts:78
+msgid "The upload stopped. Try again."
+msgstr ""
+
+#: lib/api.ts:80
+msgid "The box couldn't keep that file. Try again."
+msgstr ""
 
 #: lib/desk.svelte.ts:16
 #, fuzzy
@@ -317,10 +333,9 @@ msgstr "காப்புப்பிரதிகள்"
 msgid "Installed"
 msgstr "நிறுவப்பட்டவை"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
-#, fuzzy
-msgid "Add from USB"
-msgstr "USB இலிருந்து சேர்"
+#: lib/desk.svelte.ts:50 tools/AppsFile.svelte:63 tools/AppsInstalled.svelte:105
+msgid "Add from file"
+msgstr ""
 
 #: lib/desk.svelte.ts:52 tools/ByApp.svelte:17
 #, fuzzy
@@ -628,9 +643,8 @@ msgid "apps applications installed remove uninstall delete restore version updat
 msgstr "செயலிகள் நிறுவப்பட்டவை நீக்கு அகற்று அழி மீட்டமை பதிப்பு புதுப்பிப்பு இயங்குகிறது"
 
 #: lib/words.ts:179
-#, fuzzy
-msgid "install add app usb stick package zapp sideload new update"
-msgstr "நிறுவு சேர் செயலி யூஎஸ்பி குச்சி தொகுப்பு zapp புதியது புதுப்பிப்பு"
+msgid "install add app file upload package zapp sideload new update"
+msgstr ""
 
 #: lib/words.ts:180
 #, fuzzy
@@ -915,7 +929,7 @@ msgstr ""
 msgid "Keys"
 msgstr "சாவிகள்"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
+#: lib/words.ts:242 tools/Access.svelte:135
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "USB குச்சியிலிருந்து சேர்"
@@ -1477,6 +1491,10 @@ msgid "Copying from the USB stick"
 msgstr "USB குச்சியிலிருந்து நகலெடுக்கிறது"
 
 #: lib/words.ts:362
+msgid "Copying it"
+msgstr ""
+
+#: lib/words.ts:362
 #, fuzzy
 msgid "Checking it's a ZOOMRIYA app"
 msgstr "இது ZOOMRIYA செயலியா எனச் சரிபார்க்கிறது"
@@ -1546,7 +1564,7 @@ msgstr "தொடக்கப் பட்டை"
 msgid "Open"
 msgstr "திற"
 
-#: pages/Dock.svelte:74 pages/Window.svelte:80
+#: pages/Dock.svelte:74 pages/Window.svelte:80 tools/AppsFile.svelte:66
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "கைபேசி அல்லது கணினியில் திற"
@@ -2566,7 +2584,7 @@ msgstr "நீக்கு"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "குச்சியில் zoomriya/ssh இல் .pub கோப்பை வைக்கவும்."
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
+#: tools/Access.svelte:136
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "USB குச்சியில் தேடு"
@@ -2758,6 +2776,49 @@ msgstr "பொத்தான்கள், சுவிட்சுகள், �
 msgid "The box's, for everyone: the sign-in screen, the desktop and the lock screen."
 msgstr "பெட்டிக்குப் பொதுவானது: உள்நுழைவுத் திரை, டெஸ்க்டாப், பூட்டுத் திரை."
 
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "Install {app}?"
+msgstr "{app} ஐ நிறுவவா?"
+
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "It's checked, then started. This can take a few minutes."
+msgstr "சரிபார்த்து, பிறகு இயக்கப்படும். சில நிமிடங்கள் ஆகலாம்."
+
+#: tools/AppsFile.svelte:47
+#, fuzzy
+msgid "Install"
+msgstr "நிறுவு"
+
+#: tools/AppsFile.svelte:63
+msgid "Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install."
+msgstr ""
+
+#: tools/AppsFile.svelte:65
+msgid "On a phone or computer"
+msgstr ""
+
+#: tools/AppsFile.svelte:65
+msgid "The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app."
+msgstr ""
+
+#: tools/AppsFile.svelte:69
+msgid "An app package"
+msgstr ""
+
+#: tools/AppsFile.svelte:70
+msgid "Sending… {sent} of {total}"
+msgstr ""
+
+#: tools/AppsFile.svelte:70
+msgid "Downloaded from ZOOMRIYA, on this computer or phone."
+msgstr ""
+
+#: tools/AppsFile.svelte:74
+msgid "Choose a file"
+msgstr ""
+
 #: tools/AppsInstalled.svelte:47
 #, fuzzy
 msgid "Go back to {app} {version}?"
@@ -2812,11 +2873,6 @@ msgstr "{date} அன்று நிறுவப்பட்டது"
 msgid "Installed by hand"
 msgstr ""
 
-#: tools/AppsInstalled.svelte:78
-#, fuzzy
-msgid "This version has a known problem. Update it from a USB stick."
-msgstr "இந்தப் பதிப்பில் அறியப்பட்ட சிக்கல் உள்ளது. USB குச்சியிலிருந்து புதுப்பிக்கவும்."
-
 #: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
@@ -2841,96 +2897,6 @@ msgstr "இன்னும் செயலிகள் இல்லை"
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "USB குச்சியிலிருந்து ZOOMRIYA செயலிகளைச் சேர்க்கவும்."
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "Install {app}?"
-msgstr "{app} ஐ நிறுவவா?"
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "It's checked, then started. This can take a few minutes."
-msgstr "சரிபார்த்து, பிறகு இயக்கப்படும். சில நிமிடங்கள் ஆகலாம்."
-
-#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
-#, fuzzy
-msgid "Install"
-msgstr "நிறுவு"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
-#, fuzzy
-msgid "On {stick}"
-msgstr "{stick} இல்"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
-#, fuzzy
-msgid "the USB stick"
-msgstr "USB குச்சி"
-
-#: tools/AppsUsb.svelte:48
-#, fuzzy
-msgid "Older than {version}, which this box has had."
-msgstr "இந்தப் பெட்டியில் இருந்த {version} ஐ விடப் பழையது."
-
-#: tools/AppsUsb.svelte:49
-#, fuzzy
-msgid "Has a known problem. Use a newer version."
-msgstr "அறியப்பட்ட சிக்கல் உள்ளது. புதிய பதிப்பைப் பயன்படுத்தவும்."
-
-#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
-#, fuzzy
-msgid "new"
-msgstr "புதியது"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "update from {version}"
-msgstr "{version} இலிருந்து புதுப்பிப்பு"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "installed"
-msgstr "நிறுவப்பட்டது"
-
-#: tools/AppsUsb.svelte:58
-#, fuzzy
-msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
-msgstr "குச்சியில் zoomriya/apps இல் .zapp கோப்பை வைக்கவும். ZOOMRIYA செயலிகள் மட்டுமே நிறுவப்படும்."
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Apps on USB sticks"
-msgstr "USB குச்சிகளில் உள்ள செயலிகள்"
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Nothing on the stick is changed."
-msgstr "குச்சியில் எதுவும் மாறாது."
-
-#: tools/AppsUsb.svelte:63
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "பெட்டி புதுப்பிக்கப்படும் வரை செயலிகளை நிறுவ முடியாது."
-
-#: tools/AppsUsb.svelte:66
-#, fuzzy
-msgid "Found"
-msgstr "கிடைத்தவை"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "No apps found"
-msgstr "செயலிகள் எதுவும் இல்லை"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "Plug in a stick with a zoomriya/apps folder."
-msgstr "zoomriya/apps கோப்புறை உள்ள குச்சியைச் செருகவும்."
-
-#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
-#, fuzzy
-msgid "Update"
-msgstr "புதுப்பிப்பு"
 
 #: tools/BackupKey.svelte:12
 msgid "ZOOMRIYA backup key"
@@ -3375,6 +3341,11 @@ msgstr "பெட்டியில் உள்ள தொகுப்புக�
 msgid "The newest five are kept."
 msgstr "புதிய ஐந்து வைக்கப்படும்."
 
+#: tools/Diagnostics.svelte:66
+#, fuzzy
+msgid "new"
+msgstr "புதியது"
+
 #: tools/Diagnostics.svelte:68
 #, fuzzy
 msgid "Review"
@@ -3793,6 +3764,16 @@ msgstr "USB குச்சிகளில் உள்ள சாவிகள்
 #, fuzzy
 msgid "No keys found in zoomriya/ssh on the stick."
 msgstr "குச்சியின் zoomriya/ssh இல் சாவிகள் இல்லை."
+
+#: tools/KeysFromUsb.svelte:24
+#, fuzzy
+msgid "On {stick}"
+msgstr "{stick} இல்"
+
+#: tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#, fuzzy
+msgid "the USB stick"
+msgstr "USB குச்சி"
 
 #: tools/Language.svelte:47 tools/Language.svelte:94 tools/Time.svelte:34
 #, fuzzy
@@ -4620,6 +4601,11 @@ msgstr "அணைந்தால், நேரில் சென்று ம�
 #, fuzzy
 msgid "before update"
 msgstr "புதுப்பிப்புக்கு முன்"
+
+#: tools/Restore.svelte:20 tools/Restore.svelte:20
+#, fuzzy
+msgid "Update"
+msgstr "புதுப்பிப்பு"
 
 #: tools/Restore.svelte:20
 #, fuzzy

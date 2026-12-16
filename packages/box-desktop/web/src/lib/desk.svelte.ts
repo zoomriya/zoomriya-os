@@ -47,7 +47,7 @@ export function sections(kind: string, withSound: boolean): [string, string][] {
 		case 'storage':
 			return [['overview', N_('Overview')], ['drives', N_('Drives')], ['space', N_('Space')], ['backups', N_('Backups')]];
 		case 'apps':
-			return [['installed', N_('Installed')], ['usb', N_('Add from USB')]];
+			return [['installed', N_('Installed')], ['file', N_('Add from file')]];
 		case 'resources':
 			return [['overview', N_('Overview')], ['apps', N_('By app')], ['temperature', N_('Temperature')]];
 		case 'support':
@@ -70,7 +70,7 @@ export const SECTION_ICONS: Record<string, Record<string, string>> = {
 		access: 'terminal', restarts: 'power', restore: 'restore-point', about: 'info'
 	},
 	storage: { overview: 'box', drives: 'disk', space: 'layers', backups: 'backup' },
-	apps: { installed: 'app', usb: 'usb' },
+	apps: { installed: 'app', file: 'package' },
 	resources: { overview: 'speed', apps: 'app', temperature: 'thermometer' },
 	support: { diagnostics: 'scan', contact: 'lifebuoy', help: 'help' },
 	logs: {

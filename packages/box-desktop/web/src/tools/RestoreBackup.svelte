@@ -138,7 +138,7 @@
 			</Row>
 		{/each}
 		{#if notInstalled.length}
-			<div class="row-end"><button onclick={() => { close(); desk.openTool('apps', 'usb'); }}>{_('Open App Center')}</button></div>
+			<div class="row-end"><button onclick={() => { close(); desk.openTool('apps', 'file'); }}>{_('Open App Center')}</button></div>
 		{/if}
 		{#if accountsIn && (check.accounts ?? []).length}
 			<label class="check" style:margin-top="12px">

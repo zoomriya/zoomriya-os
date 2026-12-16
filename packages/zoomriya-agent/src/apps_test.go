@@ -39,7 +39,7 @@ func appsBox(t *testing.T) (*Agent, *fakeBox, ed25519.PrivateKey, map[string]boo
 	return agent, box, priv, failing
 }
 
-// onStick packs an app onto the stick, signed by key.
+// onStick packs an app and puts it where Add from file leaves it, signed by key.
 func onStick(t *testing.T, box *fakeBox, key ed25519.PrivateKey, version string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -59,43 +59,23 @@ func onStick(t *testing.T, box *fakeBox, key ed25519.PrivateKey, version string)
 		t.Fatal(err)
 	}
 	file := "notes-" + version + ".zapp"
-	box.write(filepath.Join(usbMount, usbAppsFolder, file), buf.String())
+	box.write(filepath.Join(appUploads, file), buf.String())
 	return file
 }
 
-func TestInstallFromUSB(t *testing.T) {
+func TestInstallFromAFile(t *testing.T) {
 	agent, box, key, _ := appsBox(t)
 	file := onStick(t, box, key, "1.2.0")
-	_, stranger, _ := ed25519.GenerateKey(rand.Reader)
-	strangerPkg := onStick(t, box, stranger, "9.9.9")
-	box.write(filepath.Join(usbMount, usbAppsFolder, "readme.txt"), "hello")
 
-	resp, err := agent.Handle(Request{Op: "apps", Action: str("usb")})
-	if err != nil {
+	// Install starts the job, with the upload's name and the one shown.
+	if _, err := agent.Handle(Request{Op: "apps", Action: str("install"), Upload: str(file), Name: str("Notes.zapp"), By: "laura"}); err != nil {
 		t.Fatal(err)
 	}
-	found := map[string]FoundApp{}
-	for _, f := range resp["found"].([]FoundApp) {
-		found[f.File] = f
-	}
-	if f := found[file]; !f.OK || f.Name != "Notes" || f.Kind != "new" || f.Stick != "ANNA" {
-		t.Errorf("%s: %+v", file, f)
-	}
-	if f := found[strangerPkg]; f.OK || f.Problem != "Not a ZOOMRIYA app." {
-		t.Errorf("%s: %+v", strangerPkg, f)
-	}
-	if len(found) != 2 {
-		t.Errorf("found %v", found)
-	}
-
-	// Install starts the job; the job does the work.
-	if _, err := agent.Handle(Request{Op: "apps", Action: str("install"), Device: str("/dev/sdb1"), Name: str(file), By: "laura"}); err != nil {
-		t.Fatal(err)
-	}
-	if !ranCommand(box, "systemd-run --quiet --collect --unit=zoomriya-app-job --property=Type=oneshot --description=Install a ZOOMRIYA app -- /usr/lib/zoomriya-agent/zoomriya-agent app-job install /dev/sdb1 "+file+" laura") {
+	if !ranCommand(box, "systemd-run --quiet --collect --unit=zoomriya-app-job --property=Type=oneshot --description=Install a ZOOMRIYA app -- /usr/lib/zoomriya-agent/zoomriya-agent app-job install "+file+" Notes.zapp laura") {
 		t.Errorf("ran %v", box.ran)
 	}
-	if name, err := agent.installApp("/dev/sdb1", file, "laura"); err != nil || name != "Notes 1.2.0" {
+	// The job does the work.
+	if name, err := agent.installUpload(file, "Notes.zapp", "laura"); err != nil || name != "Notes 1.2.0" {
 		t.Fatal(name, err)
 	}
 	for _, want := range []string{
@@ -112,10 +92,12 @@ func TestInstallFromUSB(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(box.root, unitDir, "zoomriya-notes-api@.service")); err != nil {
 		t.Error("unit not installed:", err)
 	}
-	if _, err := os.Stat(filepath.Join(box.root, appsDir, "incoming")); !os.IsNotExist(err) {
-		t.Error("the copy is still there")
+	for _, gone := range []string{filepath.Join(appsDir, "incoming"), filepath.Join(appUploads, file)} {
+		if _, err := os.Stat(filepath.Join(box.root, gone)); !os.IsNotExist(err) {
+			t.Errorf("%s is still there", gone)
+		}
 	}
-	resp, _ = agent.Handle(Request{Op: "apps"})
+	resp, _ := agent.Handle(Request{Op: "apps"})
 	apps := resp["apps"].([]AppStatus)
 	if len(apps) != 1 || apps[0].Version != "1.2.0" || apps[0].Health != "running" || apps[0].By != "laura" {
 		t.Errorf("apps = %+v", apps)
@@ -124,12 +106,17 @@ func TestInstallFromUSB(t *testing.T) {
 		t.Errorf("job = %+v", job)
 	}
 
-	// The same again is refused; a stranger's package never installs.
-	if _, err := agent.installApp("/dev/sdb1", file, "laura"); err == nil {
-		t.Error("installed the same version twice")
+	// The same again is refused, and its upload goes; a stranger's package never installs.
+	again := onStick(t, box, key, "1.2.0")
+	if _, err := agent.installUpload(again, "", "laura"); err == nil || !strings.Contains(err.Error(), "already on the box") {
+		t.Errorf("installed the same version twice: %v", err)
 	}
+	if _, err := os.Stat(filepath.Join(box.root, appUploads, again)); !os.IsNotExist(err) {
+		t.Error("a refused upload stayed")
+	}
+	_, stranger, _ := ed25519.GenerateKey(rand.Reader)
 	box.ran = nil
-	if _, err := agent.installApp("/dev/sdb1", strangerPkg, "laura"); err == nil || !strings.Contains(err.Error(), "isn't a ZOOMRIYA app") {
+	if _, err := agent.installUpload(onStick(t, box, stranger, "9.9.9"), "", "laura"); err == nil || !strings.Contains(err.Error(), "isn't a ZOOMRIYA app") {
 		t.Errorf("stranger: %v", err)
 	}
 	if len(ran(box, "machinectl")) > 0 {
@@ -139,14 +126,14 @@ func TestInstallFromUSB(t *testing.T) {
 
 func TestUpdateRollsBackAndRestore(t *testing.T) {
 	agent, box, key, failing := appsBox(t)
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.2.0"), "laura"); err != nil {
+	if _, err := agent.installUpload(onStick(t, box, key, "1.2.0"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
 
 	// 1.3.0 doesn't run: the box goes back to 1.2.0 and drops 1.3.0.
 	failing["zoomriya-notes-api@1.3.0.service"] = true
 	box.ran = nil
-	_, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.3.0"), "laura")
+	_, err := agent.installUpload(onStick(t, box, key, "1.3.0"), "", "laura")
 	if err == nil || !strings.Contains(err.Error(), "went back to 1.2.0") {
 		t.Fatalf("err = %v", err)
 	}
@@ -158,7 +145,7 @@ func TestUpdateRollsBackAndRestore(t *testing.T) {
 	}
 
 	// 1.3.1 runs; then Restore previous version goes back to 1.2.0.
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.3.1"), "laura"); err != nil {
+	if _, err := agent.installUpload(onStick(t, box, key, "1.3.1"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
 	if app := agent.loadApps()["notes"]; app.Active != "1.3.1" || app.Previous != "1.2.0" {
@@ -172,7 +159,7 @@ func TestUpdateRollsBackAndRestore(t *testing.T) {
 	}
 
 	// A third release drops the oldest.
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.4.0"), "laura"); err != nil {
+	if _, err := agent.installUpload(onStick(t, box, key, "1.4.0"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
 	app := agent.loadApps()["notes"]
@@ -183,7 +170,7 @@ func TestUpdateRollsBackAndRestore(t *testing.T) {
 
 func TestRemoveApp(t *testing.T) {
 	agent, box, key, _ := appsBox(t)
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.2.0"), "laura"); err != nil {
+	if _, err := agent.installUpload(onStick(t, box, key, "1.2.0"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
 	box.write(filepath.Join(appDataRoot, "notes", "a-note.txt"), "milk")
@@ -203,7 +190,7 @@ func TestRemoveApp(t *testing.T) {
 	}
 
 	// With its data.
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.2.0"), "laura"); err != nil {
+	if _, err := agent.installUpload(onStick(t, box, key, "1.2.0"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := agent.Handle(Request{Op: "apps", Action: str("remove"), Name: str("notes"), Include: []string{"data"}, By: "laura"}); err != nil {
@@ -224,100 +211,17 @@ func TestNoKeyNoApps(t *testing.T) {
 	agent, box, key, _ := appsBox(t)
 	file := onStick(t, box, key, "1.2.0")
 	box.write(appKeys, "# none yet\n")
-	if _, err := agent.installApp("/dev/sdb1", file, "laura"); err == nil {
+	if _, err := agent.installUpload(file, "", "laura"); err == nil {
 		t.Error("installed with no key on the box")
 	}
-	resp, _ := agent.Handle(Request{Op: "apps", Action: str("usb")})
-	if f := resp["found"].([]FoundApp); len(f) != 1 || f[0].OK {
-		t.Errorf("found %+v", f)
-	}
-	for _, bad := range []string{"../../etc/shadow", "notes.tar", ""} {
-		if _, err := agent.Handle(Request{Op: "apps", Action: str("install"), Device: str("/dev/sdb1"), Name: str(bad)}); err == nil {
+	// Only a package's name in the upload folder: never a path, never one that isn't there.
+	box.write(filepath.Join(appUploads, "here.zapp"), "x")
+	for _, bad := range []string{"../../etc/shadow", "notes.tar", "", "missing.zapp", "../zoomriya-uploads/here.zapp"} {
+		if _, err := agent.Handle(Request{Op: "apps", Action: str("install"), Upload: str(bad)}); err == nil {
 			t.Errorf("install %q accepted", bad)
 		}
 	}
-}
-
-func TestNoOlderVersionsFromAStick(t *testing.T) {
-	agent, box, key, _ := appsBox(t)
-	old := onStick(t, box, key, "1.1.0")
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.2.0"), "laura"); err != nil {
-		t.Fatal(err)
-	}
-	_, err := agent.installApp("/dev/sdb1", old, "laura")
-	if err == nil || !strings.Contains(err.Error(), "Older than 1.2.0") {
-		t.Errorf("older: %v", err)
-	}
-	resp, _ := agent.Handle(Request{Op: "apps", Action: str("usb")})
-	for _, f := range resp["found"].([]FoundApp) {
-		if f.File == old && (f.OK || f.Kind != "older") {
-			t.Errorf("%+v", f)
-		}
-	}
-
-	// Removed, the box still remembers: 1.1.0 stays refused, 1.2.0 comes back.
-	if _, err := agent.Handle(Request{Op: "apps", Action: str("remove"), Name: str("notes"), By: "laura"}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := agent.installApp("/dev/sdb1", old, "laura"); err == nil {
-		t.Error("an older version came back after a removal")
-	}
-	if _, err := agent.installApp("/dev/sdb1", "notes-1.2.0.zapp", "laura"); err != nil {
-		t.Errorf("reinstalling the newest: %v", err)
-	}
-}
-
-func TestRevocation(t *testing.T) {
-	agent, box, key, _ := appsBox(t)
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.2.0"), "laura"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.3.0"), "laura"); err != nil {
-		t.Fatal(err)
-	}
-
-	// An OS update blocks Notes 1.2.0 (and old Photos, which isn't here).
-	box.write(appRevoked, "# revoked\nrelease notes 1.2.0\nbelow photos 1.4.0\n")
-	if _, err := agent.Handle(Request{Op: "apps", Action: str("restore"), Name: str("notes")}); err == nil {
-		t.Error("restored a blocked release")
-	}
-	resp, _ := agent.Handle(Request{Op: "apps"})
-	if a := resp["apps"].([]AppStatus)[0]; a.Blocked || !a.PreviousBlocked {
-		t.Errorf("status %+v", a)
-	}
-
-	// The running one blocked: the watcher says so, once.
-	box.write(appRevoked, "below notes 1.4.0\n")
-	sent := &sentNotes{}
-	if err := agent.watch(sent); err != nil {
-		t.Fatal(err)
-	}
-	if err := agent.watch(sent); err != nil {
-		t.Fatal(err)
-	}
-	blocked := 0
-	for _, n := range sent.sent {
-		if strings.HasPrefix(n, "apps error: Notes 1.3.0 has a known problem") {
-			blocked++
-		}
-	}
-	if blocked != 1 {
-		t.Errorf("notifications %v", sent.sent)
-	}
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.3.5"), "laura"); err == nil {
-		t.Error("installed a release below the floor")
-	}
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.4.0"), "laura"); err != nil {
-		t.Errorf("the fixed release: %v", err)
-	}
-
-	// A revoked key: nothing it signed installs, or even looks installable.
-	pub := key.Public().(ed25519.PublicKey)
-	box.write(appRevoked, "key "+base64.StdEncoding.EncodeToString(pub)+"\n")
-	if _, err := agent.installApp("/dev/sdb1", onStick(t, box, key, "1.5.0"), "laura"); err == nil {
-		t.Error("installed with a revoked key")
-	}
-	if resp, _ := agent.Handle(Request{Op: "apps"}); resp["keys"] != 0 {
-		t.Errorf("keys = %v", resp["keys"])
+	if _, err := agent.Handle(Request{Op: "apps", Action: str("install"), Upload: str("here.zapp"), Name: str("../x.zapp")}); err == nil {
+		t.Error("a name that isn't a package's accepted")
 	}
 }

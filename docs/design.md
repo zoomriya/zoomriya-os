@@ -151,16 +151,20 @@ message or database row.
 | `@machines` | `/var/lib/machines` | No | App images; the agent keeps the current and previous release of each |
 | `@postgres` | `/var/lib/postgresql` | No | Every app's database. Snapshotted with a dump before an app migrates ([§6.2](#62-app-releases)) |
 | `@valkey` | `/var/lib/valkey` | No | |
-| `@data` | `/data` | No | `/data/zoomriya`, `/data/zoomriya-id`, `/data/models`, `/data/maps`, `/data/qdrant` |
+| `@data` | `/data` | No | `/data/zoomriya`, `/data/zoomriya-id`, `/data/zoomriya-box`, `/data/zoomriya-maps`, `/data/models`, `/data/maps`, `/data/qdrant` |
 | `@log` | `/var/log` | No | Kept across rollbacks, so the reason for a rollback is still there |
 | `@snapshots` | `/.snapshots` | No | snapper's snapshots of `@` |
 
-**A change still needed in the apps:** the box and maps services currently
-store state in `/var/lib/zoomriya-box` and `/var/lib/zoomriya-maps`. Those
-paths are on `@`, so an OS rollback would also roll back that state. The
-services could move their data under `/data` or get separate subvolumes.
-Moving it under `/data` is the simpler proposal and makes it available to
-backups.
+**The apps' box-wide state is under `/data`** (OS-10, moved 16 December 2026),
+not on `@`, so an OS rollback never takes it back:
+
+| Folder | Holds | Before |
+|---|---|---|
+| `/data/zoomriya-box` | The box service's `place.json` (where the family lives, every app reads it), `backups.json`, the street map's request | `/var/lib/zoomriya-box` |
+| `/data/zoomriya-maps` | The street map download's progress and log (not in `/data/maps`, which the gateway serves) | `/var/lib/zoomriya-maps` |
+
+Their install scripts (zoomriya-apps) move the old files once; ZOOMRIYA ID's
+`family_place` still reads the old `place.json` while the new one isn't there.
 
 **Library drives.** One drive now, Btrfs, set up at the factory on the sold
 box. Its scrub finds a damaged file from Btrfs's checksums, but with one copy
@@ -298,7 +302,7 @@ agent for the current state (`setup-status`), so a power cut does not undo
 completed steps. If an admin was already created, setup resumes at Done.
 Setting up the box again requires Erase everything.
 
-The setup runs as Box Desktop's account, `box-desktop`, in `zoomriya-box`
+The setup runs as Box Desktop's account, `box-desktop`, in `zoomriya-agent`
 (the agent's group), with a seat session for the screen, keyboard and mouse;
 it can't sign in. It asks the agent only for the setup's own requests, as
 `first-setup`, and keeps its progress in `/var/lib/box-desktop/setup.json`.
@@ -628,12 +632,13 @@ Decided 2026-12-15, replacing the USB stick of 2026-11-08:
 | **Where apps come from** | Our own server, under the rules of [§6.8](#68-our-apt-repository): a name of our own, HTTPS, only when an admin starts it, nothing sent that names the box, no logs, shown in Outbound connections. Never GitHub: zoomriya-apps is private, and a box would need a token to download from it |
 | **How** | App Center lists the apps from our server (name, version, description, and "Update available" beside installed ones). The admin presses Install or Update and types the password; the box downloads the `.zapp`, checks it and installs it |
 | **Strict offline mode** | The box can't download, so the admin downloads the `.zapp` from zoomriya.com on another computer and adds it in App Center › Add from file, in Box Desktop in that computer's browser. The box checks it the same way |
-| **Add from file's upload** | Decided 2026-12-15. One upload, laptop to box at home, written straight to disk (never held in memory; Box Desktop's 1 MB limit is for its JSON requests only). Free space is checked first; no size limit. A dropped connection or an incomplete file is deleted at once ("The upload stopped. Try again."); no resuming, since at home a few GB take minutes. Only a complete file is checked and offered for Install. Admins only, the password asked again before Install |
-| **USB stick** | None, like a phone's app store. The USB install built on 2026-11-08 (`apps.go`'s `usb` request, App Center's Add from USB) goes when Add from file is built |
+| **Add from file's upload** | Built 2026-12-16 (Box Desktop's `apps_upload.go`, App Center › Add from file; on the box's own screen, which has no files, it offers Box Desktop on a phone or computer). The file goes to `/data/zoomriya-uploads` (box-desktop's, 0700) under a random name; the install names it, the agent takes only a package's name in that folder, never a path, and deletes it after the install whatever happened; tmpfiles removes one never installed after a day. Decided 2026-12-15. One upload, laptop to box at home, written straight to disk (never held in memory; Box Desktop's 1 MB limit is for its JSON requests only). Free space is checked first; no size limit. A dropped connection or an incomplete file is deleted at once ("The upload stopped. Try again."); no resuming, since at home a few GB take minutes. Only a complete file is checked and offered for Install. Admins only, the password asked again before Install |
+| **USB stick** | None, like a phone's app store. The USB install of 2026-11-08 was removed on 16 December 2026, with Add from file |
 | **Apps not from ZOOMRIYA** | Admins may install them: it is their box and their choice. The signature only tells the box whether a package is ZOOMRIYA's. Others show "Not from ZOOMRIYA", and Install asks once: "Not from ZOOMRIYA. It can see your family's sign-ins and files." The diagnostics bundle lists them as not from ZOOMRIYA. They are added with Add from file |
 | **Setting an app up** | The app creates its own database and writes its own settings when it first starts (its `migrate` unit). The agent adds it to ZOOMRIYA ID's `INSTALLED_APPS` and adds its gateway route, from manifest fields every app has (its route and whether members sign in to it). Each side touches only what it owns, so a new app needs no OS update |
 | **The gateway route** | Built 2026-12-16. For each app it installs, the agent writes `/etc/zoomriya/routes.d/<id>.json`: `{"id", "route", "pages", "api"}`, from the manifest. It removes the record first when it removes the app. The apps' gateway (zoomriya-apps, `platform/gateway/routes.py`) turns the records into its routes as it starts, and restarts when one changes. The OS serves none of them, and works without the gateway |
 | **Routes** | `/<id>/*`: the app's pages, from `/opt/zoomriya/<id>`. `/<id>/api/*`: its API, on `/run/zoomriya/<id>.sock`. `"route": "/"` in the manifest makes an app of pages only the box's front page: it takes every address no other route takes. Only one app may be the front page; installing a second is refused. App Center's routes come before the ones set up by hand, so an app App Center installs takes the place of a copy put on by hand |
+| **The factory's apps** | Built 2026-12-16. `scripts/build-image.sh --factory-apps DIR` makes `build/image/zoomriya-os-factory.raw`: every `.zapp` in DIR is checked against the image's own `app-keys` (a package the box would refuse fails the build), then put in the data volume at `/data/zoomriya-factory`, outside the OS's snapshots. At the box's first start `zoomriya-factory-apps.service` (`zoomriya-agent factory-apps`) installs each through App Center's own steps, by "ZOOMRIYA", and deletes it; one that fails stays and is tried at the next start; the empty folder goes. The OS names no app. Waits for: each app's `.zapp` (zoomriya-apps' packaging) and ZOOMRIYA's key in `app-keys`. Erase everything (§4) leaves a box without them |
 | **Apps installed by hand** | Built 2026-12-15; Remove 2026-12-16. An app put on without App Center (over SSH, with its own install script) leaves a record, `/etc/zoomriya/apps.d/<id>.json` (zoomriya-apps' `platform/app-center/record.sh`). App Center lists it with its running state and "Installed by hand", with Remove but no Restore (no earlier version is kept). An App Center install of the same id is listed instead (`appsbyhand.go`) |
 | **What a record lists** | `units`: its own; shown, and on Remove stopped, disabled and their unit files deleted. `uses`: shown, never stopped (Family Hub's gateway). `files`: deleted on Remove (`/opt/…`, its image in `/var/lib/machines/zoomriya-…`, its `backup.d` file, unit files). `data` and `databases`: deleted only when the admin chooses "Delete its data too" (`/data/…`, `/opt/zoomriya/<file>`, `/etc/zoomriya/<name>.env` or `.key`). Any other path is dropped from the record, never deleted, and so are the folders every app shares (`/opt/zoomriya`, `/data/zoomriya`, `/data/apps`, `/data/models`). Also `dock` and `route` |
 | **An app that comes with every app** | Decided and built 2026-12-15 (`apps.go`, `apppages.go`, `zapp pack -with`). An app's manifest may name an app it comes with: `"with": [{"id": "hub", "file": "with/hub-<version>.zapp"}]`. That package, Family Hub's for ZOOMRIYA's apps, travels inside the app's `.zapp` as its own signed package, listed among the files and checked like the image. So one file is enough, from our server or with Add from file |
@@ -668,16 +673,15 @@ Decided 2026-12-15, replacing the USB stick of 2026-11-08:
   zoomriya-apps' release builds; not installed on the box.
 
 **Installing** (Box Desktop: App Center › Install, with the password). Built
-today from a USB stick only: the agent lists the packages in `zoomriya/apps/`
-on each stick (reading only their manifest and signature: "Notes 1.2.0, new",
-"Photos 1.5.0, update from 1.4.2", or "Not a ZOOMRIYA app", which today
-can't be installed). Downloading from our server, Add from file, installing
-apps not from ZOOMRIYA, and the app setup above are still to build (OS-22).
-Install runs as its own unit and writes each step for Box Desktop to show:
+from a file uploaded with Add from file (16 December 2026), and from the
+factory's packages. Downloading from our server, installing apps not from
+ZOOMRIYA (refused today: "isn't a ZOOMRIYA app"), and the app setup above
+are still to build (OS-22). Install runs as its own unit and writes each step
+for Box Desktop to show:
 
-1. Copy the package to the box (off a stick, mounted read-only,
-   `nosuid,nodev,noexec`, today; later downloaded from our server or
-   uploaded with Add from file), so what's checked is what's installed.
+1. Copy the package into the agent's own folder (from the upload, or the
+   factory's folder; later downloaded from our server), so what's checked is
+   what's installed.
 2. Check the signature and every file ([§6.2](#62-app-releases)'s "nothing
    unsigned is imported" for ZOOMRIYA's apps); `min_os`; that this release
    isn't on the box already; room in `/var/lib/machines`.
@@ -692,11 +696,11 @@ Install runs as its own unit and writes each step for Box Desktop to show:
 **One warning, nothing blocked** (decided 2026-12-15). The box's only check
 is whether a package is signed by ZOOMRIYA; a package that isn't gets the
 "Not from ZOOMRIYA" warning. Nothing about apps is fetched for the box's sake:
-no revoked list from our server, for privacy. Built before this and to remove
-with OS-22: refusing a package older than the newest release the box has had
-(`app-highest.json`) and `zoomriya-base`'s `app-revoked` list
-(`appsafety.go`). A ZOOMRIYA app with a known problem gets a new release, shown
-as "Update available" in App Center.
+no revoked list from our server, for privacy. Refusing a package older than
+the newest release the box has had (`app-highest.json`) and `zoomriya-base`'s
+`app-revoked` list were removed on 16 December 2026; `appsafety.go` now only
+reads `app-keys`. A ZOOMRIYA app with a known problem gets a new release,
+shown as "Update available" in App Center.
 
 **The signing key** (decided 2026-12-15). Whoever has it can make packages
 that every box shows as "From ZOOMRIYA", with no warning, so it never sits
@@ -815,8 +819,9 @@ socket-activated Go service, like Photos' `storaged`, built as a static binary
 using only the standard library. Its clients are the first-boot setup and Box
 Desktop after an administrator signs in
 ([Box Desktop §6](box-desktop.md#6-how-it-works)). Only root and members of
-the `zoomriya-box` group can access it; Family Hub and the apps do not call
-it. The agent accepts a fixed set of requests with defined arguments, not
+the `zoomriya-agent` group can access it; Family Hub and the apps do not call
+it (the group was `zoomriya-box` until 16 December 2026, when it was found
+that the apps' box service account of that name joined it). The agent accepts a fixed set of requests with defined arguments, not
 arbitrary commands:
 
 | Request | What it does |
@@ -837,7 +842,7 @@ arbitrary commands:
 | `network`, `security`, `time` | The box's network, its outbound connections, the firewall and security checks (read only), the clock |
 | `outbound` | What actually left the box for the internet in the last 7 days, by the account (so the app) that made it and where, with counts and the last time (read only, from the firewall's log lines) |
 | `network-set`, `network-keep` | A port's fixed address or DHCP, undone after two minutes unless kept ([§5.2](#52-a-fixed-address)) |
-| `notifications` | The last month's notifications from the watcher (`zoomriya-agent watch`, on a timer): drives, updates, restarts, the library's check, network settings undone |
+| `notifications` | The last month's notifications from the watcher (`zoomriya-agent watch`, on a timer): drives, updates, restarts, the library's check, network settings undone. After each watch, the box's problems now also go to `/run/zoomriya/box-notices.json` (0644) for Family Hub's admins (Box Desktop BD-3) |
 | `keyboard`, `keyboard-set` | The layout of a keyboard plugged into the box, in Debian's `/etc/default/keyboard`, from a fixed list |
 | `logs` | Box events, the audit log and admins' sign-ins, filtered, with no family content, a hundred entries at a time, newest first |
 | `shutdown` | Shut the box down |
@@ -847,7 +852,7 @@ arbitrary commands:
 | `language-set` | The box's language: English or French only for now ([Box Desktop §5](box-desktop.md#5-words)); any other is refused |
 | `pictures` | The JPEG and PNG pictures on the USB sticks plugged in, each with a small preview; one of them made into a new JPEG for Box Desktop's background, scaled to at most 3840 pixels across and turned the right way up, never the file itself ([Box Desktop §3](box-desktop.md#3-the-desktop)). Read only |
 
-- Its socket is `0660`, group `zoomriya-box`.
+- Its socket is `0660`, group `zoomriya-agent`.
 - It runs the long jobs (updates, upgrades, resets) as separate units, such as
   `zoomriya-agent-update@<release>.service`, so they finish even when Box
   Desktop or the gateway restarts during them.
@@ -1223,7 +1228,7 @@ or a phone opens listens on TCP.
 | The model service | `/run/zoomriya/model.sock` (`zoomriya-model.socket`) | Every account on the box, as ZOOMRIYA ID's; it answers only a member's ZOOMRIYA ID token, and is never behind the gateway |
 | The model's `llama-server` | `/run/zoomriya-model/llama.sock` | The model service alone (its runtime folder, 0700), behind a key made at each start |
 | Each app's API | `/run/zoomriya/<app>.sock` (zoomriya-apps) | The gateway, the MCP service and Box Desktop (group `zoomriya-app-client`) |
-| The agent | `/run/zoomriya/agent.sock` | root and `zoomriya-box` ([§7](#7-zoomriya-agent)) |
+| The agent | `/run/zoomriya/agent.sock` | root and `zoomriya-agent` ([§7](#7-zoomriya-agent)) |
 | PostgreSQL | `/run/postgresql/.s.PGSQL.5432` | Each role with its own password (`scram-sha-256`); `postgres` and `zoomriya-backup` as themselves (peer) |
 | Valkey | `/run/valkey/valkey-server.sock` | Every account on the box, as port 6379 was; the apps' Valkey accounts say who may do what |
 
@@ -1399,10 +1404,10 @@ tests/             VM tests: first boot, updates, rollback, fallback
 | OS-7 | Our own mirror of Debian's security archive ([§6.1](#61-debian-security-fixes)) | (a) not at first, (b) from the first box | Decided (a) |
 | OS-8 | Where releases and our apt repository are hosted | `zoomriya.net`, `zoomriya.com` or GitHub | Decided for releases: the installer is downloaded from `zoomriya.com`, and GitHub gets only a tag with the source and release notes linking there. Our apt repository is `apt.zoomriya.com`, under the rules in [§6.8](#68-our-apt-repository) |
 | OS-9 | This repository's licence | AGPL-3.0-only like zoomriya-connect, with `TRADEMARKS.md` | Decided |
-| OS-10 | Box and maps state moving from `/var/lib` to `/data` ([§3](#3-the-disk)) | Move, or a subvolume each | Leaning move |
+| OS-10 | Box and maps state moving from `/var/lib` to `/data` ([§3](#3-the-disk)) | Move, or a subvolume each | Done 16 December 2026: moved to `/data/zoomriya-box` and `/data/zoomriya-maps` |
 | OS-11 | Disk encryption ([§3](#3-the-disk)) | (a) LUKS by default, unlocked by the TPM with Secure Boot, a recovery key shown once at setup, (b) optional, (c) LUKS with a passphrase at every boot, (d) none | Decided (d): no encryption |
 | OS-12 | Scheduling app updates ([§6.2](#62-app-releases)) | (a) only when an admin presses Update, (b) also on a schedule the admin chooses | Open |
-| OS-13 | Box Desktop's own decisions: Family Hub's Update button, notifications, where each admin's settings live | [Box Desktop §10](box-desktop.md#10-open-decisions) | Open |
+| OS-13 | Box Desktop's own decisions: Family Hub's Update button, notifications, where each admin's settings live | [Box Desktop §10](box-desktop.md#10-open-decisions) | Done 16 December 2026: BD-2 (b), BD-3 (a), BD-4 (b), all built |
 | OS-14 | Wi-Fi ([§5.1](#51-wi-fi)) | (a) the cable only: Wi-Fi stays off, (b) joined in Box Desktop after setup, (c) also a setup hotspot | Decided (a): Wi-Fi shown turned off on a box that has it, not shown on one that doesn't |
 | OS-15 | The apps' own backup switches ([§6.10](#610-backups)): Family Hub's, Photos', Chat's, Planner's, Vault's and Myira's Settings still drive zoomriya-apps' old restic backup; on the box the switches are in Box Desktop › Backups | (a) remove them from the apps, (b) the apps read and change the box's setting through the agent, (c) the apps show it read-only with a link to Box Desktop | Open |
 | OS-16 | Each app's `backup_list` unit ([§6.10](#610-backups)): Photos (`app.backup_list`) and Vault (`app.backup_list`) write their lists, but no `.zapp` names the unit yet, since zoomriya-apps isn't packaged for App Center | Add `zoomriya-<id>-backup-list@.service` to each package when packaging is built; until then they go only into the sealed archive | Open |
@@ -1410,8 +1415,8 @@ tests/             VM tests: first boot, updates, rollback, fallback
 | OS-18 | The restore notice ([§6.10](#610-backups)): today a line in the family's activity and on the admins' bell | (a) as it is, (b) also a notice for every member at their next sign-in (ZOOMRIYA ID and each app's sign-in) | Open |
 | OS-19 | Backup and restore on a real box ([§6.10](#610-backups)): the unit tests use a folder for the drive and stand-ins for `mount`, `pg_dump` and `pg_restore` | A VM test with a USB drive (exFAT, NTFS, ext4, FAT32 over 4 GiB), a real restore onto a fresh box, and printing the key from the box's own screen | Open |
 | OS-20 | Opening a member's Vault from the backup drive without a box ("Open Vault" reader) | A small reader on the drive or on zoomriya.com that opens `Vault/<member>/` with their PIN or recovery key | Later |
-| OS-21 | Myira's model on the box's graphics chip (Radeon 760M, Vulkan, built 22 November 2026; `ZOOMRIYA_MODEL_GPU_LAYERS`, 0 for the CPU), `--swa-full`, and two caches in one context (`--parallel 2 --kv-unified`, one answer at a time still); since 28 November 2026 six slots and up to 3 members at once ([model-faster.md](model-faster.md) §3) | Measured on a development PC's Intel graphics only: prompts read about twice as fast as on its CPU, the same answers' quality (8 of 10 rule checks either way); a reused prompt beginning cuts reading from about 6 s to 0.7 s, and a family question (tool choice, then answer) from about 5 s to 1.4 s with two caches; a 6,900-token prompt still fits. The Radeon 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware: redistributable, not open source): downloaded into the image at each build (`Repositories=non-free-firmware`), never kept in git; without a working graphics chip the box uses the CPU. On a real box: the reading and writing speed with 1, 5 and 10 people asking, the first answer after loading (shaders are prepared once, about 3 s), and whether the model's graphics memory counts towards the service's `MemoryMax=8G` (on the Intel PC the process showed 0.7 GB; the rest was graphics memory) | Open |
-| OS-22 | Installing apps from signed packages (`.zapp`) on a real box (looked at 15 December 2026). Decided 2026-12-15 ([§6.9](#69-app-center-apps-from-our-server)): boxes we ship have the apps installed; App Center downloads apps and updates from our own server when an admin presses Install or Update, never GitHub; in strict offline mode, and for apps not from ZOOMRIYA, the admin downloads the file on another computer and adds it with App Center › Add from file; no USB; admins may install apps not from ZOOMRIYA after one warning; app setup is split, the app making its own database and settings, the agent adding ZOOMRIYA ID's `INSTALLED_APPS` and the gateway route. **App releases never need an OS update**: everything an app needs comes in its own package. The signing key: one key file locked with a password, held by ZOOMRIYA's owner, with a copy on a USB stick and one on paper ([§6.9](#69-app-center-apps-from-our-server)); a separate `test` key for the dev box and the prototype. Needed before the first family box; until then, the SSH quick install | Still open: (1) **The OS knows no app:** each app is one image in its own `.zapp`, carrying everything it needs; how an app builds its image is its own repository's business (zoomriya-apps: `platform/image/README.md`). (2) **To build:** the download from our server, Add from file (then removing the USB install, `app-highest.json` and `app-revoked`), installing apps not from ZOOMRIYA (`apps.go` refuses them today), the agent's ID step, and each app's own setup in `migrate`. Built: the app that comes with every app (`with`, `dock`, pages-only packages; Family Hub), pages in every package, and the gateway route (2026-12-16) | Open |
+| OS-21 | Myira's model on the box's graphics chip (Radeon 760M, Vulkan, built 22 November 2026; `ZOOMRIYA_MODEL_GPU_LAYERS`, 0 for the CPU), `--swa-full`, and two caches in one context (`--parallel 2 --kv-unified`, one answer at a time still); since 28 November 2026 six slots and up to 3 members at once ([model-faster.md](model-faster.md) §3) | Measured on a development PC's Intel graphics only: prompts read about twice as fast as on its CPU, the same answers' quality (8 of 10 rule checks either way); a reused prompt beginning cuts reading from about 6 s to 0.7 s, and a family question (tool choice, then answer) from about 5 s to 1.4 s with two caches; a 6,900-token prompt still fits. The Radeon 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware: redistributable, not open source): downloaded into the image at each build (`Repositories=non-free-firmware`), never kept in git; without a working graphics chip the box uses the CPU. On a real box: the reading and writing speed with 1, 5 and 10 people asking, the first answer after loading (shaders are prepared once, about 3 s), and whether the model's graphics memory counts towards the service's `MemoryMax=8G` (on the Intel PC the process showed 0.7 GB; the rest was graphics memory) | Measured on the M6 on 14 and 15 December 2026 ([real-box-test.md](real-box-test.md) step 9): all layers on the Radeon 760M, 21 to 26 pieces a second for one person (11.9 on the CPU alone), first words 0.67 s; 6 at once 19 to 26 each, the slowest first words about 3 s; 10 at once 19 each, the slowest 7.2 s; no failures. Shaders' first time about 3 s. Graphics memory: 1.9 GB of the 6 GB share used; the service itself 1.45 GB, so `MemoryMax=8G` holds (B-12, B-13 fixed). Slots 4, 6 and 8 nearly the same: 6 kept. 30 minutes of 3 or more askers: 70 °C steady on the 760M. The 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware, redistributable), downloaded into the image at each build, never kept in git; without it the box uses the CPU. Still to measure, both needing hands at the box: 32 GB dual channel (H-1, step 10); 72 hours on and power draw (step 11) | Measured; 32 GB and soak left 
+| OS-22 | Installing apps from signed packages (`.zapp`) on a real box (looked at 15 December 2026). Decided 2026-12-15 ([§6.9](#69-app-center-apps-from-our-server)): boxes we ship have the apps installed; App Center downloads apps and updates from our own server when an admin presses Install or Update, never GitHub; in strict offline mode, and for apps not from ZOOMRIYA, the admin downloads the file on another computer and adds it with App Center › Add from file; no USB; admins may install apps not from ZOOMRIYA after one warning; app setup is split, the app making its own database and settings, the agent adding ZOOMRIYA ID's `INSTALLED_APPS` and the gateway route. **App releases never need an OS update**: everything an app needs comes in its own package. The signing key: one key file locked with a password, held by ZOOMRIYA's owner, with a copy on a USB stick and one on paper ([§6.9](#69-app-center-apps-from-our-server)); a separate `test` key for the dev box and the prototype. Needed before the first family box; until then, the SSH quick install | Still open: (1) **The OS knows no app:** each app is one image in its own `.zapp`, carrying everything it needs; how an app builds its image is its own repository's business (zoomriya-apps: `platform/image/README.md`). (2) **To build:** the download from our server, Add from file (then removing the USB install, `app-highest.json` and `app-revoked`), installing apps not from ZOOMRIYA (`apps.go` refuses them today), the agent's ID step, and each app's own setup in `migrate`. Built 2026-12-16: Add from file, and the USB install, `app-highest.json` and `app-revoked` removed. Built: the app that comes with every app (`with`, `dock`, pages-only packages; Family Hub), pages in every package, the gateway route, Remove for apps installed by hand, and the factory image with the apps (`--factory-apps`) (all 2026-12-16) | Open |
 
 ## 13. Plan
 

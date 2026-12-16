@@ -27,15 +27,17 @@ import (
 )
 
 const (
-	appKeys       = "usr/share/zoomriya-base/app-keys"
-	appsState     = "var/lib/zoomriya-agent/apps.json"
-	appsDir       = "var/lib/zoomriya-agent/apps" // <id>/<version>/units/, and incoming/
-	appJobFile    = "run/zoomriya/app-job.json"
-	appJobUnit    = "zoomriya-app-job"
-	usbAppsFolder = "zoomriya/apps"
-	machinesDir   = "var/lib/machines"
-	unitDir       = "etc/systemd/system"
-	appDataRoot   = "data/apps"
+	appKeys    = "usr/share/zoomriya-base/app-keys"
+	appsState  = "var/lib/zoomriya-agent/apps.json"
+	appsDir    = "var/lib/zoomriya-agent/apps" // <id>/<version>/units/, and incoming/
+	appJobFile = "run/zoomriya/app-job.json"
+	appJobUnit = "zoomriya-app-job"
+	// App Center's Add from file: packages a browser sent, which Box Desktop
+	// keeps here under a random name until they are installed (then deleted).
+	appUploads  = "data/zoomriya-uploads"
+	machinesDir = "var/lib/machines"
+	unitDir     = "etc/systemd/system"
+	appDataRoot = "data/apps"
 	// Where an app's pages are put, for the gateway to serve at its route.
 	appPagesRoot = "opt/zoomriya"
 	// The apps' routes, one <id>.json each, for the apps' gateway (when the
@@ -134,27 +136,30 @@ func (a *Agent) appsRequest(req Request) (Response, error) {
 	switch str(req.Action) {
 	case "":
 		return a.appsList(), nil
-	case "usb":
-		found, err := a.usbApps()
-		if err != nil {
-			return nil, err
-		}
-		return Response{"found": found, "keys": a.appKeys()}, nil
 	case "install":
-		if !packageFile.MatchString(str(req.Name)) || str(req.Device) == "" {
-			return nil, refuse("Which app package, on which USB stick?")
+		// A package uploaded with Add from file (Box Desktop's apps_upload.go):
+		// only a name in that one folder, never a path.
+		upload, name := str(req.Upload), str(req.Name)
+		if name == "" {
+			name = upload
+		}
+		if !packageFile.MatchString(upload) || !packageFile.MatchString(name) {
+			return nil, refuse("Which app package?")
+		}
+		if info, err := os.Lstat(a.path(filepath.Join(appUploads, upload))); err != nil || !info.Mode().IsRegular() {
+			return nil, refuse("%s isn't on the box. Add it again.", name)
 		}
 		if job := a.runningJob(); job != nil {
 			return nil, refuse("App Center is busy with %s. Try again when it's done.", job.Name)
 		}
-		job := AppJob{Action: "install", Name: str(req.Name), Step: "Starting", By: req.By,
+		job := AppJob{Action: "install", Name: name, Step: "Starting", By: req.By,
 			Started: a.now().UTC().Format(time.RFC3339)}
 		if err := a.writeJob(job); err != nil {
 			return nil, err
 		}
 		if _, err := a.Run("systemd-run", "--quiet", "--collect", "--unit="+appJobUnit, "--property=Type=oneshot",
 			"--description=Install a ZOOMRIYA app", "--", agentPath, "app-job", "install",
-			str(req.Device), str(req.Name), req.By); err != nil {
+			upload, name, req.By); err != nil {
 			_ = os.Remove(a.path(appJobFile))
 			return nil, err
 		}
@@ -189,10 +194,6 @@ type AppStatus struct {
 	By          string `json:"by"`
 	Health      string `json:"health"` // "running", "starting", "stopped" or "failed"
 	Data        bool   `json:"data"`
-	// Blocked: the version running is on the revocation list; update it.
-	Blocked bool `json:"blocked"`
-	// PreviousBlocked: Restore would go back to a blocked release.
-	PreviousBlocked bool `json:"previous_blocked"`
 	// ByHand: installed without App Center (appsbyhand.go); no Restore or Remove.
 	ByHand bool `json:"by_hand,omitempty"`
 	// Dock: always on Box Desktop's launcher, first in the main menu's apps;
@@ -214,13 +215,11 @@ func appRoute(id, route string) string {
 
 func (a *Agent) appsList() Response {
 	apps := a.loadApps()
-	revoked := a.revoked()
 	list := []AppStatus{}
 	for _, app := range apps {
 		r := app.Releases[app.Active]
 		list = append(list, AppStatus{ID: app.ID, Name: app.Name, Description: app.Description, Version: app.Active,
 			Previous: app.Previous, Installed: r.Installed, By: r.By, Health: a.appHealth(app.ID, r), Data: app.Data,
-			Blocked: revoked.blocked(app.ID, app.Active), PreviousBlocked: revoked.blocked(app.ID, app.Previous),
 			Dock: app.Dock, NeededBy: neededBy(app.ID, apps), Route: appRoute(app.ID, r.Route)})
 	}
 	for id, app := range a.appsByHand() {
@@ -320,7 +319,7 @@ func appJob(args []string) int {
 	if len(args) != 4 || args[0] != "install" {
 		return 2
 	}
-	name, err := a.installApp(args[1], args[2], args[3])
+	name, err := a.installUpload(args[1], args[2], args[3])
 	result := "installed " + name
 	if err != nil {
 		result = err.Error()
@@ -332,9 +331,40 @@ func appJob(args []string) int {
 	return 0
 }
 
-// installApp installs a package from a stick, step by step, writing each step
-// to the job file Box Desktop reads.
-func (a *Agent) installApp(device, file, by string) (string, error) {
+// installUpload installs a package uploaded with Add from file (upload, in
+// appUploads; name as the admin chose it), step by step, writing each step
+// to the job file Box Desktop reads. The upload goes afterwards, whatever
+// happened: Add from file again to try again.
+func (a *Agent) installUpload(upload, name, by string) (string, error) {
+	path := a.path(filepath.Join(appUploads, upload))
+	defer os.Remove(path)
+	if name == "" {
+		name = upload
+	}
+	return a.installPackage(name, by, "Copying it", func(copied string) error {
+		info, err := os.Lstat(path)
+		if err != nil || !info.Mode().IsRegular() {
+			return refuse("%s isn't on the box any more. Add it again.", name)
+		}
+		return copyDurably(path, copied)
+	})
+}
+
+// installLocal installs a package already on the box (the factory's,
+// factory.go): the same checks and steps as from a USB stick.
+func (a *Agent) installLocal(path, by string) (string, error) {
+	file := filepath.Base(path)
+	return a.installPackage(file, by, "Copying it", func(copied string) error {
+		info, err := os.Lstat(path)
+		if err != nil || !info.Mode().IsRegular() {
+			return refuse("%s isn't there any more.", file)
+		}
+		return copyDurably(path, copied)
+	})
+}
+
+// installPackage checks and installs the package fetch copies in (named file).
+func (a *Agent) installPackage(file, by, copying string, fetch func(copied string) error) (string, error) {
 	job := AppJob{Action: "install", Name: file, By: by, Started: a.now().UTC().Format(time.RFC3339)}
 	step := func(s string) {
 		job.Step = s
@@ -367,17 +397,10 @@ func (a *Agent) installApp(device, file, by string) (string, error) {
 	}
 	defer os.RemoveAll(incoming)
 
-	// Copied off the stick first, so what's checked is what's installed.
-	step("Copying from the USB stick")
+	// Copied in first, so what's checked is what's installed.
+	step(copying)
 	copied := filepath.Join(incoming, "package.zapp")
-	err := a.withStick(device, false, func(dir string) error {
-		src := filepath.Join(dir, usbAppsFolder, file)
-		info, err := os.Lstat(src)
-		if err != nil || !info.Mode().IsRegular() {
-			return refuse("%s isn't on the USB stick any more.", file)
-		}
-		return copyDurably(src, copied)
-	})
+	err := fetch(copied)
 	if err != nil {
 		return "", finish(err)
 	}
@@ -483,7 +506,6 @@ func (a *Agent) addRelease(m zapp.Manifest, files, by string, step func(string))
 	}
 	app.Releases[m.Version] = release
 	app.Previous, app.Active = before, m.Version
-	_ = a.noteHighest(m.ID, m.Version)
 	a.pruneReleases(app)
 	apps[m.ID] = app
 	if err := a.saveApps(apps); err != nil {
@@ -548,9 +570,6 @@ func (a *Agent) canInstall(m zapp.Manifest) error {
 		if _, have := app.Releases[m.Version]; have {
 			return refuse("%s %s is already on the box.", m.Name, m.Version)
 		}
-	}
-	if _, _, why := a.stickRefusal(m); why != "" {
-		return refuse("%s %s can't be installed. %s", m.Name, m.Version, why)
 	}
 	if m.Route == "/" {
 		for id, app := range a.loadApps() {
@@ -661,9 +680,6 @@ func (a *Agent) restoreApp(id, by string) error {
 	if !ok {
 		return refuse("%s has no earlier version on the box.", app.Name)
 	}
-	if a.revoked().blocked(id, prev.Version) {
-		return refuse("%s %s has a known problem, so the box won't go back to it.", app.Name, prev.Version)
-	}
 	if err := a.switchRelease(app, app.Active, prev); err != nil {
 		return err
 	}
@@ -756,78 +772,3 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 }
 
 // --- what's on the sticks -----------------------------------------------------------
-
-type FoundApp struct {
-	Device    string `json:"device"`
-	Stick     string `json:"stick"`
-	File      string `json:"file"`
-	Size      int64  `json:"size_bytes"`
-	ID        string `json:"id,omitempty"`
-	Name      string `json:"name,omitempty"`
-	Version   string `json:"version,omitempty"`
-	About     string `json:"description,omitempty"`
-	OK        bool   `json:"ok"`
-	Problem   string `json:"problem,omitempty"`
-	Installed string `json:"installed,omitempty"`
-	// "new", "update" or "same", against what's installed; "older" than the
-	// newest the box has had, or "blocked" by the revocation list.
-	Kind   string `json:"kind,omitempty"`
-	Newest string `json:"newest,omitempty"`
-}
-
-// usbApps reads the packages in zoomriya/apps/ on each stick: only their
-// manifest and signature, so it's quick. Installing checks everything again.
-func (a *Agent) usbApps() ([]FoundApp, error) {
-	sticks, err := a.usbSticks()
-	if err != nil {
-		return nil, err
-	}
-	keys := a.trustedKeys()
-	apps := a.loadApps()
-	found := []FoundApp{}
-	for _, stick := range sticks {
-		_ = a.withStick(stick.Device, false, func(dir string) error {
-			folder := filepath.Join(dir, usbAppsFolder)
-			entries, _ := os.ReadDir(folder)
-			for _, e := range entries {
-				info, err := os.Lstat(filepath.Join(folder, e.Name()))
-				if err != nil || !info.Mode().IsRegular() || !packageFile.MatchString(e.Name()) {
-					continue
-				}
-				item := FoundApp{Device: stick.Device, Stick: stick.Label, File: e.Name(), Size: info.Size()}
-				f, err := os.Open(filepath.Join(folder, e.Name()))
-				if err != nil {
-					continue
-				}
-				m, _, err := zapp.ReadHead(f, keys)
-				f.Close()
-				switch {
-				case errors.Is(err, zapp.ErrNotZoomriya) || len(keys) == 0:
-					item.Problem = "Not a ZOOMRIYA app."
-				case err != nil:
-					item.Problem = "Can't be read."
-				default:
-					item.OK, item.ID, item.Name, item.Version, item.About = true, m.ID, m.Name, m.Version, m.Description
-					item.Kind = "new"
-					if kind, newest, why := a.stickRefusal(m); why != "" {
-						item.OK, item.Problem, item.Kind, item.Newest = false, why, kind, newest
-					}
-					if app := apps[m.ID]; app != nil && item.OK {
-						item.Installed = app.Active
-						switch c := compareVersions(m.Version, app.Active); {
-						case c > 0:
-							item.Kind = "update"
-						case c < 0:
-							item.Kind = "older"
-						default:
-							item.Kind = "same"
-						}
-					}
-				}
-				found = append(found, item)
-			}
-			return nil
-		})
-	}
-	return found, nil
-}

@@ -176,7 +176,7 @@ export const SECTION_WORDS: [string, string, string][] = [
 	["storage", "space", N_("space usage full photos apps databases")],
 	["storage", "backups", N_("backup backups drive usb key copy nightly restore bring back safe")],
 	["apps", "installed", N_("apps applications installed remove uninstall delete restore version update running")],
-	["apps", "usb", N_("install add app usb stick package zapp sideload new update")],
+	["apps", "file", N_("install add app file upload package zapp sideload new update")],
 	["resources", "overview", N_("cpu processor memory ram load network activity performance")],
 	["resources", "apps", N_("app service busy slow usage")],
 	["resources", "temperature", N_("temperature heat hot fan sensors")],
@@ -359,7 +359,7 @@ export const LOG_LEVELS: [string, string][] = [["errors", N_("Errors")], ["warni
 export const DRIVE_HEALTH: Record<string, string> = {healthy: N_("Healthy"), warning: N_("Needs checking"), failing: N_("Failing")};
 
 /** What the agent says it's doing, and what it says of a package it can't use. */
-export const APP_STEPS = [N_("Starting"), N_("Copying from the USB stick"), N_("Checking it's a ZOOMRIYA app"), N_("Adding it to the box"), N_("Starting it"), N_("Not a ZOOMRIYA app."), N_("Can't be read.")];
+export const APP_STEPS = [N_("Starting"), N_("Copying from the USB stick"), N_("Copying it"), N_("Checking it's a ZOOMRIYA app"), N_("Adding it to the box"), N_("Starting it"), N_("Not a ZOOMRIYA app."), N_("Can't be read.")];
 export const APP_HEALTH: Record<string, [string, string]> = {running: [N_("Running"), "ok"], starting: [N_("Starting"), "warn"], stopped: [N_("Stopped"), "warn"], failed: [N_("Not working"), "warn"]};
 
 /** sway's transforms, as the person reads them. */

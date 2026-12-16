@@ -349,7 +349,7 @@ Photos' `storaged`, and the Replace a drive steps call it through the agent.
 | Section | What's in it | From |
 | --- | --- | --- |
 | Installed | What's being installed and its step, or how the last install went; each app with Running, Starting, Stopped or Not working beside its name, then its version and when it was installed; Open, in a window of its own; Restore <previous version>; a pin, pressed while the app is on this admin's launcher ([§3](#3-the-desktop)), named Add to dock or In dock; Remove (keep its data, or delete it too) | `apps` |
-| Add from USB | Look on USB stick: each package in `zoomriya/apps/` on the sticks plugged in, as new, an update, older, or already installed, with Install or Update; a package not signed by ZOOMRIYA shows "Not a ZOOMRIYA app. It can't be installed." | `apps` |
+| Add from file | Choose a `.zapp` on the computer or phone Box Desktop is open on; it is sent to the box as it is (free space checked first, a dropped upload kept nowhere), then Install with the password: checked, then started, each step shown in Installed. Only ZOOMRIYA apps install. On the box's own screen, which has no files: Open on a phone or computer | `PUT /api/apps/upload` (box-desktopd), then `apps` |
 
 Built today: apps from a USB stick, and only ZOOMRIYA's. Planned
 ([Design §6.9](design.md#69-app-center-apps-from-our-server), OS-22): the
@@ -494,7 +494,7 @@ a browser on the home network              the box's own screen (tty1)
         │                                              │ https://<name>.local:7444 (127.0.0.1)
         └──────────────┐            ┌──────────────────┘
                        ▼            ▼
-             box-desktopd (Go)     account box-desktop: groups zoomriya-box,
+             box-desktopd (Go)     account box-desktop: groups zoomriya-agent,
                 │                  zoomriya-tls and audio; never root
                 ├ the desktop itself   Svelte, built into the program
                 ├ ZOOMRIYA ID          its socket (id.sock), sign-in and People
@@ -615,7 +615,7 @@ needs the setup code from the sticker.
 | The extension's bridge (to remove) | The ZOOMRIYA browser extension was dropped for the laptop app (23 November 2026). Its Firefox bridge (`zr-sw.js`, `zr-bridge.html`, `zr-bridge.js` in `web/public/`) is still there and is to be removed |
 | Wrong passwords | ZOOMRIYA ID's limits, wherever the password was typed (BD-10) |
 | Risky actions | The password again ([§7](#7-signing-in)), checked by `box-desktopd`, not the page |
-| Its own account | `box-desktop` (each admin's settings moved to it from the native desktop's `box-desktop-app` on upgrade). In groups `zoomriya-box` (the agent's socket), `zoomriya-tls` (the certificates) and `audio`, never root. The unit locks it down further (`ProtectSystem=strict`, no capabilities, a system call filter) |
+| Its own account | `box-desktop` (each admin's settings moved to it from the native desktop's `box-desktop-app` on upgrade). In groups `zoomriya-agent` (the agent's socket), `zoomriya-tls` (the certificates) and `audio`, never root. The unit locks it down further (`ProtectSystem=strict`, no capabilities, a system call filter) |
 | The agent's requests | Each one on `box-desktopd`'s list ([`agent.go`](../packages/box-desktop/src/agent.go)); the page can't name who asked, nor ask for the first setup's |
 | The agent's fixed requests | `box-desktopd` passes on only the requests on its own list, with the admin's username as `by`. It adds no way to run a command; a bug in it can do no more than an admin pressing its buttons |
 | The audit log | The agent's own lines, and People's changes, which `box-desktopd` writes to the journal itself (`SYSLOG_IDENTIFIER=box-desktop`, `ZOOMRIYA_AUDIT=1`), with the browser's address. Log Center's Admin actions shows both |
@@ -643,8 +643,8 @@ needs the setup code from the sticker.
 | # | Decision | Options | State |
 | --- | --- | --- | --- |
 | BD-1 | Its name | Box Desktop: the package `box-desktop` | Decided |
-| BD-2 | Family Hub's own Update button | (a) keep a short Update / Restore on Family Hub's box card, (b) only the box's health there, with updates on the box's screen | Open |
-| BD-3 | Notifications reaching an admin's phone | (a) Family Hub's notifications show the important ones, (b) Box Desktop only | Leaning (a) |
+| BD-2 | Family Hub's own Update button | (a) keep a short Update / Restore on Family Hub's box card, (b) only the box's health there, with updates on the box's screen | Decided and built (16 December 2026): (b). Family Hub has no Update or Restore for the box or the apps; its System Status has "Updates and apps: In Box Desktop", a link to Box Desktop (the box's name at 7443, or the laptop app's address) |
+| BD-3 | Notifications reaching an admin's phone | (a) Family Hub's notifications show the important ones, (b) Box Desktop only | Decided and built (16 December 2026): (a). After each watch the agent writes the box's problems now to `/run/zoomriya/box-notices.json` (0644): the last month's warnings and errors that a later message of the same kind hasn't answered, at most 10, its own words, never family content. The apps' box service reads the file (the apps never ask the agent) and adds them to its admin-only status; Family Hub shows them first in an admin's notifications, linking to Box Desktop, and among System Status's problems |
 | BD-4 | Where each admin's settings live | (a) Box Desktop's state folder on `@`, which an OS restore takes back to the restore point's, (b) under `/data`, which a restore doesn't touch ([Design §3](design.md#3-the-disk), OS-10) | Decided (b): `/data/zoomriya/admin` |
 | BD-5 | Bringing a backup back | Storage Manager › Backups › Bring a backup back, after the apps are installed, through the agent ([design §6.10](design.md#610-backups)): everything or chosen apps, the backup key and the password again; the accounts come back as they were | Built 2026-11-22 |
 | BD-6 | A UPS | Plug a USB UPS into the box; its battery and time left in Box health; shut down cleanly when it runs low (Debian's NUT); a notification on mains power lost and back | Open |

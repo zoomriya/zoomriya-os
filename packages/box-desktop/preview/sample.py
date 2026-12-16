@@ -348,20 +348,6 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
             return samplemodel.agent_model(fields)
         if op == "apps":
             action = fields.get("action")
-            if action == "usb":
-                return {"keys": 1, "found": [
-                    {"device": "/dev/sdb1", "stick": "ANNA", "file": "notes-1.2.0.zapp", "size_bytes": 182_000_000,
-                     "id": "notes", "name": "Notes", "version": "1.2.0", "description": "The family's notes",
-                     "ok": True, "kind": "new"},
-                    {"device": "/dev/sdb1", "stick": "ANNA", "file": "photos-1.5.0.zapp", "size_bytes": 1_400_000_000,
-                     "id": "photos", "name": "Photos", "version": "1.5.0", "description": "The family's photos and videos",
-                     "ok": True, "kind": "update", "installed": "1.4.2"},
-                    {"device": "/dev/sdb1", "stick": "ANNA", "file": "photos-1.3.9.zapp", "size_bytes": 1_300_000_000,
-                     "id": "photos", "name": "Photos", "version": "1.3.9", "description": "The family's photos and videos",
-                     "ok": False, "kind": "older", "newest": "1.4.2",
-                     "problem": "Older than 1.4.2, which this box has had."},
-                    {"device": "/dev/sdb1", "stick": "ANNA", "file": "games.zapp", "size_bytes": 90_000_000,
-                     "ok": False, "problem": "Not a ZOOMRIYA app."}]}
             if action == "install":
                 self.job = {"action": "install", "name": "Notes", "version": "1.2.0", "step": "Starting",
                             "done": False, "ok": False}
@@ -373,7 +359,7 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
             elif action == "remove":
                 self.apps = [a for a in self.apps if a["id"] != fields.get("name")]
             if self.job and not self.job["done"]:
-                steps = ["Copying from the USB stick", "Checking it's a ZOOMRIYA app", "Adding it to the box",
+                steps = ["Copying it", "Checking it's a ZOOMRIYA app", "Adding it to the box",
                          "Starting it"]
                 n = int((time.time() - self.job_started) / 2)
                 if n < len(steps):

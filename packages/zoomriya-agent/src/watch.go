@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -36,7 +37,6 @@ type watched struct {
 	Restart      string            `json:"restart"`
 	LastUpdate   string            `json:"last_update"`
 	CheckStarted string            `json:"check_started"`
-	Blocked      []string          `json:"blocked"`
 }
 
 func (a *Agent) watch(n Notifier) error {
@@ -116,23 +116,56 @@ func (a *Agent) watch(n Notifier) error {
 		}
 	}
 
-	// An installed release put on the revocation list by an OS update.
-	revoked := a.revoked()
-	for id, app := range a.loadApps() {
-		if revoked.blocked(id, app.Active) {
-			key := id + " " + app.Active
-			now.Blocked = append(now.Blocked, key)
-			if !contains(last.Blocked, key) {
-				n.Notify("apps", "error", fmt.Sprintf("%s %s has a known problem. Update it in App Center.", app.Name, app.Active))
-			}
-		}
-	}
-
 	data, _ := json.Marshal(now)
 	if err := os.MkdirAll(filepath.Dir(a.path(watchState)), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(a.path(watchState), data, 0o600)
+	if err := os.WriteFile(a.path(watchState), data, 0o600); err != nil {
+		return err
+	}
+	return a.publishNotices()
+}
+
+// boxNotices: the box's problems now, for anyone on the box to read (0644):
+// the apps' box service shows them to admins in Family Hub (Box Desktop
+// BD-3). The agent's own words about the box, never family content; the
+// apps never ask the agent for them.
+const (
+	boxNotices    = "run/zoomriya/box-notices.json"
+	boxNoticesMax = 10
+)
+
+// currentProblems: the last month's warnings and errors that nothing has
+// answered since. A kind's later "info" (a drive healthy again, the check
+// finished clean) answers every earlier one of that kind.
+func currentProblems(newestFirst []Notification) []Notification {
+	answered := map[string]bool{}
+	out := []Notification{}
+	for _, n := range newestFirst {
+		switch {
+		case n.Level != "error" && n.Level != "warning":
+			answered[n.Kind] = true
+		case !answered[n.Kind] && len(out) < boxNoticesMax:
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// publishNotices writes the box's problems now (after each watch).
+func (a *Agent) publishNotices() error {
+	resp, err := a.notifications()
+	if err != nil {
+		return err
+	}
+	data, err := json.Marshal(map[string]any{
+		"updated": a.now().UTC().Format(time.RFC3339),
+		"notices": currentProblems(resp["notifications"].([]Notification)),
+	})
+	if err != nil {
+		return err
+	}
+	return writeFileAtomic(a.path(boxNotices), append(data, '\n'), 0o644)
 }
 
 // lastUpgraded is unattended-upgrades' last list of upgraded packages.

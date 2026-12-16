@@ -74,14 +74,14 @@
 			{#each answer.apps ?? [] as app (app.id)}
 				{@const [words, role] = health(app.health ?? '')}
 				{@const about = [app.version ? fill(_('Version {version}'), { version: app.version }) : '', app.installed ? fill(_('Installed {date}'), { date: day(app.installed) }) : '', app.by_hand ? _('Installed by hand') : ''].filter(Boolean).join(' · ')}
-				<Row big icon={app.blocked ? 'alert' : 'app'} role={app.blocked ? 'warn' : 'accent'} title={app.name ?? ''}
-					sub={app.blocked ? _('This version has a known problem. Update it from a USB stick.') + '\n' + about : about}>
+				<Row big icon="app" role="accent" title={app.name ?? ''}
+					sub={about}>
 					{#snippet beside()}<span class="badge {role === 'ok' ? 'healthy' : 'warning'}">{_(words)}</span>{/snippet}
 					{#snippet ends()}
 						<!-- In a window of its own, on this desktop, signed in. -->
 						<button onclick={() => desk.openTool('app:' + app.id)}>{_('Open')}</button>
 						<!-- Installed by hand (agent appsbyhand.go): App Center can't undo what it didn't do. -->
-						{#if app.previous && !app.previous_blocked && !app.by_hand}
+						{#if app.previous && !app.by_hand}
 							<button onclick={() => restore(app)}>{fill(_('Restore {version}'), { version: app.previous })}</button>
 						{/if}
 						<!-- An app others came with (Family Hub) goes with the last of them. -->
@@ -102,7 +102,7 @@
 			{/each}
 			{#if !(answer.apps ?? []).length}
 				<Row big icon="app" title={_('No apps yet')} sub={_('Add ZOOMRIYA apps from a USB stick.')}>
-					{#snippet ends()}<button class="primary" onclick={() => desk.openTool('apps', 'usb')}>{_('Add from USB')}</button>{/snippet}
+					{#snippet ends()}<button class="primary" onclick={() => desk.openTool('apps', 'file')}>{_('Add from file')}</button>{/snippet}
 				</Row>
 			{/if}
 		</Group>

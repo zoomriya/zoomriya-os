@@ -43,6 +43,7 @@ export BOX_DESKTOP_FAKE=1 BOX_DESKTOP_INSECURE=1
 export BOX_DESKTOP_LISTEN=$host:17443 BOX_DESKTOP_SCREEN=127.0.0.1:17444
 export BOX_DESKTOP_AGENT="$state/agent.sock" BOX_DESKTOP_ID_API=http://127.0.0.1:17050/id/api/v1
 export BOX_DESKTOP_ADMIN_DIR="$state/admin" BOX_DESKTOP_CERTS="$state/certs"
+export BOX_DESKTOP_UPLOAD_DIR="$state/uploads"
 export BOX_DESKTOP_APP_BASE=http://$here:17050/app/
 # Myira: the OS's own, with the sample model; never this computer's Myira app.
 export BOX_DESKTOP_MODEL_API=http://127.0.0.1:17050/model/myira/api/v1 BOX_DESKTOP_MYIRA_APP=

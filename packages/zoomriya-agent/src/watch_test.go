@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -82,4 +83,42 @@ func TestNotifications(t *testing.T) {
 
 func touch(box *fakeBox, rel string, at time.Time) error {
 	return os.Chtimes(filepath.Join(box.root, rel), at, at)
+}
+
+func TestBoxNoticesAreTheProblemsNow(t *testing.T) {
+	line := func(id, kind, level, msg string) string {
+		return `{"__CURSOR":"` + id + `","__REALTIME_TIMESTAMP":"1793700000000000","MESSAGE":"` + msg +
+			`","ZOOMRIYA_KIND":"` + kind + `","ZOOMRIYA_LEVEL":"` + level + `"}` + "\n"
+	}
+	agent, box := newFakeBox(t)
+	// Newest first, as journalctl --reverse gives them.
+	box.journal = line("5", "check", "error", "3 damaged files.") +
+		line("4", "drive", "info", "Disk 1 is healthy again.") +
+		line("3", "drive", "error", "Disk 1 should be replaced now.") +
+		line("2", "apps", "error", "Notes 1.0 has a known problem.") +
+		line("1", "check", "info", "No damage found.")
+	if err := agent.publishNotices(); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(box.root, boxNotices)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct{ Notices []Notification }
+	if json.Unmarshal(data, &got) != nil {
+		t.Fatalf("%s", data)
+	}
+	ids := []string{}
+	for _, n := range got.Notices {
+		ids = append(ids, n.ID)
+	}
+	// The drive's error was answered by its "healthy again"; the check's
+	// newer error stands; the app's error stands.
+	if strings.Join(ids, ",") != "5,2" {
+		t.Errorf("notices %v", ids)
+	}
+	if info, _ := os.Stat(path); info.Mode().Perm() != 0o644 {
+		t.Errorf("mode %v", info.Mode().Perm())
+	}
 }

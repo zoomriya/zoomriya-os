@@ -160,7 +160,7 @@ msgstr "La box ne répond pas. Réessayez dans un instant."
 msgid "The box gave an answer the setup can't read."
 msgstr "La box a renvoyé une réponse illisible."
 
-#: lib/api.ts:71 lib/api.ts:76 tools/devices.ts:31
+#: lib/api.ts:71 lib/api.ts:81 tools/devices.ts:31
 #, fuzzy
 msgid "The box couldn't do that."
 msgstr "La box n'a pas pu le faire."
@@ -184,6 +184,26 @@ msgstr "Le boîtier n'a pas pu garder cette image."
 #, fuzzy
 msgid "ZOOMRIYA ID isn't responding. Try again, or do this later."
 msgstr "ZOOMRIYA ID ne répond pas. Réessayez, ou faites-le plus tard."
+
+#: lib/api.ts:76 tools/AppsFile.svelte:28
+#, fuzzy
+msgid "Choose an app package: a file ending in .zapp."
+msgstr "Choisissez un paquet d'app : un fichier en .zapp."
+
+#: lib/api.ts:77
+#, fuzzy
+msgid "There isn't room on the box for this file."
+msgstr "Il n'y a pas assez de place sur la box pour ce fichier."
+
+#: lib/api.ts:78
+#, fuzzy
+msgid "The upload stopped. Try again."
+msgstr "L'envoi s'est arrêté. Réessayez."
+
+#: lib/api.ts:80
+#, fuzzy
+msgid "The box couldn't keep that file. Try again."
+msgstr "La box n'a pas pu garder ce fichier. Réessayez."
 
 #: lib/desk.svelte.ts:16
 #, fuzzy
@@ -325,10 +345,10 @@ msgstr "Sauvegardes"
 msgid "Installed"
 msgstr "Installées"
 
-#: lib/desk.svelte.ts:50 tools/AppsInstalled.svelte:105
+#: lib/desk.svelte.ts:50 tools/AppsFile.svelte:63 tools/AppsInstalled.svelte:105
 #, fuzzy
-msgid "Add from USB"
-msgstr "Ajouter depuis USB"
+msgid "Add from file"
+msgstr "Ajouter un fichier"
 
 #: lib/desk.svelte.ts:52 tools/ByApp.svelte:17
 #, fuzzy
@@ -642,8 +662,8 @@ msgstr "apps applications installées supprimer désinstaller effacer restaurer 
 
 #: lib/words.ts:179
 #, fuzzy
-msgid "install add app usb stick package zapp sideload new update"
-msgstr "installer ajouter app clé usb paquet zapp nouvelle mise à jour"
+msgid "install add app file upload package zapp sideload new update"
+msgstr "installer ajouter app fichier envoyer paquet zapp nouvelle mise à jour"
 
 #: lib/words.ts:180
 #, fuzzy
@@ -935,7 +955,7 @@ msgstr "L'e-mail de la famille"
 msgid "Keys"
 msgstr "Clés"
 
-#: lib/words.ts:242 tools/Access.svelte:135 tools/AppsUsb.svelte:58
+#: lib/words.ts:242 tools/Access.svelte:135
 #, fuzzy
 msgid "Add from a USB stick"
 msgstr "Ajouter depuis une clé USB"
@@ -1502,6 +1522,11 @@ msgstr "Copie depuis la clé USB"
 
 #: lib/words.ts:362
 #, fuzzy
+msgid "Copying it"
+msgstr "Copie"
+
+#: lib/words.ts:362
+#, fuzzy
 msgid "Checking it's a ZOOMRIYA app"
 msgstr "Vérification que c'est une app ZOOMRIYA"
 
@@ -1570,7 +1595,7 @@ msgstr "Lanceur"
 msgid "Open"
 msgstr "Ouvrir"
 
-#: pages/Dock.svelte:74 pages/Window.svelte:80
+#: pages/Dock.svelte:74 pages/Window.svelte:80 tools/AppsFile.svelte:66
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "Ouvrir sur un téléphone ou un ordinateur"
@@ -2650,7 +2675,7 @@ msgstr "Supprimer"
 msgid "Put the .pub file in zoomriya/ssh on the stick."
 msgstr "Mettez le fichier .pub dans zoomriya/ssh sur la clé."
 
-#: tools/Access.svelte:136 tools/AppsUsb.svelte:60
+#: tools/Access.svelte:136
 #, fuzzy
 msgid "Look on USB stick"
 msgstr "Chercher sur la clé USB"
@@ -2845,6 +2870,56 @@ msgstr "Pour les boutons, les interrupteurs et la sélection."
 msgid "The box's, for everyone: the sign-in screen, the desktop and the lock screen."
 msgstr "Celui du boîtier, pour tous : écran de connexion, bureau et écran verrouillé."
 
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "Install {app}?"
+msgstr "Installer {app} ?"
+
+#: tools/AppsFile.svelte:46
+#, fuzzy
+msgid "It's checked, then started. This can take a few minutes."
+msgstr "Elle est vérifiée, puis démarrée. Cela peut prendre quelques minutes."
+
+#: tools/AppsFile.svelte:47
+#, fuzzy
+msgid "Install"
+msgstr "Installer"
+
+#: tools/AppsFile.svelte:63
+#, fuzzy
+msgid "Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install."
+msgstr "Choisissez un paquet d'app (.zapp) sur cet ordinateur ou ce téléphone. Seules les apps ZOOMRIYA s'installent."
+
+#: tools/AppsFile.svelte:65
+#, fuzzy
+msgid "On a phone or computer"
+msgstr "Sur un téléphone ou un ordinateur"
+
+#: tools/AppsFile.svelte:65
+#, fuzzy
+msgid "The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app."
+msgstr "L'écran de la box n'a pas de fichiers à choisir. Ouvrez Box Desktop sur un téléphone ou un ordinateur pour ajouter une app."
+
+#: tools/AppsFile.svelte:69
+#, fuzzy
+msgid "An app package"
+msgstr "Un paquet d'app"
+
+#: tools/AppsFile.svelte:70
+#, fuzzy
+msgid "Sending… {sent} of {total}"
+msgstr "Envoi… {sent} sur {total}"
+
+#: tools/AppsFile.svelte:70
+#, fuzzy
+msgid "Downloaded from ZOOMRIYA, on this computer or phone."
+msgstr "Téléchargé chez ZOOMRIYA, sur cet ordinateur ou ce téléphone."
+
+#: tools/AppsFile.svelte:74
+#, fuzzy
+msgid "Choose a file"
+msgstr "Choisir un fichier"
+
 #: tools/AppsInstalled.svelte:47
 #, fuzzy
 msgid "Go back to {app} {version}?"
@@ -2900,11 +2975,6 @@ msgstr "Installée le {date}"
 msgid "Installed by hand"
 msgstr "Installée à la main"
 
-#: tools/AppsInstalled.svelte:78
-#, fuzzy
-msgid "This version has a known problem. Update it from a USB stick."
-msgstr "Cette version a un problème connu. Mettez-la à jour depuis une clé USB."
-
 #: tools/AppsInstalled.svelte:85
 #, fuzzy
 msgid "Restore {version}"
@@ -2929,96 +2999,6 @@ msgstr "Aucune app pour l'instant"
 #, fuzzy
 msgid "Add ZOOMRIYA apps from a USB stick."
 msgstr "Ajoutez des apps ZOOMRIYA depuis une clé USB."
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "Install {app}?"
-msgstr "Installer {app} ?"
-
-#: tools/AppsUsb.svelte:37
-#, fuzzy
-msgid "It's checked, then started. This can take a few minutes."
-msgstr "Elle est vérifiée, puis démarrée. Cela peut prendre quelques minutes."
-
-#: tools/AppsUsb.svelte:38 tools/AppsUsb.svelte:74
-#, fuzzy
-msgid "Install"
-msgstr "Installer"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24
-#, fuzzy
-msgid "On {stick}"
-msgstr "Sur {stick}"
-
-#: tools/AppsUsb.svelte:46 tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
-#, fuzzy
-msgid "the USB stick"
-msgstr "la clé USB"
-
-#: tools/AppsUsb.svelte:48
-#, fuzzy
-msgid "Older than {version}, which this box has had."
-msgstr "Plus ancienne que {version}, déjà installée sur ce boîtier."
-
-#: tools/AppsUsb.svelte:49
-#, fuzzy
-msgid "Has a known problem. Use a newer version."
-msgstr "Problème connu. Utilisez une version plus récente."
-
-#: tools/AppsUsb.svelte:53 tools/Diagnostics.svelte:66
-#, fuzzy
-msgid "new"
-msgstr "nouveau"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "update from {version}"
-msgstr "mise à jour depuis {version}"
-
-#: tools/AppsUsb.svelte:53
-#, fuzzy
-msgid "installed"
-msgstr "installée"
-
-#: tools/AppsUsb.svelte:58
-#, fuzzy
-msgid "Put the .zapp file in zoomriya/apps on the stick. Only ZOOMRIYA apps install."
-msgstr "Mettez le fichier .zapp dans zoomriya/apps sur la clé. Seules les apps ZOOMRIYA s'installent."
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Apps on USB sticks"
-msgstr "Apps sur clés USB"
-
-#: tools/AppsUsb.svelte:59
-#, fuzzy
-msgid "Nothing on the stick is changed."
-msgstr "Rien n'est modifié sur la clé."
-
-#: tools/AppsUsb.svelte:63
-#, fuzzy
-msgid "Apps can't be installed until the box is updated."
-msgstr "Aucune app ne peut être installée avant la mise à jour du boîtier."
-
-#: tools/AppsUsb.svelte:66
-#, fuzzy
-msgid "Found"
-msgstr "Trouvées"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "No apps found"
-msgstr "Aucune app trouvée"
-
-#: tools/AppsUsb.svelte:67
-#, fuzzy
-msgid "Plug in a stick with a zoomriya/apps folder."
-msgstr "Branchez une clé avec un dossier zoomriya/apps."
-
-#: tools/AppsUsb.svelte:74 tools/Restore.svelte:20 tools/Restore.svelte:20
-#, fuzzy
-msgid "Update"
-msgstr "Mise à jour"
 
 #: tools/BackupKey.svelte:12
 #, fuzzy
@@ -3525,6 +3505,11 @@ msgstr "Fichiers sur le boîtier"
 msgid "The newest five are kept."
 msgstr "Les cinq plus récents sont gardés."
 
+#: tools/Diagnostics.svelte:66
+#, fuzzy
+msgid "new"
+msgstr "nouveau"
+
 #: tools/Diagnostics.svelte:68
 #, fuzzy
 msgid "Review"
@@ -3954,6 +3939,16 @@ msgstr "Clés sur clés USB"
 #, fuzzy
 msgid "No keys found in zoomriya/ssh on the stick."
 msgstr "Aucune clé dans zoomriya/ssh sur la clé."
+
+#: tools/KeysFromUsb.svelte:24
+#, fuzzy
+msgid "On {stick}"
+msgstr "Sur {stick}"
+
+#: tools/KeysFromUsb.svelte:24 tools/SaveBundle.svelte:31
+#, fuzzy
+msgid "the USB stick"
+msgstr "la clé USB"
 
 #: tools/Language.svelte:47 tools/Language.svelte:94 tools/Time.svelte:34
 #, fuzzy
@@ -4869,6 +4864,11 @@ msgstr "S'il est éteint, il faut le rallumer sur place."
 #, fuzzy
 msgid "before update"
 msgstr "avant mise à jour"
+
+#: tools/Restore.svelte:20 tools/Restore.svelte:20
+#, fuzzy
+msgid "Update"
+msgstr "Mise à jour"
 
 #: tools/Restore.svelte:20
 #, fuzzy

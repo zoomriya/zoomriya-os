@@ -74,8 +74,6 @@ A slot is capacity, not a speed promise. With more people, total output rises, b
 | # | Change | Gain |
 |---|---|---|
 | H-1 | **32 GB dual channel**: 2 × 16 GB DDR5-5600 (best; check the BIOS runs 5600) or a matching 4800 stick; never mixed speeds | Up to ~2× memory speed if single channel now; more slots |
-| H-2 | **Graphics memory**: BIOS UMA size and the kernel GTT limit (`ttm.pages_limit`) | Bigger context and more slots on the 760M (measure) |
-| H-3 | **Power and heat**: BIOS performance mode, fan curve, `amd-pstate` performance, clear vents | Steady speed under load (measure) |
 | H-4 | **Model files**: Google's QAT Q4_0 (not a plain Q4_0) vs Q4_K_M vs Unsloth UD-Q4_K_XL vs IQ4_XS vs Q5. IQ quants are often slower on CPU and Vulkan, so smaller is not enough. E2B QAT Q4_0 (`google/gemma-4-E2B-it-qat-q4_0-gguf`) about 6% faster than Q4_K_M on a CPU, answers as good (§6.1) | Fastest file that passes the 10 rule checks (confirm on the M6) |
 | H-5 | **Settings chosen by the box**: CPU only, 760M + 16 GB, 760M + 32 GB, picked from detected hardware. **Built 28 November 2026** as starting points (under 12 GB: 3 slots, 2 members; CPU only: 4, 2; 16 GB: 6, 3; 32 GB: 8, 3), each still set by the environment; the M6's numbers replace them | Each box runs its fastest tested settings |
 
@@ -116,7 +114,7 @@ i9-12900HK, CPU only, 6 threads, the box's llama-server flags (6 slots, 16,384 s
 | Drafter on the CPU | No gain with 1 person, 15–40% slower with 3; Myira's short answers keep only 30–51% of its guesses. The CPU is already busy with the batch, so checking guesses costs more than they save |
 | Same answers | QAT with the QAT drafter gave the very same answers as without (10 of 10). Q4_K_M with the plain drafter changed 4 of 10 slightly (batched sums round differently) |
 | Conversion | Our pinned llama.cpp's `convert_hf_to_gguf.py`; Google's tokenizer files need `transformers` 5 (the pinned 4.57 fails) |
-| Still to measure on the M6 | Copy the drafter to `/data/models/llms/drafter-gemma-4-E2B-it-Q4_K_M.gguf`; `zoomriya-bench model` runs `draft-1` and `draft-2` with 1 and 3 people on Vulkan; QAT Q4_0 with Google's QAT vision file (941 MiB). Keep the drafter only if it is not slower with 3 |
+| Measured on the M6 | 14 and 15 December 2026: E2B QAT Q4_0 with its drafter 2 ahead on the 760M was the fastest with the best answers, alone and with 3 to 10 people, so the drafter is kept ([real-box-test.md](real-box-test.md) step 9) |
 
 ## 7. Tools and licences
 
@@ -194,5 +192,5 @@ Prototype steps: BIOS settings (UMA, power mode, Wi-Fi/Bluetooth off, password) 
 |---|---|---|---|
 | 1 | Measure today's model service, build the bench | T-1, T-2, T-4, T-6, T-9 on the M6. Built: test image, `zoomriya-bench` | Know where the time goes |
 | 2 | Controlled concurrency | M-1–M-6 (3 members first), T-2 and T-6 again | The first milestone (§1) |
-| 3 | Hardware and model settings | H-1–H-4, W-2, S-1, T-5, T-7, T-8, T-10 on the M6. Built: H-5, W-3, W-4 | More slots, faster writing |
+| 3 | Hardware and model settings | H-1, H-4, W-2, S-1, T-5, T-7, T-8, T-10 on the M6. Built: H-5, W-3, W-4 | More slots, faster writing |
 | Later | Only if measurements call for it | W-1, W-5, W-6, M-7–M-9, S-6, larger context, 8 slots | Smaller gains, more complexity |

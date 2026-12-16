@@ -77,9 +77,12 @@ type Request struct {
 	// diagnostics: Action "make" (with Include, the parts an admin may leave
 	// out), "show", "read" (a Part), "export" (to a USB stick's Device) or
 	// "delete", each of the bundle Name.
-	Name    *string  `json:"name,omitempty"`
-	Part    *string  `json:"part,omitempty"`
-	Device  *string  `json:"device,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Part   *string `json:"part,omitempty"`
+	Device *string `json:"device,omitempty"`
+	// Upload: App Center's package sent with Add from file, by its name in
+	// /data/zoomriya-uploads (apps.go).
+	Upload  *string  `json:"upload,omitempty"`
 	Include []string `json:"include,omitempty"`
 	Note    *string  `json:"note,omitempty"`
 	// advanced-access: Action "on", "off", "key-add" (Key, a public key, and

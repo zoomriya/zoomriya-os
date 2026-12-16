@@ -142,6 +142,8 @@ func (s *Server) Handler(l Listener) http.Handler {
 	signed("POST /api/lock", s.lock)
 	signed("POST /api/unlock", s.unlock)
 	signed("POST /api/agent", s.agent)
+	// App Center's Add from file: the package, then an install naming it.
+	signed("PUT /api/apps/upload", s.appsUpload)
 	signed("GET /api/prefs", s.prefsGet)
 	signed("PUT /api/prefs", s.prefsPut)
 	signed("PATCH /api/box", s.boxPatch)
@@ -292,11 +294,20 @@ func (s *Server) wrap(l Listener, needSignIn bool, h handlerFunc) http.HandlerFu
 				writeProblem(w, problem(http.StatusForbidden, "wrong_origin"))
 				return
 			}
-			if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
-				writeProblem(w, problem(http.StatusUnsupportedMediaType, "json_only"))
-				return
+			if limit, raw := rawBodies[r.URL.Path]; raw {
+				// A file as it is (Add from file), not JSON.
+				if r.Header.Get("Content-Type") != "application/octet-stream" {
+					writeProblem(w, problem(http.StatusUnsupportedMediaType, "file_only"))
+					return
+				}
+				r.Body = http.MaxBytesReader(w, r.Body, limit)
+			} else {
+				if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+					writeProblem(w, problem(http.StatusUnsupportedMediaType, "json_only"))
+					return
+				}
+				r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 			}
-			r.Body = http.MaxBytesReader(w, r.Body, maxBody)
 		}
 		var se *Session
 		if c, err := r.Cookie(s.cookieName(l)); err == nil {

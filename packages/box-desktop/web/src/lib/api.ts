@@ -73,6 +73,11 @@ export function words(r: Refusal): string {
 		case 'console_off': return _('Turn the terminal on first, in Control Panel › Advanced access.');
 		case 'picture_not_kept': return _("The box couldn't keep that picture.");
 		case 'id_down_later': return _("ZOOMRIYA ID isn't responding. Try again, or do this later.");
+		case 'not_a_package': return _('Choose an app package: a file ending in .zapp.');
+		case 'no_room': return _("There isn't room on the box for this file.");
+		case 'upload_stopped': return _('The upload stopped. Try again.');
+		case 'upload_failed':
+		case 'file_only': return _("The box couldn't keep that file. Try again.");
 		default: return _("The box couldn't do that.");
 	}
 }
@@ -109,6 +114,35 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export const get = <T>(path: string) => call<T>('GET', path);
+
+/**
+ * A file sent as it is (Add from file), with how much has gone so far; a
+ * refusal is a Problem, as for call(). XMLHttpRequest, for the progress.
+ */
+export function upload(path: string, file: File, progress: (sent: number) => void): Promise<Answer> {
+	return new Promise((resolve, reject) => {
+		const x = new XMLHttpRequest();
+		x.open('PUT', path);
+		x.setRequestHeader('Content-Type', 'application/octet-stream');
+		if (token) x.setRequestHeader('X-Box-Desktop-Token', token);
+		x.upload.onprogress = (e) => progress(e.loaded);
+		x.onerror = () => reject(new Problem('box_down', words({ code: 'box_down' })));
+		x.onload = () => {
+			let data: Answer = {};
+			try {
+				data = JSON.parse(x.responseText || '{}');
+			} catch {
+				data = {};
+			}
+			if (x.status >= 200 && x.status < 300) return resolve(data);
+			const refusal = data as Refusal;
+			if (refusal.code === 'signed_out') signedOut();
+			if (refusal.code === 'screen_locked') lockedOut();
+			reject(new Problem(refusal.code ?? 'unknown', words(refusal), '', x.status));
+		};
+		x.send(file);
+	});
+}
 
 /**
  * A POST answered as a stream, one JSON object a line (Myira's answers):

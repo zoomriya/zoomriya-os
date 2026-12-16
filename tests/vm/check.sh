@@ -185,7 +185,7 @@ check "the model service can't reach the internet" "0.0.0.0/0 ::/0" \
 }
 
 # The first setup on the box's screen (design §5), driven here as its page
-# drives it: through the agent, as box-desktopd's account, in zoomriya-box.
+# drives it: through the agent, as box-desktopd's account, in zoomriya-agent.
 ask() { setpriv --reuid=box-desktop --regid=box-desktop --init-groups "$agent" ask "$1" >/dev/null 2>&1; }
 # The screen's side of box-desktopd, by the box's own name: an answer's JSON.
 screen_side() {  # screen_side METHOD PATH [JSON]
@@ -256,8 +256,8 @@ box_desktop_checks
 box_desktop_checks() {
 check "Box Desktop on the box's screen" active "$(systemctl is-active box-desktop-screen.service)"
 check "no login prompt on tty1" inactive "$(systemctl is-active getty@tty1.service)"
-check "Box Desktop's account may ask the agent, read the certificates and use the sound" "audio zoomriya-box zoomriya-tls" \
-    "$(id -nG box-desktop | tr ' ' '\n' | grep -x -e audio -e zoomriya-box -e zoomriya-tls | sort | tr '\n' ' ' | sed 's/ $//')"
+check "Box Desktop's account may ask the agent, read the certificates and use the sound" "audio zoomriya-agent zoomriya-tls" \
+    "$(id -nG box-desktop | tr ' ' '\n' | grep -x -e audio -e zoomriya-agent -e zoomriya-tls | sort | tr '\n' ' ' | sed 's/ $//')"
 for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -u box-desktop -x wireplumber >/dev/null && break; sleep 2; done
 pgrep -u box-desktop -x pipewire >/dev/null && pass "PipeWire in Box Desktop's session" \
     || fail "PipeWire in Box Desktop's session" "not running"
@@ -436,7 +436,7 @@ else
 fi
 
 # The agent (design §7): its socket, who may connect, and status.
-check "agent's socket is root:zoomriya-box 660" "660 root zoomriya-box" "$(stat -c '%a %U %G' /run/zoomriya/agent.sock 2>&1)"
+check "agent's socket is root:zoomriya-agent 660" "660 root zoomriya-agent" "$(stat -c '%a %U %G' /run/zoomriya/agent.sock 2>&1)"
 setpriv --reuid=nobody --regid=nogroup --clear-groups "$agent" ask '{"op": "status"}' >/dev/null 2>&1 \
     && fail "others can't ask the agent" "nobody got an answer" || pass "others can't ask the agent"
 status=$("$agent" ask '{"op": "status", "by": "test"}')

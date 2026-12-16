@@ -243,7 +243,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 }
 .card { background: var(--panel); border-radius: 22px; padding: 32px 34px 26px; box-shadow: 0 0 0 1px var(--hairline), var(--shadow-window);
   display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 48px); overflow: auto; }
-.shade { position: fixed; inset: 0; background: rgba(10, 28, 46, 0.45); display: grid; place-items: center; z-index: 1000; padding: 24px; }
+.shade { position: fixed; inset: 0; background: rgba(10, 28, 46, 0.45); display: grid; place-items: center; z-index: 1000; padding: 24px;
+  /* One column as wide as the screen allows, so a card's max-width: 100% fits a phone. */
+  grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 480px) {
+  .shade { padding: 12px; }
+  .shade > .card, .shade > form.card { padding: 24px 20px 20px; }
+}
 .avatar { display: inline-grid; place-items: center; background: #0f766e; color: #ffffff; border-radius: 999px;
   width: 24px; height: 24px; font-size: 10px; font-weight: 600; flex: none; }
 .row-end { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
