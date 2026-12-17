@@ -14,7 +14,7 @@ if [ "$1" = configure ]; then
     chmod 0440 /etc/sudoers.d/zoomriya-admin
     deb-systemd-helper enable zoomriya-agent.socket zoomriya-maintenance.timer zoomriya-watch.timer \
         zoomriya-certificate.service zoomriya-certificate.timer \
-        zoomriya-ssh-apply.service zoomriya-internet-apply.service zoomriya-factory-apps.service >/dev/null || true
+        zoomriya-ssh-apply.service zoomriya-internet-apply.service zoomriya-factory-apps.service zoomriya-factory-bundle.service >/dev/null || true
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload
         systemctl restart zoomriya-agent.socket || true

@@ -7,6 +7,9 @@
 # --test: the installer carries the prototype's test image instead
 # (scripts/build-image.sh --test), as build/installer/zoomriya-installer-test.raw.
 # Never for a family.
+# --factory: the installer carries the factory image, the OS with the apps
+# (scripts/build-image.sh --factory-apps/--factory-bundle), as
+# build/installer/zoomriya-installer-factory.raw.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -18,6 +21,11 @@ if [ "${1:-}" = "--test" ]; then
     image=zoomriya-os-test
     output=zoomriya-installer-test
     build="scripts/build-image.sh --test"
+    shift
+elif [ "${1:-}" = "--factory" ]; then
+    image=zoomriya-os-factory
+    output=zoomriya-installer-factory
+    build="scripts/build-image.sh --factory-bundle DIR"
     shift
 fi
 if [ ! -f "$root/build/image/$image.raw" ]; then

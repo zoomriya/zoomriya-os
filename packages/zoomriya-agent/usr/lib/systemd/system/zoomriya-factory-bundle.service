@@ -1,0 +1,22 @@
+# The factory's bundle (scripts/build-image.sh --factory-bundle): a folder
+# the factory put in the data volume, whose install.sh puts the apps on at the
+# box's first start, until the apps come as .zapp packages (design §6.9). Run
+# once, as root, after the network, the databases and ZOOMRIYA ID; the bundle
+# is deleted when it succeeds, and tried again at the next start if it
+# doesn't. The OS names no app: it runs whatever install.sh the bundle has.
+[Unit]
+Description=ZOOMRIYA: install the factory's bundle
+ConditionPathExists=/data/zoomriya-factory-bundle/install.sh
+Wants=network-online.target postgresql.service
+After=network-online.target postgresql.service valkey-server.service zoomriya-id.service zoomriya-id-setup.service zoomriya-agent.socket
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /data/zoomriya-factory-bundle/install.sh
+ExecStartPost=/bin/rm -rf /data/zoomriya-factory-bundle
+TimeoutStartSec=infinity
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

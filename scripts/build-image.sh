@@ -11,6 +11,13 @@
 # through App Center and deletes it. The OS names no app: whatever packages
 # are in DIR. One file per app; the app it comes with (Family Hub) is inside.
 #
+# --factory-bundle DIR: until the apps come as .zapp packages, a folder with
+# an install.sh (zoomriya-apps' platform/factory/make-bundle.sh makes it),
+# put in the data volume at /data/zoomriya-factory-bundle, where
+# zoomriya-factory-bundle.service runs install.sh once at the first start,
+# as root, then deletes the folder. Also a factory image
+# (zoomriya-os-factory.raw); may be given with --factory-apps.
+#
 # --test: a prototype's test image, build/image/zoomriya-os-test.raw
 # (docs/model-faster.md §8.3, docs/real-box-test.md): zoomriya-bench, btop,
 # Ctrl+Alt+T for the terminal window as tester, grim (screenshots of the
@@ -21,17 +28,21 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 
-test=0 factory=
+test=0 factory= bundle=
 while [ $# -gt 0 ]; do
     case "$1" in
         --test) test=1; shift ;;
         --factory-apps)
             [ $# -ge 2 ] || { echo "--factory-apps needs the folder of .zapp packages" >&2; exit 2; }
             factory=$(cd "$2" && pwd); shift 2 ;;
+        --factory-bundle)
+            [ $# -ge 2 ] || { echo "--factory-bundle needs the bundle's folder" >&2; exit 2; }
+            bundle=$(cd "$2" && pwd); shift 2
+            [ -f "$bundle/install.sh" ] || { echo "$bundle has no install.sh" >&2; exit 2; } ;;
         *) break ;;
     esac
 done
-if [ -n "$factory" ] && [ "$test" = 1 ]; then
+if [ -n "$factory$bundle" ] && [ "$test" = 1 ]; then
     echo "A factory image is a family's image: not with --test" >&2
     exit 2
 fi
@@ -51,7 +62,25 @@ mkdir -p "$root/build/image" "$root/build/cache"
 factory_stage() {
     stage="$root/build/factory"
     rm -rf "$stage"
-    mkdir -p "$stage/tree/data/zoomriya-factory" "$stage/repart"
+    mkdir -p "$stage/tree/data" "$stage/repart"
+    cp "$root/mkosi/host/mkosi.repart/"*.conf "$stage/repart/"
+    if [ -n "$bundle" ]; then
+        # A hard-linked copy where it can be (the bundle is gigabytes).
+        cp -al "$bundle" "$stage/tree/data/zoomriya-factory-bundle" 2>/dev/null ||
+            cp -a "$bundle" "$stage/tree/data/zoomriya-factory-bundle"
+        cat >>"$stage/repart/20-system.conf" <<'CONF'
+# The factory's bundle (scripts/build-image.sh --factory-bundle): into @data.
+CopyFiles=/data/zoomriya-factory-bundle:/@data/zoomriya-factory-bundle
+ExcludeFilesTarget=/@/data/zoomriya-factory-bundle/
+CONF
+        # The system partition is at least 8 GB and doesn't grow to fit what
+        # is copied in: room for the bundle too, and 2 GB to spare.
+        gib=$(( ($(du -sk "$bundle" | cut -f1) + 1048575) / 1048576 + 10 ))
+        echo "SizeMinBytes=${gib}G" >>"$stage/repart/20-system.conf"
+        echo "build-image: the factory bundle from $bundle ($(du -sh "$bundle" | cut -f1)); system partition ${gib}G" >&2
+    fi
+    [ -n "$factory" ] || return 0
+    mkdir -p "$stage/tree/data/zoomriya-factory"
     keys="$root/packages/zoomriya-base/usr/share/zoomriya-base/app-keys"
     found=0
     for pkg in "$factory"/*.zapp; do
@@ -64,7 +93,6 @@ factory_stage() {
         found=$((found + 1))
     done
     [ "$found" -gt 0 ] || { echo "build-image: no .zapp packages in $factory" >&2; exit 1; }
-    cp "$root/mkosi/host/mkosi.repart/"*.conf "$stage/repart/"
     cat >>"$stage/repart/20-system.conf" <<'CONF'
 # The factory's apps (scripts/build-image.sh --factory-apps): into @data.
 CopyFiles=/data/zoomriya-factory:/@data/zoomriya-factory
@@ -92,7 +120,7 @@ if [ "$test" = 1 ]; then
 fi
 
 output=zoomriya-os
-if [ -n "$factory" ]; then
+if [ -n "$factory$bundle" ]; then
     output=zoomriya-os-factory
     factory_stage
     # The empty --repart-directory first: without it mkosi keeps its own
