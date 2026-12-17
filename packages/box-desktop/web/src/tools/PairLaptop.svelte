@@ -67,12 +67,12 @@
 		<p class="lead">{fill(_('{name} is paired. Choose Open ZOOMRIYA in the app on the laptop.'), { name: paired })}</p>
 		<div class="row-end"><button class="primary" onclick={finish}>{_('Done')}</button></div>
 	{:else if code}
-		<p class="lead">{_('In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code. The laptop must be on your home network.')}</p>
+		<p class="lead">{_('In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code.')}</p>
 		<div class="pair"><span class="value code selectable">{code}</span></div>
 		<p class="row-sub">{fill(_('This code works once, for {n} more minutes.'), { n: minutes })}</p>
 		<div class="row-end"><button onclick={finish}>{_('Cancel')}</button></div>
 	{:else}
-		<p class="lead">{_('Pair each laptop once, here at home. It needs the ZOOMRIYA app for Mac, Windows or Linux.')}</p>
+		<p class="lead">{_('Pair each laptop once, at home. It needs the ZOOMRIYA app.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input type="text" bind:value={name} placeholder={_("Whose laptop, like Anna's laptop")} aria-label={_("Whose laptop, like Anna's laptop")} autofocus />
 		{#if problem}<p class="error" role="alert">{problem}</p>{/if}
@@ -82,6 +82,6 @@
 
 <style>
 	.pair { display: flex; justify-content: center; }
-	.value { font-weight: 600; }
+	.value { font-weight: var(--zr-font-weight-semibold); }
 	.code { font-family: ui-monospace, Menlo, monospace; font-size: 26px; letter-spacing: 0.12em; }
 </style>

@@ -15,7 +15,7 @@
 </script>
 
 <div style:display="flex" style:flex-direction="column" style:gap="10px">
-	<p class="lead">{_('What the box reported in the last month. Choose what appears on the bell in Control Panel › Notifications.')}</p>
+	<p class="lead">{_('The last month. Choose what shows on the bell in Control Panel › Notifications.')}</p>
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if listed}
 		<div class="list">

@@ -35,12 +35,12 @@ msgstr "Mostrar contraseña"
 msgid "Close"
 msgstr "Cerrar"
 
-#: components/Switch.svelte:8
+#: components/Switch.svelte:8 lib/words.ts:246 tools/Restarts.svelte:69
 #, fuzzy
 msgid "Always on"
 msgstr "Siempre activo"
 
-#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/People.svelte:31
+#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/Network.svelte:133 tools/People.svelte:31
 #, fuzzy
 msgid "Off"
 msgstr "Desactivado"
@@ -264,7 +264,7 @@ msgstr "Teclado y ratón"
 msgid "Language & Region"
 msgstr "Idioma y región"
 
-#: lib/desk.svelte.ts:43
+#: lib/desk.svelte.ts:43 tools/Time.svelte:44
 #, fuzzy
 msgid "Date and time"
 msgstr "Fecha y hora"
@@ -288,7 +288,7 @@ msgstr "Seguridad"
 msgid "Sign-in codes"
 msgstr ""
 
-#: lib/desk.svelte.ts:44 pages/Widgets.svelte:22 tools/Access.svelte:101
+#: lib/desk.svelte.ts:44 lib/words.ts:305 pages/Widgets.svelte:22 tools/Access.svelte:101
 #, fuzzy
 msgid "Advanced access"
 msgstr "Acceso avanzado"
@@ -387,32 +387,32 @@ msgstr "Actividad de la familia"
 msgid "System log"
 msgstr "Registro del sistema"
 
-#: lib/desk.svelte.ts:730
+#: lib/desk.svelte.ts:734
 #, fuzzy
 msgid "Restart the box?"
 msgstr "¿Reiniciar la Box?"
 
-#: lib/desk.svelte.ts:731
+#: lib/desk.svelte.ts:735
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "Todo se detiene uno o dos minutos y luego arranca de nuevo."
 
-#: lib/desk.svelte.ts:732 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:736 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "Reinicio"
 
-#: lib/desk.svelte.ts:744
+#: lib/desk.svelte.ts:748
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "¿Apagar la Box?"
 
-#: lib/desk.svelte.ts:745
+#: lib/desk.svelte.ts:749
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "Todas las apps se detienen y las copias se pausan hasta que alguien pulse el botón de encendido."
 
-#: lib/desk.svelte.ts:746
+#: lib/desk.svelte.ts:750 lib/words.ts:276 tools/Restarts.svelte:73
 #, fuzzy
 msgid "Shut down"
 msgstr "Apagar"
@@ -711,14 +711,14 @@ msgstr "contacto soporte ayuda ticket número de serie teléfono correo"
 msgid "help questions faq how to troubleshoot problem"
 msgstr "ayuda preguntas faq cómo solucionar problema"
 
-#: lib/words.ts:197 tools/Network.svelte:141
+#: lib/words.ts:197 pages/Setup.svelte:320 pages/Setup.svelte:375 tools/Network.svelte:141
 #, fuzzy
-msgid "IP Address Assignment Method"
-msgstr "Asignación de dirección IP"
+msgid "Address"
+msgstr "Dirección"
 
 #: lib/words.ts:198 tools/Network.svelte:132
 #, fuzzy
-msgid "Wi-Fi (Wireless Network)"
+msgid "Wi-Fi"
 msgstr "Wi-Fi (red inalámbrica)"
 
 #: lib/words.ts:199 tools/Devices.svelte:58
@@ -753,12 +753,12 @@ msgstr "Orientación"
 
 #: lib/words.ts:206 tools/Display.svelte:170 tools/Display.svelte:172
 #, fuzzy
-msgid "Screen Update Rate"
+msgid "Refresh rate"
 msgstr "Frecuencia de actualización"
 
 #: lib/words.ts:207 tools/Display.svelte:176 tools/Display.svelte:179
 #, fuzzy
-msgid "Text & UI Scaling"
+msgid "Text size"
 msgstr "Escala"
 
 #: lib/words.ts:208 tools/Appearance.svelte:25 tools/Appearance.svelte:27
@@ -768,7 +768,7 @@ msgstr "Estilo"
 
 #: lib/words.ts:209 tools/Appearance.svelte:42 tools/Appearance.svelte:44
 #, fuzzy
-msgid "Accent Colour"
+msgid "Accent colour"
 msgstr "Color de acento"
 
 #: lib/words.ts:210 tools/Appearance.svelte:56 tools/Appearance.svelte:61
@@ -778,52 +778,42 @@ msgstr "Fondo"
 
 #: lib/words.ts:211 tools/Appearance.svelte:58
 #, fuzzy
-msgid "Add Picture"
+msgid "Add picture"
 msgstr "Añadir imagen"
 
-#: lib/words.ts:212 tools/Sound.svelte:71 tools/Sound.svelte:73
+#: lib/words.ts:212 lib/words.ts:214 tools/Sound.svelte:71 tools/Sound.svelte:73 tools/Sound.svelte:82 tools/Sound.svelte:83
 #, fuzzy
-msgid "Output Device"
+msgid "Device"
 msgstr "Dispositivo de salida"
 
-#: lib/words.ts:213 tools/Sound.svelte:77
+#: lib/words.ts:213 lib/words.ts:215 tools/Sound.svelte:77 tools/Sound.svelte:85
 #, fuzzy
-msgid "Output Volume"
+msgid "Volume"
 msgstr "Volumen de salida"
-
-#: lib/words.ts:214 tools/Sound.svelte:82 tools/Sound.svelte:83
-#, fuzzy
-msgid "Input Device"
-msgstr "Dispositivo de entrada"
-
-#: lib/words.ts:215 tools/Sound.svelte:85
-#, fuzzy
-msgid "Input Volume"
-msgstr "Volumen de entrada"
 
 #: lib/words.ts:216 tools/Sound.svelte:88
 #, fuzzy
-msgid "Input Level"
+msgid "Level"
 msgstr "Nivel de entrada"
 
 #: lib/words.ts:217 tools/Keyboard.svelte:49 tools/Keyboard.svelte:50
 #, fuzzy
-msgid "Input Layout"
+msgid "Keyboard layout"
 msgstr "Distribución del teclado"
 
 #: lib/words.ts:218 tools/Keyboard.svelte:54
 #, fuzzy
-msgid "Primary click side"
+msgid "Main button"
 msgstr "Botón principal"
 
 #: lib/words.ts:219 tools/Keyboard.svelte:60
 #, fuzzy
-msgid "Cursor Speed"
+msgid "Pointer speed"
 msgstr "Velocidad del cursor"
 
 #: lib/words.ts:220 tools/Keyboard.svelte:66 tools/Keyboard.svelte:67
 #, fuzzy
-msgid "Dynamic Cursor Acceleration"
+msgid "Pointer acceleration"
 msgstr "Aceleración del cursor"
 
 #: lib/words.ts:221 tools/Keyboard.svelte:70
@@ -838,27 +828,27 @@ msgstr "Idioma"
 
 #: lib/words.ts:223 tools/Language.svelte:109 tools/Language.svelte:111
 #, fuzzy
-msgid "Country or Region"
+msgid "Country or region"
 msgstr "País o región"
 
 #: lib/words.ts:224 tools/Language.svelte:116 tools/Language.svelte:118
 #, fuzzy
-msgid "State or Province"
+msgid "State or province"
 msgstr "Estado o provincia"
 
-#: lib/words.ts:225 tools/Time.svelte:48 tools/Time.svelte:49
+#: lib/words.ts:225 pages/Setup.svelte:17 pages/Setup.svelte:324 pages/Setup.svelte:433 tools/Time.svelte:48 tools/Time.svelte:49
 #, fuzzy
-msgid "Time Zone"
+msgid "Time zone"
 msgstr "Zona horaria"
 
 #: lib/words.ts:226 tools/Time.svelte:45
 #, fuzzy
-msgid "Current Time"
+msgid "Current time"
 msgstr "Hora actual"
 
 #: lib/words.ts:227 tools/Time.svelte:51
 #, fuzzy
-msgid "Time Sync"
+msgid "Set automatically"
 msgstr "Sincronización de la hora"
 
 #: lib/words.ts:228 tools/AddPerson.svelte:56 tools/People.svelte:59
@@ -878,7 +868,7 @@ msgstr "Hacer admin"
 
 #: lib/words.ts:231 tools/Notifications.svelte:21
 #, fuzzy
-msgid "Show Notifications For"
+msgid "Show notifications for"
 msgstr "Mostrar notificaciones de"
 
 #: lib/words.ts:232 tools/Security.svelte:122
@@ -893,27 +883,27 @@ msgstr "Arranque seguro"
 
 #: lib/words.ts:234 tools/Security.svelte:123
 #, fuzzy
-msgid "AppArmor"
+msgid "App protection"
 msgstr "AppArmor"
 
-#: lib/words.ts:235 tools/Security.svelte:119
+#: lib/words.ts:235 lib/words.ts:258 pages/Widgets.svelte:19 tools/About.svelte:31 tools/Contact.svelte:37 tools/Security.svelte:119
 #, fuzzy
-msgid "Security Updates"
-msgstr "Actualizaciones de seguridad"
+msgid "Security fixes"
+msgstr "Correcciones de seguridad"
 
 #: lib/words.ts:236 tools/Security.svelte:151
 #, fuzzy
-msgid "Last System Scan"
+msgid "Last check"
 msgstr "Último análisis del sistema"
 
 #: lib/words.ts:237 tools/Security.svelte:154
 #, fuzzy
-msgid "Allowed Inbound Connections"
+msgid "Allowed in"
 msgstr "Conexiones entrantes permitidas"
 
 #: lib/words.ts:238 tools/Security.svelte:165
 #, fuzzy
-msgid "Outbound Internet Connections"
+msgid "Sent out"
 msgstr "Conexiones salientes a internet"
 
 #: lib/words.ts:239 tools/SignInCodes.svelte:71
@@ -945,13 +935,8 @@ msgstr ""
 
 #: lib/words.ts:245 tools/Restarts.svelte:60 tools/Restarts.svelte:62
 #, fuzzy
-msgid "Maintenance Hour"
+msgid "Maintenance hour"
 msgstr "Hora de mantenimiento"
-
-#: lib/words.ts:246 tools/Restarts.svelte:69
-#, fuzzy
-msgid "Always On"
-msgstr "Siempre encendida"
 
 #: lib/words.ts:247 tools/Restarts.svelte:72
 #, fuzzy
@@ -965,17 +950,17 @@ msgstr "Puntos de restauración"
 
 #: lib/words.ts:249 tools/Restore.svelte:83
 #, fuzzy
-msgid "Updates on Hold"
+msgid "Updates on hold"
 msgstr "Actualizaciones en espera"
 
 #: lib/words.ts:250 tools/Restore.svelte:93
 #, fuzzy
-msgid "System Reset"
+msgid "System reset"
 msgstr "Restablecer el sistema"
 
 #: lib/words.ts:251 tools/Restore.svelte:99
 #, fuzzy
-msgid "Factory Reset"
+msgid "Factory reset"
 msgstr "Valores de fábrica"
 
 #: lib/words.ts:252 tools/Restore.svelte:65 tools/Restore.svelte:98 tools/Restore.svelte:100
@@ -998,20 +983,15 @@ msgstr "Abrir en el móvil"
 msgid "Model"
 msgstr "Modelo"
 
-#: lib/words.ts:256 tools/About.svelte:29
+#: lib/words.ts:256 lib/words.ts:270 tools/About.svelte:29 tools/Contact.svelte:16
 #, fuzzy
-msgid "Serial Number"
+msgid "Serial number"
 msgstr "Número de serie"
 
 #: lib/words.ts:257 tools/About.svelte:30
 #, fuzzy
-msgid "Operating System"
+msgid "System"
 msgstr "Sistema operativo"
-
-#: lib/words.ts:258 tools/About.svelte:31 tools/Contact.svelte:37
-#, fuzzy
-msgid "Security updates"
-msgstr "Actualizaciones de seguridad"
 
 #: lib/words.ts:259 pages/Widgets.svelte:114 tools/StorageOverview.svelte:52
 #, fuzzy
@@ -1066,11 +1046,6 @@ msgstr "Guardar en una memoria USB"
 msgid "Contact ZOOMRIYA support"
 msgstr "Contactar con el soporte de ZOOMRIYA"
 
-#: lib/words.ts:270 tools/Contact.svelte:16
-#, fuzzy
-msgid "Serial number"
-msgstr "Número de serie"
-
 #: lib/words.ts:275 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Restart the box"
@@ -1080,11 +1055,6 @@ msgstr "Reiniciar la Box"
 #, fuzzy
 msgid "reboot"
 msgstr "reiniciar"
-
-#: lib/words.ts:276 tools/Restarts.svelte:73
-#, fuzzy
-msgid "Shut down system"
-msgstr "Apagar"
 
 #: lib/words.ts:276
 #, fuzzy
@@ -1223,12 +1193,12 @@ msgstr "Cada cambio, con quién y cuándo."
 
 #: lib/words.ts:298
 #, fuzzy
-msgid "Drive Health"
+msgid "Drive health"
 msgstr "Estado de los discos"
 
 #: lib/words.ts:298
 #, fuzzy
-msgid "When to check or replace, and when healthy."
+msgid "When a drive needs checking or replacing."
 msgstr "Cuándo revisar o cambiar, y cuándo está bien."
 
 #: lib/words.ts:299
@@ -1243,48 +1213,42 @@ msgstr "Cuando se instalan correcciones de seguridad."
 
 #: lib/words.ts:300
 #, fuzzy
-msgid "Auto-restart schedule for updates and restores."
+msgid "When the box restarts by itself."
 msgstr "Reinicios automáticos previstos para actualizaciones y restauraciones."
 
 #: lib/words.ts:301
 #, fuzzy
-msgid "Library Check"
+msgid "Library check"
 msgstr "Comprobación de la biblioteca"
 
 #: lib/words.ts:301
 #, fuzzy
-msgid "Library scan completion time and results."
+msgid "When a check ends, and what it found."
 msgstr "Fin del análisis de la biblioteca y resultados."
 
 #: lib/words.ts:302
 #, fuzzy
-msgid "Network settings weren't kept and were rolled back."
+msgid "When network settings are undone."
 msgstr "Ajustes de red no conservados y revertidos."
 
-#: lib/words.ts:303 tools/Security.svelte:143
-#, fuzzy
-msgid "Secure Connections"
-msgstr "Conexiones seguras"
+#: lib/words.ts:303 tools/RemoteAccess.svelte:147 tools/Security.svelte:143
+msgid "Certificate"
+msgstr ""
 
 #: lib/words.ts:303
 #, fuzzy
-msgid "When the box's certificate can't be made or renewed, or is running out."
+msgid "When the box's certificate has a problem."
 msgstr "Cuando el certificado de la Box no se puede crear o renovar, o va a caducar."
 
 #: lib/words.ts:304
 #, fuzzy
-msgid "Admin Sign-in"
+msgid "Admin sign-in"
 msgstr "Acceso de admin"
 
 #: lib/words.ts:304
 #, fuzzy
-msgid "When an admin is let back in at the box with the setup code, or a wrong code is typed."
+msgid "When the setup code lets an admin back in, or is typed wrong."
 msgstr "Cuando un admin recupera el acceso en la Box con el código de configuración, o se escribe un código incorrecto."
-
-#: lib/words.ts:305
-#, fuzzy
-msgid "Advanced Access"
-msgstr "Acceso avanzado"
 
 #: lib/words.ts:305
 #, fuzzy
@@ -1372,184 +1336,179 @@ msgstr "Medusas"
 
 #: lib/words.ts:330
 #, fuzzy
-msgid "Hills"
-msgstr "Colinas"
-
-#: lib/words.ts:331
-#, fuzzy
 msgid "Lakeside"
 msgstr "Junto al lago"
 
-#: lib/words.ts:335
+#: lib/words.ts:334
 #, fuzzy
 msgid "Night"
 msgstr "Noche"
 
-#: lib/words.ts:336
+#: lib/words.ts:335
 #, fuzzy
 msgid "Ocean"
 msgstr "Océano"
 
-#: lib/words.ts:337
+#: lib/words.ts:336
 #, fuzzy
 msgid "Forest"
 msgstr "Bosque"
 
-#: lib/words.ts:338
+#: lib/words.ts:337
 #, fuzzy
 msgid "Plum"
 msgstr "Ciruela"
 
-#: lib/words.ts:339
+#: lib/words.ts:338
 #, fuzzy
 msgid "Graphite"
 msgstr "Grafito"
 
-#: lib/words.ts:347
+#: lib/words.ts:346
 #, fuzzy
 msgid "Sign-in"
 msgstr "Inicio de sesión"
 
-#: lib/words.ts:348
+#: lib/words.ts:347
 #, fuzzy
 msgid "Wrong try"
 msgstr "Intento fallido"
 
-#: lib/words.ts:349
+#: lib/words.ts:348
 #, fuzzy
 msgid "Second step"
 msgstr "Segundo paso"
 
-#: lib/words.ts:350 pages/Lock.svelte:45 pages/SignIn.svelte:177 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
+#: lib/words.ts:349 pages/Lock.svelte:45 pages/SignIn.svelte:177 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
 #, fuzzy
 msgid "Password"
 msgstr "Contraseña"
 
-#: lib/words.ts:351 tools/EditPerson.svelte:109 tools/EditPerson.svelte:117
+#: lib/words.ts:350 tools/EditPerson.svelte:109 tools/EditPerson.svelte:117
 #, fuzzy
 msgid "Account"
 msgstr "Cuenta"
 
-#: lib/words.ts:352
+#: lib/words.ts:351
 #, fuzzy
 msgid "AI key"
 msgstr "Clave de IA"
 
-#: lib/words.ts:353
+#: lib/words.ts:352
 #, fuzzy
 msgid "New device"
 msgstr "Dispositivo nuevo"
 
-#: lib/words.ts:354
+#: lib/words.ts:353
 #, fuzzy
 msgid "Share link"
 msgstr "Enlace para compartir"
 
-#: lib/words.ts:355
+#: lib/words.ts:354
 #, fuzzy
 msgid "Setting"
 msgstr "Ajuste"
 
-#: lib/words.ts:358
+#: lib/words.ts:357
 #, fuzzy
 msgid "Errors"
 msgstr "Errores"
 
-#: lib/words.ts:358
+#: lib/words.ts:357
 #, fuzzy
 msgid "Warnings and errors"
 msgstr "Avisos y errores"
 
-#: lib/words.ts:358 tools/Logs.svelte:54
+#: lib/words.ts:357 tools/Logs.svelte:54
 #, fuzzy
 msgid "Everything"
 msgstr "Todo"
 
-#: lib/words.ts:359
+#: lib/words.ts:358
 #, fuzzy
 msgid "Healthy"
 msgstr "En buen estado"
 
-#: lib/words.ts:359
+#: lib/words.ts:358
 #, fuzzy
 msgid "Needs checking"
 msgstr "Necesita revisión"
 
-#: lib/words.ts:359
+#: lib/words.ts:358
 #, fuzzy
 msgid "Failing"
 msgstr "Con fallos"
 
-#: lib/words.ts:362 lib/words.ts:363 tools/RemoteAccess.svelte:134
+#: lib/words.ts:361 lib/words.ts:362 tools/RemoteAccess.svelte:134
 #, fuzzy
 msgid "Starting"
 msgstr "Empezando"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Copying from the USB stick"
 msgstr "Copiando desde la memoria USB"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 msgid "Copying it"
 msgstr ""
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Checking it's a ZOOMRIYA app"
 msgstr "Comprobando que es una app de ZOOMRIYA"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Adding it to the box"
 msgstr "Añadiéndola a la caja"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Starting it"
 msgstr "Iniciándola"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Not a ZOOMRIYA app."
 msgstr "No es una app de ZOOMRIYA."
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Can't be read."
 msgstr "No se puede leer."
 
-#: lib/words.ts:363
+#: lib/words.ts:362
 #, fuzzy
 msgid "Running"
 msgstr "En marcha"
 
-#: lib/words.ts:363
+#: lib/words.ts:362
 #, fuzzy
 msgid "Stopped"
 msgstr "Detenida"
 
-#: lib/words.ts:363
+#: lib/words.ts:362
 #, fuzzy
 msgid "Not working"
 msgstr "No funciona"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Landscape"
 msgstr "Horizontal"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Portrait, turned right"
 msgstr "Vertical, girada a la derecha"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Portrait, turned left"
 msgstr "Vertical, girada a la izquierda"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Landscape, upside down"
 msgstr "Horizontal, al revés"
@@ -1610,7 +1569,8 @@ msgid "Search"
 msgstr "Buscar"
 
 #: pages/MyiraPanel.svelte:18
-msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more."
+#, fuzzy
+msgid "I can help with the box. With the apps installed, I can do much more."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:19
@@ -1626,7 +1586,8 @@ msgid "Nothing was changed."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:22
-msgid "That asks for your password again, so it's done in its own place. Here it is."
+#, fuzzy
+msgid "This needs your password, so it opens on its own page."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:23
@@ -1745,11 +1706,6 @@ msgstr "Región"
 msgid "Town"
 msgstr ""
 
-#: pages/Setup.svelte:17 pages/Setup.svelte:324 pages/Setup.svelte:433
-#, fuzzy
-msgid "Time zone"
-msgstr "Zona horaria"
-
 #: pages/Setup.svelte:17 pages/Setup.svelte:318 tools/EditPerson.svelte:90 tools/EditPerson.svelte:98 tools/People.svelte:28
 #, fuzzy
 msgid "Admin"
@@ -1817,11 +1773,6 @@ msgstr "La hora allí: {time}"
 msgid "Box's name"
 msgstr "Nombre de la Box"
 
-#: pages/Setup.svelte:320 pages/Setup.svelte:375
-#, fuzzy
-msgid "Address"
-msgstr "Dirección"
-
 #: pages/Setup.svelte:320 pages/TopBar.svelte:135 pages/TopBar.svelte:135 tools/Network.svelte:115
 #, fuzzy
 msgid "Not connected"
@@ -1864,7 +1815,7 @@ msgstr "Conecta la Box"
 
 #: pages/Setup.svelte:364
 #, fuzzy
-msgid "Checking the box's network port…"
+msgid "Looking for the network port…"
 msgstr "Comprobando el puerto de red de la Box…"
 
 #: pages/Setup.svelte:366
@@ -1874,7 +1825,7 @@ msgstr "No se encontró ningún puerto Ethernet utilizable."
 
 #: pages/Setup.svelte:368
 #, fuzzy
-msgid "Connect the box to your router with a network cable. Setup continues once it's plugged in."
+msgid "Plug a network cable from the box into your router."
 msgstr "Conecta la Box a tu router con un cable de red. La configuración sigue cuando esté conectada."
 
 #: pages/Setup.svelte:369
@@ -1907,19 +1858,19 @@ msgstr "Ninguno"
 msgid "Name servers"
 msgstr "Servidores de nombres"
 
-#: pages/Setup.svelte:378
+#: pages/Setup.svelte:378 tools/Network.svelte:118 tools/Network.svelte:139 tools/Network.svelte:139
 #, fuzzy
 msgid "Settings"
 msgstr "Ajustes"
 
 #: pages/Setup.svelte:378
 #, fuzzy
-msgid "Static address"
+msgid "Fixed address"
 msgstr "Dirección estática"
 
 #: pages/Setup.svelte:378
 #, fuzzy
-msgid "From the router (DHCP)"
+msgid "From the router"
 msgstr "Del router (DHCP)"
 
 #: pages/Setup.svelte:379
@@ -1939,12 +1890,12 @@ msgstr "Internet: conectado."
 
 #: pages/Setup.svelte:382
 #, fuzzy
-msgid "No internet. You can continue; updates and the clock catch up once online."
+msgid "No internet yet. You can go on; the box catches up once online."
 msgstr "Sin internet. Puedes continuar; las actualizaciones y la hora se pondrán al día al conectarse."
 
 #: pages/Setup.svelte:384
 #, fuzzy
-msgid "Use a static address instead of the router's"
+msgid "Use a fixed address"
 msgstr "Usar una dirección estática en lugar de la del router"
 
 #: pages/Setup.svelte:387 tools/Network.svelte:146
@@ -1969,7 +1920,7 @@ msgstr "¿Qué país o región?"
 
 #: pages/Setup.svelte:397
 #, fuzzy
-msgid "Where the box is. Sets the time zones shown first."
+msgid "Where the box is."
 msgstr "Dónde está la Box. Define qué zonas horarias se muestran primero."
 
 #: pages/Setup.svelte:399 pages/Setup.svelte:399
@@ -1992,7 +1943,8 @@ msgid "Which town?"
 msgstr ""
 
 #: pages/Setup.svelte:416
-msgid "For the weather on the box: the forecast and weather alerts for your town."
+#, fuzzy
+msgid "For the weather and weather alerts."
 msgstr ""
 
 #: pages/Setup.svelte:418 pages/Setup.svelte:418 pages/Setup.svelte:431 pages/Setup.svelte:431 tools/Language.svelte:124
@@ -2001,7 +1953,8 @@ msgid "Search, for example Toronto"
 msgstr "Buscar, por ejemplo Toronto"
 
 #: pages/Setup.svelte:425
-msgid "Weather is on: only the town's location goes to {service}, never anyone's name. Switch it off in Control Panel › Security › Internet Access."
+#, fuzzy
+msgid "Only the town goes to {service}, never a name. Turn weather off in Control Panel › Security."
 msgstr ""
 
 #: pages/Setup.svelte:426 pages/WeatherMenu.svelte:88 tools/Language.svelte:132
@@ -2015,12 +1968,12 @@ msgstr "¿Qué zona horaria?"
 
 #: pages/Setup.svelte:429
 #, fuzzy
-msgid "Time zones in {region}. Used by the box's clock, maintenance hour and apps."
+msgid "Time zones in {region}."
 msgstr "Zonas horarias de {region}. Las usan el reloj de la Box, su hora de mantenimiento y las apps."
 
 #: pages/Setup.svelte:430
 #, fuzzy
-msgid "Used by the box's clock, maintenance hour and apps."
+msgid "For the box's clock and apps."
 msgstr "La usan el reloj de la Box, su hora de mantenimiento y las apps."
 
 #: pages/Setup.svelte:432
@@ -2035,7 +1988,7 @@ msgstr "El administrador de la Box"
 
 #: pages/Setup.svelte:441
 #, fuzzy
-msgid "Your ZOOMRIYA ID signs in to the box and every ZOOMRIYA app. There's no other way in, so keep the password safe."
+msgid "This ZOOMRIYA ID signs in to the box and every app. Keep the password safe."
 msgstr "Tu ZOOMRIYA ID inicia sesión en la Box y en cada app de ZOOMRIYA. No hay otra forma de entrar, así que guarda bien la contraseña."
 
 #: pages/Setup.svelte:442 pages/SignIn.svelte:175 pages/SignIn.svelte:175 tools/OwnName.svelte:76
@@ -2064,7 +2017,8 @@ msgid "Your box is ready"
 msgstr "Tu Box está lista"
 
 #: pages/Setup.svelte:456
-msgid "Press Finish. From now on, sign in with the admin's username and password. To start over, use Erase everything."
+#, fuzzy
+msgid "Press Finish, then sign in with the admin's username and password."
 msgstr ""
 
 #: pages/Setup.svelte:460
@@ -2074,7 +2028,7 @@ msgstr "El código de configuración de tu Box"
 
 #: pages/Setup.svelte:462
 #, fuzzy
-msgid "Write it down and keep it with the box's papers, not on the box. You need it if an admin can't sign in, and to erase the box. It's shown only now."
+msgid "Write it down and keep it with the box's papers. You need it if an admin can't sign in. It is shown only now."
 msgstr "Anótalo y guárdalo con los papeles de la Box, no en la Box. Lo necesitas si un admin no puede entrar y para borrar la Box. Solo se muestra ahora."
 
 #: pages/Setup.svelte:463
@@ -2104,7 +2058,7 @@ msgstr "Configura la caja en su pantalla"
 
 #: pages/SetupElsewhere.svelte:14
 #, fuzzy
-msgid "Plug a screen and a keyboard into the box and follow the steps there. Box Desktop opens here once the box is set up."
+msgid "Plug a screen and keyboard into the box and follow the steps there."
 msgstr "Conecta una pantalla y un teclado a la caja y sigue los pasos. Después, Box Desktop se abrirá aquí."
 
 #: pages/SetupElsewhere.svelte:15 tools/SaveBundle.svelte:50
@@ -2137,7 +2091,8 @@ msgid "Type the setup code and the admin's username."
 msgstr "Escribe el código de configuración y el usuario del admin."
 
 #: pages/SignIn.svelte:157
-msgid "{name} has a new password. Sign in with it. Sign-in codes by email are off; turn them on again in Control Panel if you like."
+#, fuzzy
+msgid "{name} has a new password. Sign in with it. Email codes are off for now."
 msgstr ""
 
 #: pages/SignIn.svelte:173
@@ -2173,7 +2128,8 @@ msgid "Send a new code"
 msgstr ""
 
 #: pages/SignIn.svelte:194
-msgid "Forgot the password, or can't get to your email? Type the box's setup code: it's on the sticker, or the one you wrote down at the first setup. The admin gets a new password, and their sign-in codes by email are turned off."
+#, fuzzy
+msgid "Forgot the password or lost your email? Type the box's setup code from the sticker. The admin gets a new password."
 msgstr ""
 
 #: pages/SignIn.svelte:198 pages/SignIn.svelte:198
@@ -2196,7 +2152,7 @@ msgstr "¿No puedes entrar?"
 msgid "Checking the library · {percent}%"
 msgstr "Comprobando la biblioteca · {percent} %"
 
-#: pages/TopBar.svelte:35
+#: pages/TopBar.svelte:35 tools/Restarts.svelte:26
 #, fuzzy
 msgid "Restart needed"
 msgstr "Reinicio necesario"
@@ -2241,7 +2197,7 @@ msgstr "Altavoces"
 msgid "Sound settings"
 msgstr "Ajustes de sonido"
 
-#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:152 tools/Network.svelte:115
+#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:152 tools/Network.svelte:104 tools/Network.svelte:115
 #, fuzzy
 msgid "Connected"
 msgstr "Conectado"
@@ -2291,11 +2247,6 @@ msgstr "{n} por revisar"
 #, fuzzy
 msgid "All healthy"
 msgstr "Todos bien"
-
-#: pages/Widgets.svelte:19
-#, fuzzy
-msgid "Security fixes"
-msgstr "Correcciones de seguridad"
 
 #: pages/Widgets.svelte:21
 #, fuzzy
@@ -2349,7 +2300,7 @@ msgstr "El disco de la Box"
 
 #: pages/Widgets.svelte:114
 #, fuzzy
-msgid "Library drives mirrored"
+msgid "Library mirrored"
 msgstr "Discos de la biblioteca en espejo"
 
 #: pages/Widgets.svelte:128 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39 tools/Temperature.svelte:21 tools/Temperature.svelte:21
@@ -2377,7 +2328,7 @@ msgstr "Subida"
 msgid "Connected · {speed}"
 msgstr "Conectado · {speed}"
 
-#: pages/Widgets.svelte:152
+#: pages/Widgets.svelte:152 tools/Network.svelte:104
 #, fuzzy
 msgid "Cable unplugged"
 msgstr "Cable desconectado"
@@ -2444,7 +2395,7 @@ msgstr "{used} de {total} en uso"
 
 #: tools/About.svelte:34
 #, fuzzy
-msgid "Disk Capacity"
+msgid "Disk"
 msgstr "Capacidad de los discos"
 
 #: tools/About.svelte:35 tools/Resources.svelte:67
@@ -2454,22 +2405,22 @@ msgstr "Sin sensor"
 
 #: tools/About.svelte:36
 #, fuzzy
-msgid "Running For"
+msgid "Running for"
 msgstr "Encendida desde hace"
 
 #: tools/About.svelte:39
 #, fuzzy
-msgid "System Release"
+msgid "Release"
 msgstr "Versión del sistema"
 
 #: tools/About.svelte:39
 #, fuzzy
-msgid "Base Package"
+msgid "Base"
 msgstr "Paquete base"
 
 #: tools/About.svelte:40
 #, fuzzy
-msgid "Factory Image"
+msgid "Factory image"
 msgstr "Imagen de fábrica"
 
 #: tools/About.svelte:40
@@ -2658,7 +2609,7 @@ msgstr ""
 
 #: tools/Activity.svelte:31
 #, fuzzy
-msgid "Who signed in to Family Hub and the apps, new devices, share links and changes to the family's accounts, for the last 90 days. The box's own sign-ins and admin actions are in their own sections."
+msgid "Sign-ins, new devices, share links and account changes in the apps, for 90 days."
 msgstr "Quién entró en Family Hub y las apps, dispositivos nuevos, enlaces para compartir y cambios en las cuentas de la familia, de los últimos 90 días. Los inicios de sesión y acciones de admin de la Box tienen sus propias secciones."
 
 #: tools/Activity.svelte:35
@@ -2753,7 +2704,7 @@ msgstr "Añadir una imagen"
 
 #: tools/AddPicture.svelte:58
 #, fuzzy
-msgid "JPEG or PNG pictures on a USB stick, in its top folder or a folder in it. Nothing on the stick is changed."
+msgid "JPEG or PNG pictures on a USB stick. Nothing on it is changed."
 msgstr "Imágenes JPEG o PNG en una memoria USB, en su carpeta principal o en una carpeta dentro. No se cambia nada en la memoria."
 
 #: tools/AddPicture.svelte:62 tools/Backups.svelte:186 tools/RestoreBackup.svelte:113
@@ -2773,7 +2724,7 @@ msgstr "Para botones, interruptores y lo seleccionado."
 
 #: tools/Appearance.svelte:56
 #, fuzzy
-msgid "The box's, for everyone: the sign-in screen, the desktop and the lock screen."
+msgid "For everyone: sign-in, desktop and lock screen."
 msgstr "Es de la caja, para todos: inicio de sesión, escritorio y pantalla bloqueada."
 
 #: tools/AppsFile.svelte:46
@@ -2792,7 +2743,8 @@ msgid "Install"
 msgstr "Instalar"
 
 #: tools/AppsFile.svelte:63
-msgid "Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install."
+#, fuzzy
+msgid "Choose an app file (.zapp). Only ZOOMRIYA apps install."
 msgstr ""
 
 #: tools/AppsFile.svelte:65
@@ -2800,7 +2752,8 @@ msgid "On a phone or computer"
 msgstr ""
 
 #: tools/AppsFile.svelte:65
-msgid "The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app."
+#, fuzzy
+msgid "Add apps from Box Desktop on a phone or computer."
 msgstr ""
 
 #: tools/AppsFile.svelte:69
@@ -2895,7 +2848,7 @@ msgstr "Aún no hay apps"
 
 #: tools/AppsInstalled.svelte:104
 #, fuzzy
-msgid "Add ZOOMRIYA apps from a USB stick."
+msgid "Add apps from App Center."
 msgstr "Añade apps de ZOOMRIYA desde una memoria USB."
 
 #: tools/BackupKey.svelte:12
@@ -2903,7 +2856,8 @@ msgid "ZOOMRIYA backup key"
 msgstr ""
 
 #: tools/BackupKey.svelte:13
-msgid "Keep this with your important papers, away from the backup drive. It opens the backups: with it, a new box brings everything back."
+#, fuzzy
+msgid "Keep it with your papers, away from the backup drive. A new box needs it to bring everything back."
 msgstr ""
 
 #: tools/BackupKey.svelte:34
@@ -2911,7 +2865,8 @@ msgid "Your backup key"
 msgstr ""
 
 #: tools/BackupKey.svelte:35
-msgid "Print it or write it down, and keep it away from the drive. Bringing a backup back always needs it. The box keeps it too, so you can show it again here."
+#, fuzzy
+msgid "Print it or write it down. Keep it away from the drive. You can show it here again."
 msgstr ""
 
 #: tools/BackupKey.svelte:38
@@ -2931,11 +2886,13 @@ msgid "Back up to {drive}?"
 msgstr ""
 
 #: tools/Backups.svelte:74
-msgid "Its backups stay. The box makes its backup key next: print it or write it down."
+#, fuzzy
+msgid "Its backups stay. Next, print or write down the backup key."
 msgstr ""
 
 #: tools/Backups.svelte:75
-msgid "Nothing on the drive is erased. The box makes its backup key next: print it or write it down."
+#, fuzzy
+msgid "Nothing on it is erased. Next, print or write down the backup key."
 msgstr ""
 
 #: tools/Backups.svelte:76
@@ -2947,7 +2904,8 @@ msgid "Show the backup key?"
 msgstr ""
 
 #: tools/Backups.svelte:88
-msgid "Anyone with the key and the drive can open the backups. Show it only where no one else is looking."
+#, fuzzy
+msgid "The key and the drive open the backups. Show it only in private."
 msgstr ""
 
 #: tools/Backups.svelte:89 tools/Backups.svelte:147
@@ -2993,7 +2951,8 @@ msgid "The backup of {date} is back"
 msgstr ""
 
 #: tools/Backups.svelte:112
-msgid "Everyone signs in as before, with their old password. Sign in again to go on."
+#, fuzzy
+msgid "Everyone signs in with their old password. Sign in again."
 msgstr ""
 
 #: tools/Backups.svelte:112
@@ -3013,7 +2972,8 @@ msgid "Sign in again"
 msgstr ""
 
 #: tools/Backups.svelte:124
-msgid "Back up to a USB drive of your own, plugged into the box. Photos are copied as they are; everything else is locked with a backup key you print."
+#, fuzzy
+msgid "Back up to your own USB drive. Photos are copied as they are; the rest is locked with your backup key."
 msgstr ""
 
 #: tools/Backups.svelte:125 tools/Backups.svelte:177
@@ -3039,7 +2999,8 @@ msgid "Next: {time}"
 msgstr "Siguiente: {time}"
 
 #: tools/Backups.svelte:139
-msgid "Every night at 4:00, while the family sleeps. Leave the drive plugged in."
+#, fuzzy
+msgid "Every night at 4:00. Leave the drive plugged in."
 msgstr ""
 
 #: tools/Backups.svelte:142
@@ -3054,12 +3015,13 @@ msgstr ""
 msgid "Not plugged in"
 msgstr ""
 
-#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/SignInCodes.svelte:94
+#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/Restarts.svelte:63 tools/SignInCodes.svelte:94
 msgid "Change"
 msgstr ""
 
 #: tools/Backups.svelte:146
-msgid "Needed to bring a backup back, on this box or a new one. Keep the printed key away from the drive."
+#, fuzzy
+msgid "Needed to bring a backup back. Keep it away from the drive."
 msgstr ""
 
 #: tools/Backups.svelte:151
@@ -3077,15 +3039,18 @@ msgid "What's backed up"
 msgstr ""
 
 #: tools/Backups.svelte:155
-msgid "Photos and documents are copied as they are, in folders by person, year and month. Older copies and deleted files are kept 30 days."
+#, fuzzy
+msgid "Photos are copied as they are, by person, year and month. Older copies and deleted files stay 30 days."
 msgstr ""
 
 #: tools/Backups.svelte:157
-msgid "Always backed up: no app opens without the accounts."
+#, fuzzy
+msgid "Always backed up: every app needs them."
 msgstr ""
 
 #: tools/Backups.svelte:167
-msgid "On a new box: finish the setup, install the apps from App Center, then bring their data back here."
+#, fuzzy
+msgid "On a new box: set it up, install the apps, then bring their data back here."
 msgstr ""
 
 #: tools/Backups.svelte:168
@@ -3097,7 +3062,8 @@ msgid "Bring back"
 msgstr ""
 
 #: tools/Backups.svelte:178
-msgid "Plug a USB drive into the box. It may be formatted for Windows, Mac or Linux."
+#, fuzzy
+msgid "Plug a USB drive into the box. Any format works."
 msgstr ""
 
 #: tools/Backups.svelte:180
@@ -3398,7 +3364,7 @@ msgstr "Guardado. La pantalla arrancará así a partir de ahora."
 
 #: tools/Display.svelte:129
 #, fuzzy
-msgid "When No One's Using It"
+msgid "When no one is using it"
 msgstr "Cuando nadie la usa"
 
 #: tools/Display.svelte:129
@@ -3503,7 +3469,7 @@ msgstr "¿Quitar a {name} como admin?"
 
 #: tools/EditPerson.svelte:93
 #, fuzzy
-msgid "They keep their account but can no longer manage the box. They're signed out everywhere."
+msgid "They keep their account but can't manage the box. They are signed out everywhere."
 msgstr "Conserva su cuenta, pero ya no gestiona la Box. Se cierra su sesión en todas partes."
 
 #: tools/EditPerson.svelte:94 tools/EditPerson.svelte:94
@@ -3538,7 +3504,7 @@ msgstr "¿Desactivar la cuenta de {name}?"
 
 #: tools/EditPerson.svelte:112
 #, fuzzy
-msgid "They're signed out everywhere and can't sign in. Their photos and files stay. You can turn it on again."
+msgid "They are signed out and can't sign in. Their photos and files stay."
 msgstr "Se cierra su sesión y no podrá entrar. Sus fotos y archivos se quedan. Puedes reactivarla."
 
 #: tools/EditPerson.svelte:117
@@ -3559,7 +3525,8 @@ msgid "Type the server and port your email provider gives."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:70
-msgid "Sign-in codes are sent from this email account. Use one the family owns; nothing goes through ZOOMRIYA."
+#, fuzzy
+msgid "Sign-in codes are sent from this account. Use one the family owns."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:72 tools/FamilyEmail.svelte:72
@@ -3571,7 +3538,8 @@ msgid "Password (leave empty to keep it)"
 msgstr ""
 
 #: tools/FamilyEmail.svelte:75
-msgid "Many providers want an app password here, made in the email account's security settings."
+#, fuzzy
+msgid "Many providers want an app password here."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:77
@@ -3602,12 +3570,12 @@ msgstr "Más en {url}."
 
 #: tools/Internet.svelte:38
 #, fuzzy
-msgid "Internet Access"
+msgid "Internet access"
 msgstr "Acceso a Internet"
 
 #: tools/Internet.svelte:38
 #, fuzzy
-msgid "What may leave the box. Apps are blocked unless they say what they send and why."
+msgid "What may leave the box. Apps are blocked unless they say why."
 msgstr "Lo que puede salir de la Box. Las apps están bloqueadas salvo que digan qué envían y por qué."
 
 #: tools/Internet.svelte:39 tools/Internet.svelte:41
@@ -3617,7 +3585,7 @@ msgstr "Apps sin conexión"
 
 #: tools/Internet.svelte:40
 #, fuzzy
-msgid "Every app is cut off from the internet. The box still gets its security fixes and the time."
+msgid "No app reaches the internet. Security fixes and the time still come in."
 msgstr "Todas las apps quedan sin Internet. La Box sigue recibiendo sus correcciones de seguridad y la hora."
 
 #: tools/Internet.svelte:43 tools/Internet.svelte:45
@@ -3627,7 +3595,7 @@ msgstr "Todo sin conexión"
 
 #: tools/Internet.svelte:44
 #, fuzzy
-msgid "Nothing leaves your home network, not even security fixes. Turn it off again soon so the box can catch up."
+msgid "Nothing leaves home, not even security fixes. Turn it off again soon."
 msgstr "Nada sale de tu red de casa, ni siquiera las correcciones de seguridad. Desactívalo pronto para que la Box se ponga al día."
 
 #: tools/Internet.svelte:49
@@ -3667,12 +3635,12 @@ msgstr "Ninguna app accede a Internet"
 
 #: tools/Internet.svelte:60
 #, fuzzy
-msgid "Every app is blocked: none has said it needs to send anything."
+msgid "No app has asked to send anything."
 msgstr "Todas las apps están bloqueadas: ninguna ha dicho que necesite enviar nada."
 
 #: tools/Internet.svelte:63
 #, fuzzy
-msgid "Blocked in the Last {days} Days"
+msgid "Blocked in the last {days} days"
 msgstr "Bloqueado en los últimos {days} días"
 
 #: tools/Internet.svelte:63
@@ -3830,7 +3798,7 @@ msgstr "Última comprobación: {n} problemas encontrados y reparados en lo posib
 
 #: tools/LibraryCheck.svelte:26
 #, fuzzy
-msgid "Last check found {n} damaged files. With one drive they can't be repaired: restore them from a backup."
+msgid "Last check found {n} damaged files. Bring them back from a backup."
 msgstr "Última comprobación: {n} archivos dañados. Con un solo disco no se pueden reparar: restáuralos desde una copia de seguridad."
 
 #: tools/LibraryCheck.svelte:27
@@ -3875,7 +3843,7 @@ msgstr "Comprobar"
 
 #: tools/LogNotifications.svelte:18
 #, fuzzy
-msgid "What the box reported in the last month. Choose what appears on the bell in Control Panel › Notifications."
+msgid "The last month. Choose what shows on the bell in Control Panel › Notifications."
 msgstr "Lo que la Box informó el último mes. Elige qué aparece en la campana en Panel de control › Notificaciones."
 
 #: tools/LogNotifications.svelte:22
@@ -3897,7 +3865,8 @@ msgid "Sign-in codes by email"
 msgstr ""
 
 #: tools/MyCodes.svelte:63
-msgid "After your password, Box Desktop asks for a code we email you. A device you sign in on is remembered for 30 days."
+#, fuzzy
+msgid "After your password, enter a code we email you. Each device is remembered 30 days."
 msgstr ""
 
 #: tools/MyCodes.svelte:65 tools/MyCodes.svelte:65
@@ -3914,22 +3883,12 @@ msgstr ""
 
 #: tools/Network.svelte:102
 #, fuzzy
-msgid "Ethernet Status ({port})"
+msgid "Cable"
 msgstr "Estado de Ethernet ({port})"
-
-#: tools/Network.svelte:104
-#, fuzzy
-msgid "Connection: Connected"
-msgstr "Conexión: conectada"
-
-#: tools/Network.svelte:104
-#, fuzzy
-msgid "Connection: Cable unplugged"
-msgstr "Conexión: cable desconectado"
 
 #: tools/Network.svelte:106
 #, fuzzy
-msgid "IPv4 Address: {address} ({how})"
+msgid "Address: {address} ({how})"
 msgstr "Dirección IPv4: {address} ({how})"
 
 #: tools/Network.svelte:107
@@ -3939,23 +3898,18 @@ msgstr "aún ninguna"
 
 #: tools/Network.svelte:108 tools/Network.svelte:142
 #, fuzzy
-msgid "Static"
+msgid "Fixed"
 msgstr "Estática"
 
 #: tools/Network.svelte:108
 #, fuzzy
-msgid "Assigned by Router"
+msgid "from the router"
 msgstr "Asignada por el router"
 
 #: tools/Network.svelte:109
 #, fuzzy
 msgid "MAC address: {mac}"
 msgstr "Dirección MAC: {mac}"
-
-#: tools/Network.svelte:118 tools/Network.svelte:139
-#, fuzzy
-msgid "Configuration Details ({port})"
-msgstr "Detalles de configuración ({port})"
 
 #: tools/Network.svelte:127
 #, fuzzy
@@ -3974,42 +3928,32 @@ msgstr "La Box necesita un cable al router."
 
 #: tools/Network.svelte:133
 #, fuzzy
-msgid "Status: Off"
-msgstr "Estado: apagado"
-
-#: tools/Network.svelte:133
-#, fuzzy
 msgid "The box connects to the router by a cable."
 msgstr "La Box se conecta al router con un cable."
 
-#: tools/Network.svelte:139
-#, fuzzy
-msgid "Configuration Details"
-msgstr "Detalles de configuración"
-
 #: tools/Network.svelte:140
 #, fuzzy
-msgid "New settings are tried for a few minutes and revert unless kept."
+msgid "New settings undo themselves after a few minutes unless you keep them."
 msgstr "Los ajustes nuevos se prueban unos minutos y vuelven atrás si no se conservan."
 
 #: tools/Network.svelte:141
 #, fuzzy
-msgid "From the router (DHCP), or a fixed static address."
+msgid "From the router, or fixed."
 msgstr "Del router (DHCP), o una dirección estática fija."
 
 #: tools/Network.svelte:142
 #, fuzzy
-msgid "DHCP"
+msgid "Automatic"
 msgstr "DHCP"
 
 #: tools/Network.svelte:162
 #, fuzzy
-msgid "Current Address: {address}."
+msgid "Address now: {address}"
 msgstr "Dirección actual: {address}."
 
 #: tools/Network.svelte:162
 #, fuzzy
-msgid "Reverts at {time} unless kept."
+msgid "Undone at {time} unless kept."
 msgstr "Vuelve atrás a las {time} si no se conserva."
 
 #: tools/Network.svelte:164
@@ -4029,7 +3973,7 @@ msgstr "Escribe una nueva contraseña. Al menos 8 caracteres."
 
 #: tools/NewPassword.svelte:43
 #, fuzzy
-msgid "Let {name} type a new one. At least 8 characters. They're signed out everywhere."
+msgid "Let {name} type a new one, at least 8 characters. They are signed out everywhere."
 msgstr "Deja que {name} escriba una nueva. Al menos 8 caracteres. Se cierra su sesión en todas partes."
 
 #: tools/NewPassword.svelte:44
@@ -4064,7 +4008,8 @@ msgid "Your own name"
 msgstr ""
 
 #: tools/OwnName.svelte:59
-msgid "With a domain of your own, the box answers at home.your-domain with a real padlock, and guests get share.home.your-domain. Your DNS provider gives the key; ask for one limited to these names."
+#, fuzzy
+msgid "With your own domain, the box answers at home.your-domain with a real padlock. Your DNS provider gives the key."
 msgstr ""
 
 #: tools/OwnName.svelte:60
@@ -4112,7 +4057,8 @@ msgid "{name} is paired. Choose Open ZOOMRIYA in the app on the laptop."
 msgstr ""
 
 #: tools/PairLaptop.svelte:70
-msgid "In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code. The laptop must be on your home network."
+#, fuzzy
+msgid "In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code."
 msgstr ""
 
 #: tools/PairLaptop.svelte:72 tools/PairPhone.svelte:71
@@ -4120,7 +4066,8 @@ msgid "This code works once, for {n} more minutes."
 msgstr ""
 
 #: tools/PairLaptop.svelte:75
-msgid "Pair each laptop once, here at home. It needs the ZOOMRIYA app for Mac, Windows or Linux."
+#, fuzzy
+msgid "Pair each laptop once, at home. It needs the ZOOMRIYA app."
 msgstr ""
 
 #: tools/PairLaptop.svelte:77 tools/PairLaptop.svelte:77
@@ -4136,7 +4083,8 @@ msgid "{name} is paired."
 msgstr ""
 
 #: tools/PairPhone.svelte:69
-msgid "Open the ZOOMRIYA app on the phone, choose Pair with a box, and scan this code. The phone must be on your home network."
+#, fuzzy
+msgid "In the ZOOMRIYA app on the phone, choose Pair with a box and scan this code."
 msgstr ""
 
 #: tools/PairPhone.svelte:74
@@ -4224,7 +4172,7 @@ msgstr "Siempre un admin"
 
 #: tools/People.svelte:66
 #, fuzzy
-msgid "You can't turn off your own account or remove your own admin role."
+msgid "You can't turn off or demote yourself."
 msgstr "No puedes desactivar tu cuenta ni quitarte el rol de admin."
 
 #: tools/RemoteAccess.svelte:56
@@ -4252,19 +4200,23 @@ msgid "Ask your internet provider"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:71
-msgid "It is in the router's settings, often under Internet or WAN. The box finds its new address by itself."
+#, fuzzy
+msgid "In the router's settings, often under Internet or WAN."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:72
-msgid "Allow incoming connections to this box on UDP port {port}. Some routers call this a pinhole or an exposed host."
+#, fuzzy
+msgid "Allow incoming UDP port {port} to this box."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:73
-msgid "The box then asks the router for its own port, by itself."
+#, fuzzy
+msgid "The box then opens its own port."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:74
-msgid "Two routers are in a row. With the modem in bridge mode, your own router can open a port for the box."
+#, fuzzy
+msgid "You have two routers in a row. Bridge mode lets yours open a port."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:75
@@ -4296,7 +4248,8 @@ msgid "Reached directly from anywhere"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:111
-msgid "Your router opened a port for the box. Phones and laptops connect at full speed."
+#, fuzzy
+msgid "Your router opened a port. Phones and laptops connect at full speed."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:113
@@ -4304,7 +4257,8 @@ msgid "Reached directly over IPv6"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:113
-msgid "Phones and laptops on networks with IPv6 connect at full speed. On other networks, they take a few seconds longer to connect."
+#, fuzzy
+msgid "Full speed on networks with IPv6; a few seconds slower elsewhere."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:115
@@ -4312,11 +4266,13 @@ msgid "Remote access works"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:115
-msgid "Phones and laptops can take a few seconds to connect, and big files wait for a faster connection. The steps below help."
+#, fuzzy
+msgid "Connecting can take a few seconds. The steps below make it faster."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:120
-msgid "Paired phones and laptops reach the box from anywhere. When off, at home only."
+#, fuzzy
+msgid "Paired phones and laptops reach the box from anywhere."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:126
@@ -4364,7 +4320,8 @@ msgid "Address last shared with your devices"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:141
-msgid "Optional: a domain of your own gives a real padlock in any browser, and a name for guests."
+#, fuzzy
+msgid "Optional: your own domain gives a real padlock and a name for guests."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:144
@@ -4373,10 +4330,6 @@ msgstr ""
 
 #: tools/RemoteAccess.svelte:145
 msgid "Stop using it"
-msgstr ""
-
-#: tools/RemoteAccess.svelte:147
-msgid "Certificate"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:149
@@ -4412,11 +4365,13 @@ msgid "More than the album viewer answers from outside. Open Support Center."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:165
-msgid "The router opened it; waiting for the certificate and the check from outside"
+#, fuzzy
+msgid "Opened; waiting for the certificate and a check"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:166
-msgid "The router did not open it. Guest links work at home; for guests elsewhere, send the photos."
+#, fuzzy
+msgid "Not opened. Guest links work at home only."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:169
@@ -4424,7 +4379,8 @@ msgid "Certificates this box did not ask for"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:170
-msgid "Someone got a certificate for your names. If you did not, check who can change your DNS records."
+#, fuzzy
+msgid "Someone got a certificate for your names. If not you, check who can change your DNS."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:175
@@ -4432,7 +4388,8 @@ msgid "Use your own name"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:176
-msgid "Needs a domain and a key from your DNS provider for dynamic updates."
+#, fuzzy
+msgid "Needs a domain and a key from your DNS provider."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:177 tools/SignInCodes.svelte:104
@@ -4440,7 +4397,8 @@ msgid "Set up"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:184
-msgid "Any one of these helps. Each is done once, in your router or with your provider."
+#, fuzzy
+msgid "Any one of these helps. Each is done once."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:190
@@ -4507,9 +4465,9 @@ msgstr "lectura {read}, escritura {written}"
 msgid "Hottest sensor"
 msgstr "Sensor más caliente"
 
-#: tools/Restarts.svelte:22
+#: tools/Restarts.svelte:22 tools/Restarts.svelte:23
 #, fuzzy
-msgid "Awaiting Kernel Update Completion"
+msgid "Waiting to finish an update"
 msgstr "Actualización del kernel pendiente"
 
 #: tools/Restarts.svelte:22
@@ -4519,17 +4477,12 @@ msgstr "Hay un kernel nuevo listo."
 
 #: tools/Restarts.svelte:23
 #, fuzzy
-msgid "Awaiting Update Completion"
-msgstr "Actualización pendiente"
-
-#: tools/Restarts.svelte:23
-#, fuzzy
 msgid "Security fixes are installed."
 msgstr "Las correcciones de seguridad están instaladas."
 
 #: tools/Restarts.svelte:24
 #, fuzzy
-msgid "Awaiting Restore Completion"
+msgid "Waiting to finish a restore"
 msgstr "Restauración pendiente"
 
 #: tools/Restarts.svelte:24
@@ -4539,7 +4492,7 @@ msgstr "El sistema está restaurado."
 
 #: tools/Restarts.svelte:25
 #, fuzzy
-msgid "Awaiting Reset"
+msgid "Waiting to reset"
 msgstr "Restablecimiento pendiente"
 
 #: tools/Restarts.svelte:25
@@ -4549,22 +4502,17 @@ msgstr "El restablecimiento está listo."
 
 #: tools/Restarts.svelte:26
 #, fuzzy
-msgid "Restart Needed"
-msgstr "Reinicio necesario"
-
-#: tools/Restarts.svelte:26
-#, fuzzy
 msgid "Something waits for a restart."
 msgstr "Algo espera un reinicio."
 
 #: tools/Restarts.svelte:54
 #, fuzzy
-msgid "The system will restart at {hour}, or you can restart manually now."
+msgid "The box restarts at {hour}, or restart now."
 msgstr "El sistema se reiniciará a las {hour}, o puedes reiniciarlo ahora."
 
 #: tools/Restarts.svelte:55
 #, fuzzy
-msgid "Finish & Restart"
+msgid "Restart now"
 msgstr "Terminar y reiniciar"
 
 #: tools/Restarts.svelte:59
@@ -4577,11 +4525,6 @@ msgstr "Mantenimiento"
 msgid "If an update needs a restart, the box restarts this hour."
 msgstr "Si una actualización necesita reiniciar, la Box se reinicia a esta hora."
 
-#: tools/Restarts.svelte:63
-#, fuzzy
-msgid "Adjust Time"
-msgstr "Cambiar la hora"
-
 #: tools/Restarts.svelte:67
 #, fuzzy
 msgid "Power"
@@ -4589,12 +4532,12 @@ msgstr "Encendido"
 
 #: tools/Restarts.svelte:69
 #, fuzzy
-msgid "The box runs 24/7 with power-saving mode disabled."
+msgid "The box stays on day and night."
 msgstr "La Box funciona 24/7 sin modo de ahorro de energía."
 
 #: tools/Restarts.svelte:72
 #, fuzzy
-msgid "If powered off, it must be turned back on in person."
+msgid "If shut down, someone must press its power button."
 msgstr "Si se apaga, hay que encenderla en persona."
 
 #: tools/Restore.svelte:20
@@ -4634,7 +4577,7 @@ msgstr "¿Restaurar el sistema?"
 
 #: tools/Restore.svelte:30
 #, fuzzy
-msgid "The OS returns to {time} ({what}) on the next restart. Family files and app data stay."
+msgid "On the next restart, the OS goes back to {time} ({what}). Family files stay."
 msgstr "El sistema vuelve al {time} ({what}) en el próximo reinicio. Los archivos de la familia y los datos de las apps se quedan."
 
 #: tools/Restore.svelte:40
@@ -4644,7 +4587,7 @@ msgstr "¿Actualizar ahora?"
 
 #: tools/Restore.svelte:41
 #, fuzzy
-msgid "{package} installs its latest fix now, even if that's {taken}, the version the restore removed."
+msgid "{package} gets its latest fix now, even if it is {taken}."
 msgstr "{package} instala ahora su última corrección, aunque sea {taken}, la versión que quitó la restauración."
 
 #: tools/Restore.svelte:43 tools/Restore.svelte:87
@@ -4659,7 +4602,7 @@ msgstr "¿Restablecer el sistema?"
 
 #: tools/Restore.svelte:56
 #, fuzzy
-msgid "The system returns to its factory state on restart. Family apps and data stay."
+msgid "On restart, the system goes back to as new. Apps and data stay."
 msgstr "El sistema vuelve al estado de fábrica al reiniciar. Las apps y datos de la familia se quedan."
 
 #: tools/Restore.svelte:57 tools/Restore.svelte:92
@@ -4674,7 +4617,7 @@ msgstr "¿Borrar todo?"
 
 #: tools/Restore.svelte:64
 #, fuzzy
-msgid "Deletes every app, account, photo and message on restart. This can't be undone. Enter the setup code from the sticker and your password."
+msgid "On restart, every app, account, photo and message is deleted for good. Type the setup code and your password."
 msgstr "Borra cada app, cuenta, foto y mensaje al reiniciar. No se puede deshacer. Escribe el código de configuración de la etiqueta y tu contraseña."
 
 #: tools/Restore.svelte:65
@@ -4684,12 +4627,12 @@ msgstr "Código de configuración, como ABCD-EFGH"
 
 #: tools/Restore.svelte:73
 #, fuzzy
-msgid "Reverts the OS to an earlier state. Family files and app data stay. Try this first."
+msgid "Takes the OS back to an earlier point. Your files stay. Try this first."
 msgstr "Devuelve el sistema a un estado anterior. Los archivos de la familia y los datos de las apps se quedan. Prueba esto primero."
 
 #: tools/Restore.svelte:83
 #, fuzzy
-msgid "A restore rolled back these updates. They will update automatically when a newer fix is released."
+msgid "A restore undid these updates. They update again when a newer fix comes out."
 msgstr "Una restauración revirtió estas actualizaciones. Se actualizarán automáticamente cuando salga una corrección más reciente."
 
 #: tools/Restore.svelte:86
@@ -4699,7 +4642,7 @@ msgstr "En {version}. Se omite {taken}."
 
 #: tools/Restore.svelte:94
 #, fuzzy
-msgid "Returns the OS to factory state, then updates it. Your data stays. Use if restoring fails."
+msgid "Takes the OS back to as new, then updates it. Your data stays."
 msgstr "Devuelve el sistema al estado de fábrica y lo actualiza. Tus datos se quedan. Si restaurar falla."
 
 #: tools/Restore.svelte:95
@@ -4709,7 +4652,7 @@ msgstr "Restablecer el sistema"
 
 #: tools/Restore.svelte:99
 #, fuzzy
-msgid "Erases everything, leaving the box as new. Needs the setup code from the sticker."
+msgid "Deletes everything. Needs the setup code."
 msgstr "Borra todo y deja la Box como nueva. Hace falta el código de configuración de la etiqueta."
 
 #: tools/RestoreBackup.svelte:74
@@ -4721,7 +4664,8 @@ msgid "The backup is from version {version}. Update it first."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:76
-msgid "Everyone's accounts, passwords and two-step sign-in, as they were. The admin made at the first setup goes."
+#, fuzzy
+msgid "Everyone's accounts and passwords, as they were. The setup's admin is replaced."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:77
@@ -4741,7 +4685,8 @@ msgid "Bring this backup back?"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:95
-msgid "What is on the box now for the apps you chose is replaced by the backup of {date}. The apps stop while it comes back."
+#, fuzzy
+msgid "The apps you chose go back to {date}. They stop while it happens."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:106
@@ -4757,7 +4702,8 @@ msgid "Plug in the drive with the ZOOMRIYA Backup folder, then look again."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:115
-msgid "Choose a backup, then type the backup key printed when the drive was chosen."
+#, fuzzy
+msgid "Choose a backup, then type the backup key."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:116
@@ -4781,7 +4727,8 @@ msgid "I forgot my old password"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:149
-msgid "Your account comes back with a new password, and you set up two-step sign-in again. The backup key proves the backup is yours."
+#, fuzzy
+msgid "Your account comes back with a new password. The backup key proves it is yours."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:150
@@ -4865,7 +4812,7 @@ msgstr "los archivos del sistema han cambiado"
 
 #: tools/Security.svelte:37
 #, fuzzy
-msgid "AppArmor is off"
+msgid "app protection is off"
 msgstr "AppArmor está desactivado"
 
 #: tools/Security.svelte:41
@@ -4875,22 +4822,22 @@ msgstr "Aún no: los archivos se revisan cada noche."
 
 #: tools/Security.svelte:42
 #, fuzzy
-msgid "Completed {time}: OS files match the latest update."
+msgid "{time}: all OS files as expected."
 msgstr "Terminado {time}: los archivos del sistema coinciden con la última actualización."
 
 #: tools/Security.svelte:43
 #, fuzzy
-msgid "Completed {time}: files changed outside an update: {files}"
+msgid "{time}: changed outside an update: {files}"
 msgstr "Terminado {time}: archivos cambiados fuera de una actualización: {files}"
 
 #: tools/Security.svelte:49
 #, fuzzy
-msgid "Auto updates every night."
+msgid "Updates every night."
 msgstr "Actualizaciones automáticas cada noche."
 
 #: tools/Security.svelte:49
 #, fuzzy
-msgid "Auto updates are off."
+msgid "Updates are off."
 msgstr "Las actualizaciones automáticas están desactivadas."
 
 #: tools/Security.svelte:50
@@ -4905,7 +4852,7 @@ msgstr "Aún no hay actualizaciones."
 
 #: tools/Security.svelte:51
 #, fuzzy
-msgid "Installing security updates now."
+msgid "Installing security fixes now."
 msgstr "Instalando actualizaciones de seguridad."
 
 #: tools/Security.svelte:108
@@ -4915,7 +4862,7 @@ msgstr "Protegida"
 
 #: tools/Security.svelte:108
 #, fuzzy
-msgid "Security updates install automatically, and the firewall is always enabled."
+msgid "Security fixes install by themselves, and the firewall is always on."
 msgstr "Las actualizaciones de seguridad se instalan solas y el cortafuegos está siempre activo."
 
 #: tools/Security.svelte:111
@@ -4925,7 +4872,7 @@ msgstr "Arranque seguro activo"
 
 #: tools/Security.svelte:111
 #, fuzzy
-msgid "Only authenticated software can boot the system."
+msgid "Only trusted software can start the box."
 msgstr "Solo software autenticado puede arrancar el sistema."
 
 #: tools/Security.svelte:113
@@ -4940,7 +4887,7 @@ msgstr "Arranque seguro no disponible"
 
 #: tools/Security.svelte:114
 #, fuzzy
-msgid "Enable it in the firmware settings, if available."
+msgid "Turn it on in the firmware settings, if it is there."
 msgstr "Actívalo en los ajustes del firmware, si existe."
 
 #: tools/Security.svelte:118
@@ -4985,12 +4932,12 @@ msgstr "Cada teléfono u ordenador confía en la Box una vez, desde {address}. L
 
 #: tools/Security.svelte:148
 #, fuzzy
-msgid "OS Update"
+msgid "OS update"
 msgstr "Actualización del sistema"
 
 #: tools/Security.svelte:154
 #, fuzzy
-msgid "What devices on your network can reach on this box."
+msgid "What your home devices can reach on the box."
 msgstr "Lo que los dispositivos de tu red pueden alcanzar en esta Box."
 
 #: tools/Security.svelte:155
@@ -5025,12 +4972,12 @@ msgstr "No se envían datos identificativos."
 
 #: tools/Security.svelte:190
 #, fuzzy
-msgid "Sent in the Last {days} Days"
+msgid "Sent in the last {days} days"
 msgstr "Enviado en los últimos {days} días"
 
 #: tools/Security.svelte:191
 #, fuzzy
-msgid "Every connection from the box to the internet, by the app that made it."
+msgid "Every connection out, by app."
 msgstr "Cada conexión de la Box a internet, con la app que la hizo."
 
 #: tools/Security.svelte:192
@@ -5047,7 +4994,8 @@ msgid "Remove the family's email?"
 msgstr ""
 
 #: tools/SignInCodes.svelte:48
-msgid "Sign-in codes by email turn off for everyone who uses them ({count})."
+#, fuzzy
+msgid "Email codes turn off for everyone using them ({count})."
 msgstr ""
 
 #: tools/SignInCodes.svelte:49
@@ -5063,7 +5011,8 @@ msgid "You sign in with your password only."
 msgstr ""
 
 #: tools/SignInCodes.svelte:71
-msgid "A code by email after your password. Each person chooses; it's never required."
+#, fuzzy
+msgid "A code by email after the password. Each person chooses."
 msgstr ""
 
 #: tools/SignInCodes.svelte:73
@@ -5087,7 +5036,8 @@ msgid "Set the family's email below first."
 msgstr ""
 
 #: tools/SignInCodes.svelte:89
-msgid "Codes go out from an email account the family owns. Nothing goes through ZOOMRIYA."
+#, fuzzy
+msgid "Codes go out from the family's own email account."
 msgstr ""
 
 #: tools/SignInCodes.svelte:91
@@ -5213,11 +5163,6 @@ msgstr "Esta Box no informa de sensores."
 msgid "Fan"
 msgstr "Ventilador"
 
-#: tools/Time.svelte:44
-#, fuzzy
-msgid "Date & Time"
-msgstr "Fecha y hora"
-
 #: tools/Time.svelte:45
 #, fuzzy
 msgid "On the box's clock."
@@ -5249,7 +5194,8 @@ msgid "Not yet in sync"
 msgstr "Aún no sincronizada"
 
 #: tools/devices.ts:29
-msgid "Phones and laptops cannot reach this box right now. Restart the box; if this stays, open Support Center."
+#, fuzzy
+msgid "Phones and laptops can't reach the box now. Restart it; if that doesn't help, open Support Center."
 msgstr ""
 
 #: tools/devices.ts:30

@@ -68,24 +68,24 @@
 
 <div class="settings">
 	<Group title={_('Output')} icon="volume">
-		<Row big icon="speaker" title={_('Output Device')}>
+		<Row big icon="speaker" title={_('Device')}>
 			{#snippet ends()}
-				{@render devicePick(output, 'output', _('Output Device'))}
+				{@render devicePick(output, 'output', _('Device'))}
 				<button class="with-icon" title={_('Play a test sound')} onclick={() => send({ action: 'test' })}><Icon name="play" px={14} />{_('Test')}</button>
 			{/snippet}
 		</Row>
-		<Row big icon="sliders" title={_('Output Volume')}>
+		<Row big icon="sliders" title={_('Volume')}>
 			{#snippet ends()}{@render volume(output, 'output', 'volume', 'muted')}{/snippet}
 		</Row>
 	</Group>
 	<Group title={_('Input')} icon="mic">
-		<Row big icon="mic" title={_('Input Device')}>
-			{#snippet ends()}{@render devicePick(input, 'input', _('Input Device'))}{/snippet}
+		<Row big icon="mic" title={_('Device')}>
+			{#snippet ends()}{@render devicePick(input, 'input', _('Device'))}{/snippet}
 		</Row>
-		<Row big icon="sliders" title={_('Input Volume')}>
+		<Row big icon="sliders" title={_('Volume')}>
 			{#snippet ends()}{@render volume(input, 'input', 'mic', 'mic-off')}{/snippet}
 		</Row>
-		<Row big icon="wave" title={_('Input Level')} sub={_('Speak to see it move.')}>
+		<Row big icon="wave" title={_('Level')} sub={_('Speak to see it move.')}>
 			{#snippet ends()}<Meter fraction={level} kind="mic" width="260px" />{/snippet}
 		</Row>
 	</Group>

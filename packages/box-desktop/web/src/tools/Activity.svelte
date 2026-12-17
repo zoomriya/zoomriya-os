@@ -28,7 +28,7 @@
 </script>
 
 <div style:display="flex" style:flex-direction="column" style:gap="10px">
-	<p class="lead">{_("Who signed in to Family Hub and the apps, new devices, share links and changes to the family's accounts, for the last 90 days. The box's own sign-ins and admin actions are in their own sections.")}</p>
+	<p class="lead">{_("Sign-ins, new devices, share links and account changes in the apps, for 90 days.")}</p>
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if lines}
 		<div class="list">

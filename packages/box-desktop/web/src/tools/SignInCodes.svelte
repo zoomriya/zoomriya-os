@@ -45,7 +45,7 @@
 		desk.confirm({
 			title: _("Remove the family's email?"),
 			text: using
-				? fill(_('Sign-in codes by email turn off for everyone who uses them ({count}).'), { count: using })
+				? fill(_('Email codes turn off for everyone using them ({count}).'), { count: using })
 				: _("Codes can't be sent until an email account is set again."),
 			button: _('Remove'),
 			action: () => del('/api/mail'),
@@ -68,7 +68,7 @@
 
 <div class="settings">
 	{#if mail && mine}
-		<Group title={_('Your sign-in')} icon="key" lead={_("A code by email after your password. Each person chooses; it's never required.")}>
+		<Group title={_('Your sign-in')} icon="key" lead={_("A code by email after the password. Each person chooses.")}>
 			{#if mine.on}
 				<Row big icon="check" role="ok" title={_('Codes by email are on')} sub={fill(_('Sent to {address}'), { address: mine.email })}>
 					{#snippet ends()}
@@ -86,7 +86,7 @@
 			{/if}
 		</Group>
 		<Group title={_("The family's email")} icon="send"
-			note={_('Codes go out from an email account the family owns. Nothing goes through ZOOMRIYA.')}>
+			note={_('Codes go out from the family\'s own email account.')}>
 			{#if mail.set}
 				<Row icon="send" title={String(mail.username)} sub={fill(_('Server {host}, port {port}'), { host: mail.host, port: mail.port })}>
 					{#snippet ends()}

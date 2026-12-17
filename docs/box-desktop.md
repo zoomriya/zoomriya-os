@@ -238,9 +238,8 @@ Style and accent are each admin's own, kept with their settings
 family's own. The default is Jellyfish: one glowing blue and violet jellyfish
 drifting in deep night-blue water, lit from above
 ([`backgrounds/jellyfish.jpg`](../packages/box-desktop/web/public/backgrounds/jellyfish.jpg)).
-The others are Hills (dusk over the hills, with one house's window lit) and
-Lakeside (a cabin by a lake at sunrise); the plain colours are Night, Ocean,
-Forest, Plum and Graphite.
+The other is Lakeside (a cabin by a lake at sunrise); the plain colours are
+Night, Ocean, Forest, Plum and Graphite.
 
 **Add Picture** lists the JPEG and PNG pictures on the USB sticks plugged
 in, in each stick's top folder and the folders in it, with a preview of each.

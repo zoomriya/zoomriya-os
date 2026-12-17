@@ -60,9 +60,9 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Add from file')} icon="package" lead={_('Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install.')}>
+	<Group title={_('Add from file')} icon="package" lead={_('Choose an app file (.zapp). Only ZOOMRIYA apps install.')}>
 		{#if desk.side === 'screen'}
-			<Row big icon="package" title={_('On a phone or computer')} sub={_("The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app.")}>
+			<Row big icon="package" title={_('On a phone or computer')} sub={_("Add apps from Box Desktop on a phone or computer.")}>
 				{#snippet ends()}<button class="primary" onclick={() => openElsewhere('Box Desktop', `https://${desk.boxName || location.hostname}:7443/`)}>{_('Open on a phone or computer')}</button>{/snippet}
 			</Row>
 		{:else}

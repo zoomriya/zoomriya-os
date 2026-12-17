@@ -41,14 +41,14 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Date & Time')} icon="clock">
-		<Row big icon="clock" title={_('Current Time')} sub={_("On the box's clock.")}>
+	<Group title={_('Date and time')} icon="clock">
+		<Row big icon="clock" title={_('Current time')} sub={_("On the box's clock.")}>
 			{#snippet ends()}<span class="row-value" style:white-space="nowrap">{day(now, true)}</span>{/snippet}
 		</Row>
-		<Row big icon="globe" title={_('Time Zone')} sub={_("The box's dates and times follow it.")}>
-			{#snippet ends()}<Dropdown names={zones.map((z) => z.replaceAll('_', ' '))} bind:selected={picked} changed={choose} label={_('Time Zone')} />{/snippet}
+		<Row big icon="globe" title={_('Time zone')} sub={_("The box's dates and times follow it.")}>
+			{#snippet ends()}<Dropdown names={zones.map((z) => z.replaceAll('_', ' '))} bind:selected={picked} changed={choose} label={_('Time zone')} />{/snippet}
 		</Row>
-		<Row big icon="refresh" title={_('Time Sync')}
+		<Row big icon="refresh" title={_('Set automatically')}
 			sub={synced === null ? '' : synced ? _('Set by itself from the internet.') : _('Syncs once the box is online.')}>
 			{#snippet ends()}<span class={synced ? 'allowed-dot' : 'off-dot'} title={synced ? _('In sync') : _('Not yet in sync')}></span>{/snippet}
 		</Row>

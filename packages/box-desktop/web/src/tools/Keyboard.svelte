@@ -46,25 +46,25 @@
 
 <div class="settings">
 	<Group title={_('Keyboard')} icon="keyboard">
-		<Row big icon="keyboard" title={_('Input Layout')}>
-			{#snippet ends()}<Dropdown names={layouts.map((x) => x.name)} bind:selected={chosen} changed={choose} label={_('Input Layout')} />{/snippet}
+		<Row big icon="keyboard" title={_('Keyboard layout')}>
+			{#snippet ends()}<Dropdown names={layouts.map((x) => x.name)} bind:selected={chosen} changed={choose} label={_('Keyboard layout')} />{/snippet}
 		</Row>
 	</Group>
 	<Group title={_('Mouse')} icon="mouse">
-		<Row title={_('Primary click side')} sub={_('The other button opens menus.')}>
+		<Row title={_('Main button')} sub={_('The other button opens menus.')}>
 			{#snippet ends()}
 				<Segmented choices={[['left', _('Left'), 'mouse'], ['right', _('Right'), 'mouse']]} chosen={primary}
 					changed={(which) => { desk.prefs.handed = which === 'right' ? 'left' : 'right'; desk.savePrefs(); }} />
 			{/snippet}
 		</Row>
-		<Row big icon="pointer" title={_('Cursor Speed')}>
+		<Row big icon="pointer" title={_('Pointer speed')}>
 			{#snippet ends()}
 				<Slider low={_('Slow')} high={_('Fast')} min={-1} max={1} value={desk.prefs.mouse.speed}
 					changed={(v) => mouse({ speed: Math.round(v * 100) / 100 })} />
 			{/snippet}
 		</Row>
-		<Row big icon="accel" title={_('Dynamic Cursor Acceleration')} sub={_('Moves further when the mouse moves fast.')}>
-			{#snippet ends()}<Switch on={desk.prefs.mouse.accel} changed={(on) => mouse({ accel: on })} label={_('Dynamic Cursor Acceleration')} />{/snippet}
+		<Row big icon="accel" title={_('Pointer acceleration')} sub={_('Moves further when the mouse moves fast.')}>
+			{#snippet ends()}<Switch on={desk.prefs.mouse.accel} changed={(on) => mouse({ accel: on })} label={_('Pointer acceleration')} />{/snippet}
 		</Row>
 	</Group>
 	<Group title={_('Scroll direction')} icon="scroll">

@@ -63,7 +63,7 @@
 		<Group title={_('Good to know')} icon="info">
 			<Row icon="globe" title={_('Same in Family Hub')} sub={_("Family Hub's Family page shows these people too.")} />
 			<Row icon="shield" title={_("Children's settings")} sub={_('Their parents set apps and quiet hours in Family Hub.')} />
-			<Row icon="lock" title={_('Always an admin')} sub={_("You can't turn off your own account or remove your own admin role.")} />
+			<Row icon="lock" title={_('Always an admin')} sub={_("You can't turn off or demote yourself.")} />
 		</Group>
 	{/if}
 </div>

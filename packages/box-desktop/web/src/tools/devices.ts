@@ -26,7 +26,7 @@ export interface Device {
 export function deviceWords(e: unknown): string {
 	const code = e instanceof Problem ? e.code : '';
 	switch (code) {
-		case 'connect_unavailable': return _('Phones and laptops cannot reach this box right now. Restart the box; if this stays, open Support Center.');
+		case 'connect_unavailable': return _('Phones and laptops can\'t reach the box now. Restart it; if that doesn\'t help, open Support Center.');
 		case 'not_found': return _('That device is not paired any more.');
 		default: return e instanceof Error ? e.message : _("The box couldn't do that.");
 	}

@@ -6,15 +6,16 @@
 // Every id in a drawing is prefixed, so many tiles can be on one page.
 
 import { appLetters } from './format';
+import { APP_ICONS } from './appIcons';
 
 /** Each tool's tile, top to bottom of its gradient. */
 export const COLOURS: Record<string, [string, string]> = {
-	control: ['#A3B0C6', '#3A475E'],
-	storage: ['#4FD6E6', '#08708A'],
-	resources: ['#A79BFF', '#4A2FC4'],
-	logs: ['#7CCBFF', '#1E7FD8'],
-	support: ['#5EDDB9', '#08795F'],
-	apps: ['#5B8DFF', '#1747B5']
+	control: ['#8792A6', '#5F6A7E'],
+	storage: ['#33BFD3', '#1499B0'],
+	resources: ['#8E80FF', '#6A55E8'],
+	logs: ['#52AEF5', '#2E8DE6'],
+	support: ['#3CC9A1', '#19A57F'],
+	apps: ['#4F86FF', '#2C66E6']
 };
 
 /** How much of the drawing the tile itself fills; the rest is its shadow. */
@@ -157,8 +158,8 @@ let made = 0;
 
 const COMMON = (top: string, bottom: string, lift = '1.3" stdDeviation="1.1" flood-color="#000" flood-opacity=".33') =>
 	linear('bg', [[0, top, 1], [1, bottom, 1]]) +
-	linear('sheen', [[0, '#fff', 0.32], [0.5, '#fff', 0]]) +
-	linear('edge', [[0, '#fff', 0.6], [0.25, '#fff', 0], [0.85, '#000', 0], [1, '#000', 0.25]]) +
+	linear('sheen', [[0, '#fff', 0.1], [0.5, '#fff', 0]]) +
+	linear('edge', [[0, '#fff', 0.25], [0.25, '#fff', 0], [0.85, '#000', 0], [1, '#000', 0.12]]) +
 	'<filter id="drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity=".32"/></filter>' +
 	`<filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="${lift}"/></filter>`;
 
@@ -174,11 +175,11 @@ export function tileSvg(kind: string, px: number, fine = true): string {
 	return prefixed(svg, `t${++made}-`);
 }
 
-/** An app's tile: one of these shades, chosen by its id, so each app keeps its
- * colour, with its letters; until apps carry their own icons. */
+/** An app's tile: our apps' own icon and colour (appIcons.ts); any other app,
+ * one of these shades, chosen by its id so it keeps its colour, with its letters. */
 export const APP_SHADES: [string, string][] = [
-	['#FF8FB1', '#D61F69'], ['#FFB565', '#E5560B'], ['#6EE29A', '#15803D'], ['#5FD8EA', '#0A7A96'],
-	['#A49BFF', '#4B34C8'], ['#FFD965', '#D98C00'], ['#FF8A80', '#D2261C'], ['#7CB6FF', '#1D63D8']
+	['#FF6B8E', '#F23A63'], ['#FFAD3B', '#FF8A00'], ['#5BD97A', '#2FB552'], ['#5AC8F5', '#1EA5DB'],
+	['#8A85FF', '#5E57E6'], ['#FFD33D', '#F5B800'], ['#FF6A5E', '#F03A2E'], ['#4DA3FF', '#1A7BF2']
 ];
 
 /** zlib's CRC-32, as tiles.py chose the shade by it. */
@@ -196,15 +197,26 @@ function escape(text: string): string {
 }
 
 export function appSvg(appId: string, name: string, px: number): string {
-	const [top, bottom] = APP_SHADES[crc32(appId) % APP_SHADES.length];
-	const letters = escape(appLetters(name));
-	const size = appLetters(name).length === 1 ? 26 : 22;
+	const known = APP_ICONS[appId];
+	const [top, bottom] = known?.colours ?? APP_SHADES[crc32(appId) % APP_SHADES.length];
+	let mark: string;
+	if (known?.line) {
+		// The app's line icon (24 units) in white, 34 units across, in the middle.
+		mark = '<g transform="translate(15 14.5) scale(1.4167)" fill="none" stroke="#fff" stroke-width="1.7" ' +
+			`stroke-linecap="round" stroke-linejoin="round">${known.line}</g>`;
+	} else if (known?.filled) {
+		// Myira's mark, filled white, 36 units across.
+		mark = `<g transform="translate(14 13.5) scale(${(36 / 102.6).toFixed(4)}) translate(-3 21.2)" fill="#fff">${known.filled}</g>`;
+	} else {
+		const letters = escape(appLetters(name));
+		const size = appLetters(name).length === 1 ? 26 : 22;
+		mark = `<text x="32" y="${(31.5 + size * 0.36).toFixed(1)}" text-anchor="middle" font-family="Inter Variable, Inter, sans-serif" font-weight="700" ` +
+			`font-size="${size}" fill="#fff">${letters}</text>`;
+	}
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 64 64"><defs>` +
-		COMMON(top, bottom, '1" stdDeviation=".9" flood-color="#000" flood-opacity=".3') + '</defs>' +
+		COMMON(top, bottom) + '</defs>' +
 		`<g filter="url(#drop)"><path d="${BODY}" fill="url(#bg)"/></g>` +
-		`<path d="${BODY}" fill="url(#sheen)"/>` +
-		`<text x="32" y="${(31.5 + size * 0.36).toFixed(1)}" text-anchor="middle" font-family="Inter Variable, Inter, sans-serif" font-weight="700" ` +
-		`font-size="${size}" fill="#fff" filter="url(#lift)">${letters}</text>` +
+		`<path d="${BODY}" fill="url(#sheen)"/>` + mark +
 		`<path d="${BODY}" fill="none" stroke="url(#edge)" stroke-width="1"/></svg>`;
 	return prefixed(svg, `a${++made}-`);
 }

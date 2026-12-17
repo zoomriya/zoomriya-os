@@ -26,18 +26,18 @@
 		listed = [
 			[_('Name'), desk.boxName || _('Unknown'), 'tag'],
 			[_('Model'), status.model ?? '', 'box'],
-			[_('Serial Number'), status.serial ?? '', 'barcode'],
-			[_('Operating System'), `${status.os ?? ''} (${status.image_version ?? ''})`, 'layers'],
-			[_('Security updates'), updatesUntil(status), 'updates'],
+			[_('Serial number'), status.serial ?? '', 'barcode'],
+			[_('System'), `${status.os ?? ''} (${status.image_version ?? ''})`, 'layers'],
+			[_('Security fixes'), updatesUntil(status), 'updates'],
 			[_('Processor'), info.processor ?? '', 'cpu'],
 			[_('Memory'), total ? fill(_('{used} of {total} in use'), { used: size(used), total: size(total) }) : _('Unknown'), 'memory'],
-			[_('Disk Capacity'), disks.join(' + '), 'disk'],
+			[_('Disk'), disks.join(' + '), 'disk'],
 			[_('Temperature'), temps.length ? `${Math.max(...temps).toFixed(0)} °C` : _('No sensor'), 'thermometer'],
-			[_('Running For'), duration(status.uptime_seconds ?? 0), 'maintenance']
+			[_('Running for'), duration(status.uptime_seconds ?? 0), 'maintenance']
 		];
 		details = [
-			[_('System Release'), status.debian ?? '', 'layers'], [_('Base Package'), status.base ?? '', 'package'],
-			[_('Factory Image'), status.image_version ?? '', 'factory'], [_('Kernel'), status.kernel ?? '', 'cpu']
+			[_('Release'), status.debian ?? '', 'layers'], [_('Base'), status.base ?? '', 'package'],
+			[_('Factory image'), status.image_version ?? '', 'factory'], [_('Kernel'), status.kernel ?? '', 'cpu']
 		];
 	}
 

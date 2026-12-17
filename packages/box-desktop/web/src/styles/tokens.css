@@ -1,7 +1,7 @@
 /* Generated from zoomriya-apps' packages/ui/src/styles/tokens.css by
    packages/ui/scripts/export-tokens.mjs: don't edit here, change the apps'
-   tokens and run it again. The apps' Daylight and Midnight colours, for
-   desktop.css to use by name (var(--zr-primary)). */
+   tokens and run it again. The apps' Daylight and Midnight colours and
+   text weights, for desktop.css to use by name (var(--zr-primary)). */
 :root {
   --zr-background: #f2f2f7;
   --zr-surface: #f7f7f9;
@@ -22,6 +22,11 @@
   --zr-warning: #c93400;
   --zr-danger: #d70015;
   --zr-ai: #8944ab;
+  --zr-font-weight-regular: 400;
+  --zr-font-weight-medium: 500;
+  --zr-font-weight-semibold: 600;
+  --zr-font-weight-bold: 700;
+  --zr-font-weight-control: 500;
 }
 :root.midnight {
   --zr-background: #1b1c28;

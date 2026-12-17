@@ -10,7 +10,7 @@
 		const page = window.open('', '_blank', 'width=640,height=480');
 		if (!page) return;
 		const title = _('ZOOMRIYA backup key');
-		const words = _('Keep this with your important papers, away from the backup drive. It opens the backups: with it, a new box brings everything back.');
+		const words = _('Keep it with your papers, away from the backup drive. A new box needs it to bring everything back.');
 		page.document.title = title;
 		const body = page.document.body;
 		body.style.fontFamily = 'sans-serif';
@@ -32,7 +32,7 @@
 </script>
 
 <Sheet title={_('Your backup key')} {close}>
-	<p class="lead">{_('Print it or write it down, and keep it away from the drive. Bringing a backup back always needs it. The box keeps it too, so you can show it again here.')}</p>
+	<p class="lead">{_('Print it or write it down. Keep it away from the drive. You can show it here again.')}</p>
 	<p class="mono" style:font-size="26px" style:text-align="center" style:margin="24px 0" style:user-select="all">{key}</p>
 	<div class="row-end">
 		<button onclick={print}>{_('Print')}</button>

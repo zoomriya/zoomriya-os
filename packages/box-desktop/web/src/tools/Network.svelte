@@ -99,13 +99,13 @@
 
 <div class="settings">
 	{#each links as l (l.name)}
-		<Group title={fill(_('Ethernet Status ({port})'), { port: l.name ?? '' })} icon="ethernet">
+		<Group title={fill(_('Cable'), { port: l.name ?? '' })} icon="ethernet">
 			<Row big icon="ethernet"
-				title={l.connected ? _('Connection: Connected') : _('Connection: Cable unplugged')}
+				title={l.connected ? _('Connected') : _('Cable unplugged')}
 				sub={l.connected
-					? fill(_('IPv4 Address: {address} ({how})'), {
+					? fill(_('Address: {address} ({how})'), {
 							address: String(l.ipv4?.[0] ?? '').split('/')[0] || _('none yet'),
-							how: l.mode === 'fixed' ? _('Static') : _('Assigned by Router') })
+							how: l.mode === 'fixed' ? _('Fixed') : _('from the router') })
 					: fill(_('MAC address: {mac}'), { mac: l.mac ?? '' })}>
 				{#snippet ends()}
 					<div style:display="flex" style:flex-direction="column" style:align-items="flex-end" style:gap="6px">
@@ -115,7 +115,7 @@
 						<span class={l.connected ? 'allowed-dot' : 'off-dot'} title={l.connected ? _('Connected') : _('Not connected')}></span>
 					</div>
 					{#if links.length > 1}
-						<button class="bar-button" title={fill(_('Configuration Details ({port})'), { port: l.name ?? '' })} onclick={() => showPort(l.name)}>
+						<button class="bar-button" title={fill(_('Settings'), { port: l.name ?? '' })} onclick={() => showPort(l.name)}>
 							<Icon name="gear" px={18} />
 						</button>
 					{/if}
@@ -129,17 +129,17 @@
 		</Group>
 	{/if}
 	{#if wifi}
-		<Group title={_('Wi-Fi (Wireless Network)')} icon="wifi-off">
-			<Row big icon="wifi-off" title={_('Status: Off')} sub={_('The box connects to the router by a cable.')}>
+		<Group title={_('Wi-Fi')} icon="wifi-off">
+			<Row big icon="wifi-off" title={_('Off')} sub={_('The box connects to the router by a cable.')}>
 				{#snippet ends()}<Switch fixed on={false} />{/snippet}
 			</Row>
 		</Group>
 	{/if}
 
-	<Group title={port ? fill(_('Configuration Details ({port})'), { port }) : _('Configuration Details')} icon="gear"
-		note={_('New settings are tried for a few minutes and revert unless kept.')}>
-		<Row big icon="swap" title={_('IP Address Assignment Method')} sub={_('From the router (DHCP), or a fixed static address.')}>
-			{#snippet ends()}<Segmented choices={[['dhcp', _('DHCP')], ['fixed', _('Static')]]} bind:chosen={mode} />{/snippet}
+	<Group title={port ? fill(_('Settings'), { port }) : _('Settings')} icon="gear"
+		note={_('New settings undo themselves after a few minutes unless you keep them.')}>
+		<Row big icon="swap" title={_('Address')} sub={_('From the router, or fixed.')}>
+			{#snippet ends()}<Segmented choices={[['dhcp', _('Automatic')], ['fixed', _('Fixed')]]} bind:chosen={mode} />{/snippet}
 		</Row>
 		<!-- Only for Static: with DHCP the router decides, and empty fields would only mislead. -->
 		{#if mode === 'fixed'}
@@ -159,7 +159,7 @@
 			{#if problem}<p class="error">{problem}</p>{/if}
 			<div class="row-between">
 				<span class="row-sub grow">
-					{fill(_('Current Address: {address}.'), { address: String(link.ipv4?.[0] ?? 'none').split('/')[0] })}{undo ? ' ' + fill(_('Reverts at {time} unless kept.'), { time: when(undo) }) : ''}
+					{fill(_('Address now: {address}'), { address: String(link.ipv4?.[0] ?? 'none').split('/')[0] })}{undo ? ' ' + fill(_('Undone at {time} unless kept.'), { time: when(undo) }) : ''}
 				</span>
 				{#if undo}<button onclick={keep}>{_('Keep them')}</button>{/if}
 				<button class="primary" onclick={apply} disabled={!port}>{_('Use these settings')}</button>

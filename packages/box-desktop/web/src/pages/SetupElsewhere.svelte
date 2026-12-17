@@ -11,7 +11,7 @@
 	<div class="glass-card signin-card" style:text-align="center">
 		<div style:align-self="center"><Logo height={22} /></div>
 		<h1 class="title">{_('Set up the box at its own screen')}</h1>
-		<p class="lead">{_('Plug a screen and a keyboard into the box and follow the steps there. Box Desktop opens here once the box is set up.')}</p>
+		<p class="lead">{_('Plug a screen and keyboard into the box and follow the steps there.')}</p>
 		<div class="row-end" style:justify-content="center"><button onclick={() => location.reload()}>{_('Try again')}</button></div>
 	</div>
 </div>

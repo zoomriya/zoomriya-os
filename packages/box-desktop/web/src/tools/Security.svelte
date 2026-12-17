@@ -34,21 +34,21 @@
 	const certificate = $derived(answer?.certificate ?? {});
 	const wrong = $derived(
 		([[_("the box's certificate has a problem"), !(certificate.problems ?? []).length], [_('security fixes are off'), updates.automatic],
-			[_('the firewall is off'), firewall.on], [_("the OS's files changed"), integrity.clean !== false], [_('AppArmor is off'), apparmor.on]] as [string, boolean][])
+			[_('the firewall is off'), firewall.on], [_("the OS's files changed"), integrity.clean !== false], [_('app protection is off'), apparmor.on]] as [string, boolean][])
 			.filter(([, fine]) => !fine).map(([name]) => name)
 	);
 	const scanned = $derived(
 		integrity.checked == null ? _('Not yet: files are checked nightly.')
-			: integrity.clean ? fill(_('Completed {time}: OS files match the latest update.'), { time: when(integrity.checked) })
-			: fill(_('Completed {time}: files changed outside an update: {files}'), { time: when(integrity.checked), files: (integrity.changes ?? []).join(', ') })
+			: integrity.clean ? fill(_('{time}: all OS files as expected.'), { time: when(integrity.checked) })
+			: fill(_('{time}: changed outside an update: {files}'), { time: when(integrity.checked), files: (integrity.changes ?? []).join(', ') })
 	);
 
 	function showFixes(state: Answer): void {
 		installing = !!state.running;
 		const last = state.last_installed;
-		let said = state.automatic ? _('Auto updates every night.') : _('Auto updates are off.');
+		let said = state.automatic ? _('Updates every night.') : _('Updates are off.');
 		said += '\n' + (last ? fill(_('Last update was {date}.'), { date: day(last, true) }) : _('No update yet.'));
-		fixesWords = installing ? _('Installing security updates now.') : said;
+		fixesWords = installing ? _('Installing security fixes now.') : said;
 	}
 
 	function pollFixes(): void {
@@ -105,22 +105,22 @@
 			{#if wrong.length}
 				<StatusTile icon="alert" title={_('Needs a look')} words={wrong[0].charAt(0).toUpperCase() + wrong[0].slice(1) + '.'} state="warn" />
 			{:else}
-				<StatusTile icon="shield" title={_('Protected')} words={_('Security updates install automatically, and the firewall is always enabled.')} state="ok" />
+				<StatusTile icon="shield" title={_('Protected')} words={_('Security fixes install by themselves, and the firewall is always on.')} state="ok" />
 			{/if}
 			{#if secureBoot === 'on'}
-				<StatusTile icon="lock" title={_('Secure Boot is on')} words={_('Only authenticated software can boot the system.')} state="ok" />
+				<StatusTile icon="lock" title={_('Secure Boot is on')} words={_('Only trusted software can start the box.')} state="ok" />
 			{:else}
 				<StatusTile icon="lock" title={secureBoot === 'off' ? _('Secure Boot is off') : _('Secure Boot is unavailable')}
-					words={_('Enable it in the firmware settings, if available.')} state="off" />
+					words={_('Turn it on in the firmware settings, if it is there.')} state="off" />
 			{/if}
 		</div>
 
 		<Group title={_('Protection')} icon="shield">
-			<Row big icon="updates" title={_('Security Updates')} sub={fixesWords}>
+			<Row big icon="updates" title={_('Security fixes')} sub={fixesWords}>
 				{#snippet ends()}<button onclick={checkNow} disabled={installing}>{installing ? _('Checking…') : _('Check now')}</button>{/snippet}
 			</Row>
 			<Row big icon="firewall" title={_('Firewall')}>{#snippet ends()}<Switch fixed on={!!firewall.on} />{/snippet}</Row>
-			<Row big icon="apparmor" title={_('AppArmor')} sub={apparmor.on ? fill(_('{n} programs confined'), { n: apparmor.enforced ?? 0 }) : ''}>
+			<Row big icon="apparmor" title={_('App protection')} sub={apparmor.on ? fill(_('{n} programs confined'), { n: apparmor.enforced ?? 0 }) : ''}>
 				{#snippet ends()}<Switch fixed on={!!apparmor.on} />{/snippet}
 				{#snippet below()}
 					{#if (apparmor.profiles ?? []).length}
@@ -140,18 +140,18 @@
 				{/snippet}
 			</Row>
 			<Row big icon="key" title={_('Secure Boot')}>{#snippet ends()}<Switch fixed on={secureBoot === 'on'} />{/snippet}</Row>
-			<Row big icon="lock" title={_('Secure Connections')}
+			<Row big icon="lock" title={_('Certificate')}
 				sub={(certificate.problems ?? []).length ? certificate.problems[0]
 					: !certificate.fingerprint ? _('Not made yet: the box makes its certificate in a few minutes.')
 					: fill(_('Each phone or computer trusts the box once, from {address}. The fingerprint it shows must be: {fingerprint}'),
 						{ address: certificate.trust_at ?? '', fingerprint: certificate.fingerprint })} />
-			<Row big icon="refresh" title={_('OS Update')}>
+			<Row big icon="refresh" title={_('OS update')}>
 				{#snippet ends()}<span class="row-value">{updates.last_installed ? day(updates.last_installed) : _('None yet')}</span>{/snippet}
 			</Row>
-			<Row big icon="scan" title={_('Last System Scan')} sub={scanned} />
+			<Row big icon="scan" title={_('Last check')} sub={scanned} />
 		</Group>
 
-		<Group title={_('Allowed Inbound Connections')} lead={_('What devices on your network can reach on this box.')} icon="firewall"
+		<Group title={_('Allowed in')} lead={_('What your home devices can reach on the box.')} icon="firewall"
 			note={_('Everything else is blocked.')}>
 			{#each firewall.open ?? [] as port, i (i)}
 				<Row icon={port.icon || 'app'} iconPx={26} title={port.what ?? ''}
@@ -162,7 +162,7 @@
 			{#if !(firewall.open ?? []).length}<Row title={_('Nothing')} sub={_('No other device can reach the box.')} />{/if}
 		</Group>
 
-		<Group title={_('Outbound Internet Connections')} lead={_('For updates and the time. No identifying data is sent.')} icon="globe">
+		<Group title={_('Sent out')} lead={_('For updates and the time. No identifying data is sent.')} icon="globe">
 			{#each answer.connections ?? [] as c, i (i)}
 				<Row big icon={c.icon || 'package'} title={c.title ? `${c.title} (${c.host})` : c.host} sub={c.what ?? ''}>
 					{#snippet ends()}
@@ -187,8 +187,8 @@
 		<Internet />
 
 		{#if sent}
-			<Group title={fill(_('Sent in the Last {days} Days'), { days: sent.days ?? 7 })}
-				lead={_('Every connection from the box to the internet, by the app that made it.')} icon="globe">
+			<Group title={fill(_('Sent in the last {days} days'), { days: sent.days ?? 7 })}
+				lead={_('Every connection out, by app.')} icon="globe">
 				{@render connections(sent.connections ?? [], _('Nothing left the box for the internet.'))}
 			</Group>
 		{/if}

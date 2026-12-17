@@ -1,5 +1,5 @@
 <script lang="ts">
-	// An app's tile, the same size as a tool's: its letters on a colour of its own.
+	// An app's tile, the same size as a tool's: its own icon, or its letters, on its colour.
 	import { appSvg, BODY_SHARE } from '../lib/tiles';
 
 	let { id, name, size = 52 }: { id: string; name: string; size?: number } = $props();

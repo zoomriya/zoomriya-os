@@ -89,7 +89,7 @@
 	const footer = $derived(desk.boxName ? `${desk.boxName} · ${desk.osName}` : desk.osName);
 </script>
 
-<div class="popover" style:left="0" style:top="40px">
+<div class="popover" style:left="0" style:top="34px">
 	<div class="menu-body">
 		<input bind:this={field} type="search" bind:value={typed} placeholder={_('Search')} aria-label={_('Search')} onkeydown={keys} />
 		<div class="menu-grid">

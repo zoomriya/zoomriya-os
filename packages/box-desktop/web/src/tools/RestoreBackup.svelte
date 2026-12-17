@@ -73,7 +73,7 @@
 	function partSub(p: Answer): string {
 		if (p.state === 'not-installed') return _('Not installed on this box. Install it from App Center first.');
 		if (p.state === 'update-first') return fill(_('The backup is from version {version}. Update it first.'), { version: p.version ?? '' });
-		if (p.id === 'id') return _("Everyone's accounts, passwords and two-step sign-in, as they were. The admin made at the first setup goes.");
+		if (p.id === 'id') return _("Everyone's accounts and passwords, as they were. The setup's admin is replaced.");
 		const words = [fill(_('Replaces what {app} has now'), { app: p.name ?? '' })];
 		if (p.copies) words.push(fill(_('{n} files from the drive'), { n: p.copies }));
 		return words.join(' · ');
@@ -92,7 +92,7 @@
 		if (forgot) Object.assign(fields, { username, password: first });
 		desk.confirm({
 			title: _('Bring this backup back?'),
-			text: fill(_('What is on the box now for the apps you chose is replaced by the backup of {date}. The apps stop while it comes back.'),
+			text: fill(_('The apps you chose go back to {date}. They stop while it happens.'),
 				{ date: when(check?.backup?.date ?? '') }),
 			button: _('Bring back'),
 			action: (password) => ask('backups', fields, password),
@@ -112,7 +112,7 @@
 		{/each}
 		<div class="row-end">{#if busy}<Spinner />{/if}<button disabled={busy} onclick={lookForDrives}>{_('Look again')}</button></div>
 	{:else if !check}
-		<p class="lead">{_('Choose a backup, then type the backup key printed when the drive was chosen.')}</p>
+		<p class="lead">{_('Choose a backup, then type the backup key.')}</p>
 		{#if backups && !backups.length}<Row icon="alert" role="warn" title={_('No backups on this drive yet')} />{/if}
 		{#each backups ?? [] as b (b.name)}
 			<label class="check">
@@ -146,7 +146,7 @@
 				{_('I forgot my old password')}
 			</label>
 			{#if forgot}
-				<p class="row-sub">{_('Your account comes back with a new password, and you set up two-step sign-in again. The backup key proves the backup is yours.')}</p>
+				<p class="row-sub">{_('Your account comes back with a new password. The backup key proves it is yours.')}</p>
 				<select bind:value={username} aria-label={_('Your account')}>
 					{#each check.accounts as account (account.username)}<option value={account.username}>{account.name} ({account.username})</option>{/each}
 				</select>

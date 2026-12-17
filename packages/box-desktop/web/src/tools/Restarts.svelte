@@ -19,11 +19,11 @@
 
 	const banner = $derived.by(() => {
 		const reasons: string[] = status?.restart_reasons ?? [];
-		if (reasons.some((r) => r.startsWith('update: linux-image'))) return [_('Awaiting Kernel Update Completion'), _('A new kernel is ready.')];
-		if (reasons.some((r) => r.startsWith('update:'))) return [_('Awaiting Update Completion'), _('Security fixes are installed.')];
-		if (reasons.some((r) => r.startsWith('restore point'))) return [_('Awaiting Restore Completion'), _('The OS is restored.')];
-		if (reasons.some((r) => r === 'reset the system' || r === 'erase everything')) return [_('Awaiting Reset'), _('The reset is ready.')];
-		return [_('Restart Needed'), _('Something waits for a restart.')];
+		if (reasons.some((r) => r.startsWith('update: linux-image'))) return [_('Waiting to finish an update'), _('A new kernel is ready.')];
+		if (reasons.some((r) => r.startsWith('update:'))) return [_('Waiting to finish an update'), _('Security fixes are installed.')];
+		if (reasons.some((r) => r.startsWith('restore point'))) return [_('Waiting to finish a restore'), _('The OS is restored.')];
+		if (reasons.some((r) => r === 'reset the system' || r === 'erase everything')) return [_('Waiting to reset'), _('The reset is ready.')];
+		return [_('Restart needed'), _('Something waits for a restart.')];
 	});
 
 	async function load(): Promise<void> {
@@ -51,26 +51,26 @@
 		{#if status.restart_needed}
 			<Group attention>
 				<Row icon="alert-gear" role="warn" iconPx={30} title={banner[0]} />
-				<Row big icon="info" title={banner[1] + ' ' + fill(_('The system will restart at {hour}, or you can restart manually now.'), { hour })}>
-					{#snippet ends()}<button class="primary" onclick={() => desk.restart()}>{_('Finish & Restart')}</button>{/snippet}
+				<Row big icon="info" title={banner[1] + ' ' + fill(_('The box restarts at {hour}, or restart now.'), { hour })}>
+					{#snippet ends()}<button class="primary" onclick={() => desk.restart()}>{_('Restart now')}</button>{/snippet}
 				</Row>
 			</Group>
 		{/if}
 		<Group title={_('Maintenance')} icon="maintenance">
-			<Row big icon="maintenance" title={_('Maintenance Hour')} sub={_('If an update needs a restart, the box restarts this hour.')}>
+			<Row big icon="maintenance" title={_('Maintenance hour')} sub={_('If an update needs a restart, the box restarts this hour.')}>
 				{#snippet ends()}
-					<Dropdown names={hours} bind:selected={picked} label={_('Maintenance Hour')} />
-					<button onclick={adjust}>{_('Adjust Time')}</button>
+					<Dropdown names={hours} bind:selected={picked} label={_('Maintenance hour')} />
+					<button onclick={adjust}>{_('Change')}</button>
 				{/snippet}
 			</Row>
 		</Group>
 		<Group title={_('Power')} icon="power">
 			<!-- Always on (design §8): shown, not changed here. -->
-			<Row big icon="bolt" title={_('Always On')} sub={_('The box runs 24/7 with power-saving mode disabled.')}>
+			<Row big icon="bolt" title={_('Always on')} sub={_('The box stays on day and night.')}>
 				{#snippet ends()}<Switch fixed on={status?.always_on !== false} />{/snippet}
 			</Row>
-			<Row big icon="power" title={_('Shutdown')} sub={_('If powered off, it must be turned back on in person.')} />
-			<Wide><div class="row-end"><button onclick={() => desk.shutDown()}>{_('Shut down system')}</button></div></Wide>
+			<Row big icon="power" title={_('Shutdown')} sub={_('If shut down, someone must press its power button.')} />
+			<Wide><div class="row-end"><button onclick={() => desk.shutDown()}>{_('Shut down')}</button></div></Wide>
 		</Group>
 	{/if}
 	{#if problem}<p class="error">{problem}</p>{/if}

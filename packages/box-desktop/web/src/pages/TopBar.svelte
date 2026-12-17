@@ -95,7 +95,7 @@
 			{#if desk.unread().length}<span class="badge-count">{desk.unread().length}</span>{/if}
 		</button>
 		{#if bellOpen}
-			<div class="popover" style:right="0" style:top="40px" style:width="340px">
+			<div class="popover" style:right="0" style:top="34px" style:width="340px">
 				<div class="popover-body">
 					<div class="row-between">
 						<span class="section grow">{_('Notifications')}</span>
@@ -120,7 +120,7 @@
 				<Icon name="volume" px={20} />
 			</button>
 			{#if volumeOpen}
-				<div class="popover" style:right="0" style:top="40px">
+				<div class="popover" style:right="0" style:top="34px">
 					<div class="popover-body" style:gap="8px">
 						<span class="field-label">{_('Speakers')}</span>
 						<Level bind:value={volume} changed={setVolume} label={_('Speakers')} />

@@ -18,7 +18,7 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Show Notifications For')} icon="bell">
+	<Group title={_('Show notifications for')} icon="bell">
 		{#snippet aside()}<button class="flat-link" onclick={() => desk.openTool('logs', 'notifications')}>{_('See past notifications')}</button>{/snippet}
 		{#each kinds as kind (kind)}
 			{@const [name, about, icon] = KINDS[kind] ?? [cap(kind), '', 'bell']}

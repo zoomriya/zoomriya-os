@@ -154,7 +154,7 @@
 			back();
 			newPassword = newAgain = '';
 			username = name;
-			note = fill(_('{name} has a new password. Sign in with it. Sign-in codes by email are off; turn them on again in Control Panel if you like.'), { name });
+			note = fill(_('{name} has a new password. Sign in with it. Email codes are off for now.'), { name });
 		} catch (e) {
 			problem = (e as Error).message;
 		} finally {
@@ -191,7 +191,7 @@
 				<button type="button" class="flat" onclick={sendAgain} disabled={busy}>{_('Send a new code')}</button>
 			</div>
 		{:else if step === 'recover'}
-			<p class="lead">{_("Forgot the password, or can't get to your email? Type the box's setup code: it's on the sticker, or the one you wrote down at the first setup. The admin gets a new password, and their sign-in codes by email are turned off.")}</p>
+			<p class="lead">{_("Forgot the password or lost your email? Type the box's setup code from the sticker. The admin gets a new password.")}</p>
 			{#if desk.side !== 'screen'}
 				<p class="error">{_("This works at the box's own screen only.")}</p>
 			{/if}

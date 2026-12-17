@@ -90,7 +90,7 @@
 				<Row icon="shield" title={_('Admin')} sub={_("Can manage the box and everyone's accounts.")}>
 					{#snippet ends()}
 						<button onclick={() => risky(fill(_('Remove {name} as admin?'), { name: who }),
-							_("They keep their account but can no longer manage the box. They're signed out everywhere."),
+							_("They keep their account but can't manage the box. They are signed out everywhere."),
 							_('Remove admin'), { role: 'family' })}>{_('Remove admin')}</button>
 					{/snippet}
 				</Row>
@@ -109,7 +109,7 @@
 				<Row icon="power" title={_('Account')} sub={_('On. They can sign in.')}>
 					{#snippet ends()}
 						<button onclick={() => risky(fill(_("Turn off {name}'s account?"), { name: who }),
-							_("They're signed out everywhere and can't sign in. Their photos and files stay. You can turn it on again."),
+							_("They are signed out and can't sign in. Their photos and files stay."),
 							_('Turn off'), { is_active: false })}>{_('Turn off')}</button>
 					{/snippet}
 				</Row>

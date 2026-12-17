@@ -44,7 +44,7 @@
 		{#if ready}<span class="temp">{now}</span>{/if}
 	</button>
 	{#if open}
-		<div class="popover weather-pop" style:right="0" style:top="40px" role="dialog" aria-label={_('Weather')}>
+		<div class="popover weather-pop" style:right="0" style:top="34px" role="dialog" aria-label={_('Weather')}>
 			<div class="popover-body">
 				<div class="widget-head">
 					<Badge name={icon} px={20} shade="blue" />
@@ -94,7 +94,7 @@
 
 <style>
 	.weather-button { display: inline-flex; gap: 5px; padding: 0 8px 0 6px; }
-	.temp { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+	.temp { font-size: 13px; font-weight: var(--zr-font-weight-medium); font-variant-numeric: tabular-nums; }
 	/* A phone's narrow bar: the icon alone, so the clock still fits. */
 	@media (max-width: 480px) {
 		.temp { display: none; }

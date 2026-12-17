@@ -15,11 +15,11 @@
 
 	/** The OS's own Myira's fixed replies, by box-desktopd's "say" code. */
 	const SAY: Record<string, string> = {
-		not_box: N_('For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more.'),
+		not_box: N_('I can help with the box. With the apps installed, I can do much more.'),
 		no_model: N_('Myira needs her model to answer (4.3 GB).'),
 		unavailable: N_("Myira can't answer right now. Try again in a moment."),
 		declined: N_('Nothing was changed.'),
-		needs_password: N_("That asks for your password again, so it's done in its own place. Here it is."),
+		needs_password: N_("This needs your password, so it opens on its own page."),
 		emergency: N_('If someone is hurt or in danger, call your local emergency number now.')
 	};
 	/** The emergency line, with the number of where the family lives (BD-18). */

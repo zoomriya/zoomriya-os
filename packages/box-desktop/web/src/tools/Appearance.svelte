@@ -39,9 +39,9 @@
 		</Wide>
 	</Group>
 
-	<Group title={_('Accent Colour')} icon="palette" lead={_("For buttons, switches and what's selected.")}>
+	<Group title={_('Accent colour')} icon="palette" lead={_("For buttons, switches and what's selected.")}>
 		<Wide>
-			<div class="swatches" role="radiogroup" aria-label={_('Accent Colour')}>
+			<div class="swatches" role="radiogroup" aria-label={_('Accent colour')}>
 				{#each Object.entries(ACCENTS) as [key, [english, day, , night]] (key)}
 					<button class="swatch" class:on={desk.accent === key} role="radio" aria-checked={desk.accent === key}
 						title={_(english)} aria-label={_(english)} style:background={desk.theme === 'midnight' ? night : day}
@@ -53,9 +53,9 @@
 		</Wide>
 	</Group>
 
-	<Group title={_('Background')} icon="picture" note={_('The box\'s, for everyone: the sign-in screen, the desktop and the lock screen.')}>
+	<Group title={_('Background')} icon="picture" note={_('For everyone: sign-in, desktop and lock screen.')}>
 		{#snippet aside()}
-			<button class="flat-link with-icon" onclick={() => desk.sheet(AddPicture)}><Icon name="plus" px={16} role="accent" />{_('Add Picture')}</button>
+			<button class="flat-link with-icon" onclick={() => desk.sheet(AddPicture)}><Icon name="plus" px={16} role="accent" />{_('Add picture')}</button>
 		{/snippet}
 		<Wide>
 			<div class="backgrounds" role="radiogroup" aria-label={_('Background')}>

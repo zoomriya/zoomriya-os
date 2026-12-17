@@ -103,10 +103,15 @@ describe('words for numbers', () => {
 		expect(appLetters('Family Hub')).toBe('FH');
 	});
 
-	it("keeps each app's colour as the native desktop chose it (zlib's CRC-32)", () => {
+	it("keeps each other app's colour as the native desktop chose it (zlib's CRC-32)", () => {
 		expect(crc32('photos') % 8).toBe(1);
 		expect(crc32('hub') % 8).toBe(5);
-		expect(appSvg('photos', 'Photos', 64)).toContain('>Ph<');
+		expect(appSvg('notes', 'Notes', 64)).toContain('>No<');
+	});
+	it("draws our apps with their own icon, as the apps show it", () => {
+		const photos = appSvg('photos', 'Photos', 64);
+		expect(photos).not.toContain('<text');
+		expect(photos).toContain('stroke="#fff"');
 	});
 });
 

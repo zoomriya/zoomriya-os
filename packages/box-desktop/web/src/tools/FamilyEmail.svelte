@@ -67,12 +67,12 @@
 </script>
 
 <Sheet title={_("The family's email")} {close}>
-	<p class="lead">{_('Sign-in codes are sent from this email account. Use one the family owns; nothing goes through ZOOMRIYA.')}</p>
+	<p class="lead">{_('Sign-in codes are sent from this account. Use one the family owns.')}</p>
 	<!-- svelte-ignore a11y_autofocus -->
 	<input type="email" bind:value={address} oninput={guess} placeholder={_('Email address')} aria-label={_('Email address')}
 		autocapitalize="none" spellcheck="false" autofocus />
 	<Password bind:value={password} placeholder={current.set ? _('Password (leave empty to keep it)') : _('Password')} enter={save} />
-	<p class="note">{_("Many providers want an app password here, made in the email account's security settings.")}</p>
+	<p class="note">{_("Many providers want an app password here.")}</p>
 	{#if more}
 		<input type="text" bind:value={host} placeholder={_('Server, like smtp.example.com')} aria-label={_('Server')} autocapitalize="none" spellcheck="false" />
 		<div class="row-between">

@@ -23,7 +23,7 @@
 	const last = $derived(
 		now.never_run ? _("It hasn't been checked yet.")
 			: now.errors && mirror ? fill(_('Last check found {n} problems and repaired what it could.'), { n: now.errors })
-			: now.errors ? fill(_("Last check found {n} damaged files. With one drive they can't be repaired: restore them from a backup."), { n: now.errors })
+			: now.errors ? fill(_("Last check found {n} damaged files. Bring them back from a backup."), { n: now.errors })
 			: _('The last check found nothing needing repair.')
 	);
 

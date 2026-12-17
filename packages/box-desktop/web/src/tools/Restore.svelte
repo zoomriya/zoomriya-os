@@ -27,7 +27,7 @@
 	function restore(point: Answer): void {
 		desk.confirm({
 			title: _('Restore the OS?'),
-			text: fill(_('The OS returns to {time} ({what}) on the next restart. Family files and app data stay.'),
+			text: fill(_('On the next restart, the OS goes back to {time} ({what}). Family files stay.'),
 				{ time: when(point.date ?? ''), what: point.description ?? '' }),
 			button: _('Restore'),
 			action: (password) => ask('restore-point-restore', { number: point.number }, password),
@@ -38,7 +38,7 @@
 	function letUpdate(item: Answer): void {
 		desk.confirm({
 			title: _('Update now?'),
-			text: fill(_("{package} installs its latest fix now, even if that's {taken}, the version the restore removed."),
+			text: fill(_("{package} gets its latest fix now, even if it is {taken}."),
 				{ package: item.package ?? '', taken: item.taken_back ?? '' }),
 			button: _('Update now'),
 			action: async (password) => {
@@ -53,7 +53,7 @@
 
 	function resetSystem(): void {
 		desk.confirm({
-			title: _('Reset the system?'), text: _('The system returns to its factory state on restart. Family apps and data stay.'),
+			title: _('Reset the system?'), text: _('On restart, the system goes back to as new. Apps and data stay.'),
 			button: _('Reset'), action: (password) => ask('factory-reset', { level: 'system' }, password), done: () => desk.restartNow()
 		});
 	}
@@ -61,7 +61,7 @@
 	function eraseEverything(): void {
 		desk.confirm({
 			title: _('Erase everything?'),
-			text: _("Deletes every app, account, photo and message on restart. This can't be undone. Enter the setup code from the sticker and your password."),
+			text: _("On restart, every app, account, photo and message is deleted for good. Type the setup code and your password."),
 			button: _('Erase everything'), extra: _('Setup code, like ABCD-EFGH'),
 			action: (password, code) => ask('factory-reset', { level: 'everything', setup_code: code }, password),
 			done: () => desk.restartNow()
@@ -70,7 +70,7 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Restore points')} lead={_('Reverts the OS to an earlier state. Family files and app data stay. Try this first.')} icon="calendar-clock">
+	<Group title={_('Restore points')} lead={_('Takes the OS back to an earlier point. Your files stay. Try this first.')} icon="calendar-clock">
 		{#each points as point (point.number)}
 			{@const [tag, made] = kinds[point.kind ?? ''] ?? ['', point.description ?? '']}
 			<Row big icon={point.kind === 'factory' ? 'factory' : 'restore-point'} title={when(point.date ?? '')} sub={made} {tag}>
@@ -80,7 +80,7 @@
 	</Group>
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if held.length}
-		<Group title={_('Updates on Hold')} icon="held" lead={_('A restore rolled back these updates. They will update automatically when a newer fix is released.')}>
+		<Group title={_('Updates on hold')} icon="held" lead={_('A restore undid these updates. They update again when a newer fix comes out.')}>
 			{#each held as item (item.package)}
 				<Row big icon="package" title={item.package ?? ''}
 					sub={fill(_('On {version}. Skipping {taken}.'), { version: item.version ?? '', taken: item.taken_back ?? '' })}>
@@ -90,13 +90,13 @@
 		</Group>
 	{/if}
 	<Group title={_('Reset')} icon="reset">
-		<Row big icon="reset" title={_('System Reset')}
-			sub={_('Returns the OS to factory state, then updates it. Your data stays. Use if restoring fails.')}>
+		<Row big icon="reset" title={_('System reset')}
+			sub={_('Takes the OS back to as new, then updates it. Your data stays.')}>
 			{#snippet ends()}<button onclick={resetSystem}>{_('Reset the system')}</button>{/snippet}
 		</Row>
 	</Group>
 	<Group title={_('Erase everything')} icon="erase">
-		<Row big icon="erase" title={_('Factory Reset')} sub={_('Erases everything, leaving the box as new. Needs the setup code from the sticker.')}>
+		<Row big icon="erase" title={_('Factory reset')} sub={_('Deletes everything. Needs the setup code.')}>
 			{#snippet ends()}<button class="danger with-icon" onclick={eraseEverything}><Icon name="trash" px={18} role="white" />{_('Erase everything')}</button>{/snippet}
 		</Row>
 	</Group>

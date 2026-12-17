@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The widgets down the right (app.py's widgets): Box health on its own, then
 	// one card with a tab each for Space, CPU and memory, and Network (the tab
-	// last shown is kept in the admin's prefs); each tinted in its own colour.
+	// last shown is kept in the admin's prefs), all in the same glass.
 	import { desk } from '../lib/desk.svelte';
 	import { duration, rate, size, when } from '../lib/format';
 	import { _, fill } from '../lib/i18n.svelte';
@@ -35,10 +35,10 @@
 	const last = $derived(desk.netHistory[desk.netHistory.length - 1]);
 
 	type Tab = 'space' | 'cpu' | 'network';
-	const tabs = $derived<{ key: Tab; name: string; icon: string; shade: string; tint: string }[]>([
-		{ key: 'space', name: _('Space'), icon: 'disk', shade: 'cyan', tint: 'widget-cyan' },
-		{ key: 'cpu', name: _('CPU'), icon: 'cpu', shade: 'indigo', tint: 'widget-indigo' },
-		{ key: 'network', name: _('Network'), icon: 'ethernet', shade: 'green', tint: 'widget-green' }
+	const tabs = $derived<{ key: Tab; name: string; icon: string; shade: string }[]>([
+		{ key: 'space', name: _('Space'), icon: 'disk', shade: 'cyan' },
+		{ key: 'cpu', name: _('CPU'), icon: 'cpu', shade: 'indigo' },
+		{ key: 'network', name: _('Network'), icon: 'ethernet', shade: 'green' }
 	]);
 	const tab = $derived<Tab>(tabs.some((t) => t.key === desk.prefs.widget_tab) ? desk.prefs.widget_tab : 'space');
 	const tabButtons: HTMLButtonElement[] = [];
@@ -62,7 +62,7 @@
 
 <aside class="widget-column" aria-label={_('Widgets')}>
 	<!-- Box health: the box's state at a glance, always shown. -->
-	<section class="widget widget-blue">
+	<section class="widget">
 		<div class="widget-head">
 			<Badge name={needs ? 'alert' : 'box'} px={20} shade={needs ? 'orange' : 'blue'} />
 			<span class="widget-title">{_('Box health')}</span>
@@ -90,7 +90,7 @@
 	<!-- Space, CPU and memory, and Network: one card, a tab each. The
 	     card takes the tab's colour; every panel sits in the same place, so
 	     the card keeps the tallest one's height and never jumps. -->
-	<section class="widget {tabs.find((t) => t.key === tab)?.tint}">
+	<section class="widget">
 		<div class="widget-tabs" role="tablist" aria-label={_('Widgets')}>
 			{#each tabs as t, i (t.key)}
 				<button bind:this={tabButtons[i]} class="widget-tab" class:on={t.key === tab} role="tab" id="widget-tab-{t.key}"
@@ -111,7 +111,7 @@
 				</span>
 				<Meter fraction={total ? used / total : 0} kind="bar-space" />
 				<span class="widget-small">
-					{!library.path ? _("The box's own disk") : library.mirror ? _('Library drives mirrored') : _('Library')}
+					{!library.path ? _("The box's own disk") : library.mirror ? _('Library mirrored') : _('Library')}
 				</span>
 			</div>
 
@@ -162,7 +162,7 @@
 	.widget-tab {
 		flex: 1 1 auto; min-height: 30px; padding: 0 8px; border: none; border-radius: 9px; background: transparent;
 		display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-		font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap;
+		font-size: 12px; font-weight: var(--zr-font-weight-semibold); color: var(--text-secondary); white-space: nowrap;
 		transition: background 140ms ease-out, color 140ms ease-out;
 	}
 	.widget-tab:hover { color: var(--text); }

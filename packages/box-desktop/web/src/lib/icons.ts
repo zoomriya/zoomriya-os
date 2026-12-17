@@ -4,7 +4,7 @@
 // their badge shade.
 
 import { BADGE, BADGE_SHADES, GLYPHS } from './words';
-import { linear, squircle } from './tiles';
+import { linear } from './tiles';
 
 /** A line icon, px across, in currentColor. */
 export function glyphSvg(name: string, px: number, width = 1.8): string {
@@ -26,15 +26,13 @@ let made = 0;
 /** A line icon as a small tile: white on its colour. */
 export function badgeSvg(name: string, px: number, shade: string): string {
 	const [top, bottom] = BADGE_SHADES[shade] ?? BADGE_SHADES.blue;
-	const body = squircle(0.5, 0.5, 23);
 	const p = `b${++made}-`;
+	// A rounded square of one colour, its corners about a quarter of its side,
+	// and the icon flat white on it: no sheen, no shadow.
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><defs>` +
-		linear(`${p}bg`, [[0, top, 1], [1, bottom, 1]]) +
-		linear(`${p}edge`, [[0, '#fff', 0.55], [0.3, '#fff', 0], [0.8, '#000', 0], [1, '#000', 0.22]]) +
-		`<filter id="${p}lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy=".5" ` +
-		'stdDeviation=".45" flood-color="#000" flood-opacity=".3"/></filter></defs>' +
-		`<path d="${body}" fill="url(#${p}bg)"/><path d="${body}" fill="none" stroke="url(#${p}edge)" stroke-width=".5"/>` +
-		'<g transform="translate(3.6 3.6) scale(.7)" fill="none" stroke="#fff" stroke-width="2.2" ' +
-		`stroke-linecap="round" stroke-linejoin="round" filter="url(#${p}lift)">${(GLYPHS[name] ?? '').replaceAll('{c}', '#fff')}</g>` +
+		linear(`${p}bg`, [[0, top, 1], [1, bottom, 1]]) + '</defs>' +
+		`<rect x=".5" y=".5" width="23" height="23" rx="5.6" fill="url(#${p}bg)"/>` +
+		'<g transform="translate(3.6 3.6) scale(.7)" fill="none" stroke="#fff" stroke-width="2.1" ' +
+		`stroke-linecap="round" stroke-linejoin="round">${(GLYPHS[name] ?? '').replaceAll('{c}', '#fff')}</g>` +
 		'</svg>';
 }

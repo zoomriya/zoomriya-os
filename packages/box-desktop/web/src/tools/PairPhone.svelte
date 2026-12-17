@@ -66,7 +66,7 @@
 		<p class="lead">{fill(_('{name} is paired.'), { name: paired })}</p>
 		<div class="row-end"><button class="primary" onclick={finish}>{_('Done')}</button></div>
 	{:else if url}
-		<p class="lead">{_('Open the ZOOMRIYA app on the phone, choose Pair with a box, and scan this code. The phone must be on your home network.')}</p>
+		<p class="lead">{_('In the ZOOMRIYA app on the phone, choose Pair with a box and scan this code.')}</p>
 		<div class="center"><QR text={url} size={260} /></div>
 		<p class="row-sub center">{fill(_('This code works once, for {n} more minutes.'), { n: minutes })}</p>
 		<div class="row-end"><button onclick={finish}>{_('Cancel')}</button></div>

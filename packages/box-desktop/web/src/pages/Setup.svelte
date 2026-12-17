@@ -361,11 +361,11 @@
 				{:else if step === NETWORK}
 					<h1 class="title">{_('Connect the box')}</h1>
 					{#if !network.links}
-						<p class="lead">{_("Checking the box's network port…")}</p>
+						<p class="lead">{_("Looking for the network port…")}</p>
 					{:else if !ethernet}
 						<p class="lead">{_('No usable Ethernet port found.')}</p>
 					{:else if !ethernet.connected}
-						<p class="lead">{_("Connect the box to your router with a network cable. Setup continues once it's plugged in.")}</p>
+						<p class="lead">{_("Plug a network cable from the box into your router.")}</p>
 						<p class="state">{_('Waiting for the cable…')}</p>
 					{:else if !address}
 						<p class="lead">{_('Cable connected. Getting an address…')}</p>
@@ -375,13 +375,13 @@
 							<span class="fact-name">{_('Address')}</span><span class="fact">{address.split('/')[0]}</span>
 							<span class="fact-name">{_('Router')}</span><span class="fact">{ethernet.gateway || _('None')}</span>
 							<span class="fact-name">{_('Name servers')}</span><span class="fact">{(network.dns ?? []).join(', ') || _('None')}</span>
-							<span class="fact-name">{_('Settings')}</span><span class="fact">{ethernet.mode === 'fixed' ? _('Static address') : _('From the router (DHCP)')}</span>
+							<span class="fact-name">{_('Settings')}</span><span class="fact">{ethernet.mode === 'fixed' ? _('Fixed address') : _('From the router')}</span>
 							{#if ethernet.speed_mbps}<span class="fact-name">{_('Speed')}</span><span class="fact">{ethernet.speed_mbps} Mbit/s</span>{/if}
 						</div>
 						<p class="state">{online === null ? _('Checking the internet…') : online ? _('Internet: connected.')
-							: _('No internet. You can continue; updates and the clock catch up once online.')}</p>
+							: _('No internet yet. You can go on; the box catches up once online.')}</p>
 					{/if}
-					<label class="check"><input type="checkbox" bind:checked={fixedOn} />{_("Use a static address instead of the router's")}</label>
+					<label class="check"><input type="checkbox" bind:checked={fixedOn} />{_("Use a fixed address")}</label>
 					{#if fixedOn}
 						<div class="fixed">
 							{#each [['address', _("Box's address"), '192.168.1.40'], ['mask', _('Subnet mask'), '255.255.255.0'],
@@ -394,7 +394,7 @@
 					{/if}
 				{:else if step === REGION}
 					<h1 class="title">{_('Which country or region?')}</h1>
-					<p class="lead">{_('Where the box is. Sets the time zones shown first.')}</p>
+					<p class="lead">{_('Where the box is.')}</p>
 					<!-- svelte-ignore a11y_autofocus -->
 					<input type="search" bind:value={regionSearch} placeholder={_('Search, for example Canada')} aria-label={_('Search, for example Canada')} autofocus />
 					<div class="choices tall" role="listbox" aria-label={_('Region')}>
@@ -413,7 +413,7 @@
 					{/if}
 				{:else if step === TOWN}
 					<h1 class="title">{_('Which town?')}</h1>
-					<p class="lead">{_('For the weather on the box: the forecast and weather alerts for your town.')}</p>
+					<p class="lead">{_('For the weather and weather alerts.')}</p>
 					<!-- svelte-ignore a11y_autofocus -->
 					<input type="search" bind:value={townSearch} placeholder={_('Search, for example Toronto')} aria-label={_('Search, for example Toronto')} autofocus />
 					<div class="choices tall" role="listbox" aria-label={_('Town')}>
@@ -422,12 +422,12 @@
 						{/each}
 					</div>
 					<p class="state">{town ? fill(_('Chosen: {name}'), { name: townName(town) }) : _('Choose one to go on.')}</p>
-					<p class="note">{fill(_("Weather is on: only the town's location goes to {service}, never anyone's name. Switch it off in Control Panel › Security › Internet Access."), { service: weatherService })}</p>
+					<p class="note">{fill(_("Only the town goes to {service}, never a name. Turn weather off in Control Panel › Security."), { service: weatherService })}</p>
 					<p class="note">{_('Place names from GeoNames (CC BY 4.0), shortened.')}</p>
 				{:else if step === ZONE}
 					<h1 class="title">{_('Which time zone?')}</h1>
-					<p class="lead">{regionZones.length ? fill(_("Time zones in {region}. Used by the box's clock, maintenance hour and apps."), { region: regionName })
-						: _("Used by the box's clock, maintenance hour and apps.")}</p>
+					<p class="lead">{regionZones.length ? fill(_("Time zones in {region}."), { region: regionName })
+						: _("For the box's clock and apps.")}</p>
 					<input type="search" bind:value={zoneSearch} placeholder={_('Search, for example Toronto')} aria-label={_('Search, for example Toronto')} />
 					<label class="check"><input type="checkbox" bind:checked={everyZone} />{_('Show every time zone')}</label>
 					<div class="choices tall" role="listbox" aria-label={_('Time zone')}>
@@ -438,7 +438,7 @@
 					<p class="state">{zoneTime}</p>
 				{:else if step === ADMIN}
 					<h1 class="title">{_("The box's admin")}</h1>
-					<p class="lead">{_("Your ZOOMRIYA ID signs in to the box and every ZOOMRIYA app. There's no other way in, so keep the password safe.")}</p>
+					<p class="lead">{_("This ZOOMRIYA ID signs in to the box and every app. Keep the password safe.")}</p>
 					<label class="field"><span class="field-label">{_('Username')}</span>
 						<!-- svelte-ignore a11y_autofocus -->
 						<input type="text" bind:value={username} placeholder={_('For example, laura')} autocapitalize="none" autofocus /></label>
@@ -453,13 +453,13 @@
 						<path d="M31.7 49.9L43.2 61.4 65.3 36.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
 					</svg>
 					<h1 class="title">{_('Your box is ready')}</h1>
-					<p class="lead">{_("Press Finish. From now on, sign in with the admin's username and password. To start over, use Erase everything.")}</p>
+					<p class="lead">{_("Press Finish, then sign in with the admin's username and password.")}</p>
 					<div class="facts">{#each doneFacts as [name, value] (name)}<span class="fact-name">{name}</span><span class="fact">{value}</span>{/each}</div>
 					{#if setupCode}
 						<div class="facts code-card">
 							<span class="fact-name">{_("Your box's setup code")}</span>
 							<span class="title selectable">{setupCode}</span>
-							<span>{_("Write it down and keep it with the box's papers, not on the box. You need it if an admin can't sign in, and to erase the box. It's shown only now.")}</span>
+							<span>{_("Write it down and keep it with the box's papers. You need it if an admin can't sign in. It is shown only now.")}</span>
 							<label class="check"><input type="checkbox" bind:checked={setupCodeKept} />{_("I've written down the setup code")}</label>
 						</div>
 					{/if}
@@ -489,9 +489,9 @@
 	.setup-brand { display: flex; flex-direction: column; gap: 6px; padding: 0 10px; color: var(--muted); font-size: 13px; }
 	ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 	li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--muted); }
-	li.current { background: var(--selected); color: var(--text); font-weight: 600; }
+	li.current { background: var(--selected); color: var(--text); font-weight: var(--zr-font-weight-semibold); }
 	li.done { color: var(--text-secondary); }
-	.marker { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 600;
+	.marker { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: var(--zr-font-weight-semibold);
 		background: var(--hover); flex: none; }
 	li.current .marker { background: var(--accent); color: var(--on-accent); }
 	li.done .marker { background: var(--ok-bg); color: var(--ok); }
@@ -503,9 +503,9 @@
 	.choices { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; border: 1px solid var(--line);
 		border-radius: 12px; padding: 4px; }
 	.choices.tall { max-height: 260px; flex: 1; }
-	.choices button { text-align: left; border: none; background: none; border-radius: 8px; min-height: 36px; font-weight: 400; }
+	.choices button { text-align: left; border: none; background: none; border-radius: 8px; min-height: 36px; font-weight: var(--zr-font-weight-regular); }
 	.choices button:hover { background: var(--hover); }
-	.choices button.on { background: var(--selected); color: var(--accent); font-weight: 600; }
+	.choices button.on { background: var(--selected); color: var(--accent); font-weight: var(--zr-font-weight-semibold); }
 	.state { color: var(--text-secondary); margin: 0; }
 	.note { color: var(--text-secondary); font-size: 0.9em; margin: 0; }
 	.field { display: flex; flex-direction: column; gap: 6px; }

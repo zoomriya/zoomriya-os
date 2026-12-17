@@ -164,11 +164,11 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
 <header>{name}</header><main>{"<div class=c></div>" * 12}</main>"""
 
     def _pictures(self, fields: dict[str, Any]) -> dict[str, Any]:
-        """Two of our own pictures, as if on a stick (the agent's pictures.go)."""
+        """One of our own pictures, as if on a stick (the agent's pictures.go)."""
         import base64
 
         assets = ASSETS
-        on_stick = {"Holiday/lake.jpg": "lakeside.jpg", "hills.jpg": "dusk.jpg"}
+        on_stick = {"Holiday/lake.jpg": "lakeside.jpg"}
         time.sleep(0.6)
         if fields.get("action") == "read":
             file = on_stick.get(fields.get("name", ""))

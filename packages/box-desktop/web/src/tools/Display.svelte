@@ -126,7 +126,7 @@
 </script>
 
 <div class="settings">
-	<Group title={_("When No One's Using It")} icon="lock-screen" note={_('For everyone at this screen. The box keeps running.')}>
+	<Group title={_("When no one is using it")} icon="lock-screen" note={_('For everyone at this screen. The box keeps running.')}>
 		{#each [['lock_after', _('Lock the screen after'), _("An admin's password brings the desktop back."), LOCK_AFTER, 'lock-screen'],
 			['screen_off_after', _('Turn the screen off after'), _('A key, the mouse or a touch turns it on.'), SCREEN_OFF_AFTER, 'monitor']] as [key, title, words, choices, icon] (key)}
 			<Row big icon={icon as string} title={title as string} sub={words as string}>
@@ -167,16 +167,16 @@
 						selected={listed.findIndex(([w, h]) => w === o.mode.width && h === o.mode.height)} changed={(i) => choose(o, 'size', i)} />
 				{/snippet}
 			</Row>
-			<Row big icon="rate" title={_('Screen Update Rate')} sub={_('How smoothly things move on the screen.')}>
+			<Row big icon="rate" title={_('Refresh rate')} sub={_('How smoothly things move on the screen.')}>
 				{#snippet ends()}
-					<Dropdown names={shownRates.map((r) => `${(r / 1000).toFixed(2)} Hz`)} label={_('Screen Update Rate')}
+					<Dropdown names={shownRates.map((r) => `${(r / 1000).toFixed(2)} Hz`)} label={_('Refresh rate')}
 						selected={shownRates.indexOf(o.mode.refresh)} changed={(i) => choose(o, 'rate', i)} />
 				{/snippet}
 			</Row>
-			<Row big icon="text-size" title={_('Text & UI Scaling')} sub={_('Size of text and everything on screen.')}>
+			<Row big icon="text-size" title={_('Text size')} sub={_('Size of text and everything on screen.')}>
 				{#snippet ends()}
 					{@const nearest = SCALES.reduce((best, s, i) => (Math.abs(s - o.scale) < Math.abs(SCALES[best] - o.scale) ? i : best), 0)}
-					<Dropdown names={SCALES.map((s) => `${(s * 100).toFixed(0)} %`)} label={_('Text & UI Scaling')} selected={nearest}
+					<Dropdown names={SCALES.map((s) => `${(s * 100).toFixed(0)} %`)} label={_('Text size')} selected={nearest}
 						changed={(i) => choose(o, 'scale', i)} />
 				{/snippet}
 			</Row>

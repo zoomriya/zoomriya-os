@@ -35,12 +35,12 @@ msgstr "கடவுச்சொல்லைக் காட்டு"
 msgid "Close"
 msgstr "மூடு"
 
-#: components/Switch.svelte:8
+#: components/Switch.svelte:8 lib/words.ts:246 tools/Restarts.svelte:69
 #, fuzzy
 msgid "Always on"
 msgstr "எப்போதும் இயங்கும்"
 
-#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/People.svelte:31
+#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/Network.svelte:133 tools/People.svelte:31
 #, fuzzy
 msgid "Off"
 msgstr "அணைந்துள்ளது"
@@ -264,7 +264,7 @@ msgstr "விசைப்பலகை & சுட்டி"
 msgid "Language & Region"
 msgstr "மொழி & பகுதி"
 
-#: lib/desk.svelte.ts:43
+#: lib/desk.svelte.ts:43 tools/Time.svelte:44
 #, fuzzy
 msgid "Date and time"
 msgstr "தேதி மற்றும் நேரம்"
@@ -288,7 +288,7 @@ msgstr "பாதுகாப்பு"
 msgid "Sign-in codes"
 msgstr ""
 
-#: lib/desk.svelte.ts:44 pages/Widgets.svelte:22 tools/Access.svelte:101
+#: lib/desk.svelte.ts:44 lib/words.ts:305 pages/Widgets.svelte:22 tools/Access.svelte:101
 #, fuzzy
 msgid "Advanced access"
 msgstr "மேம்பட்ட அணுகல்"
@@ -387,32 +387,32 @@ msgstr "குடும்பச் செயல்பாடு"
 msgid "System log"
 msgstr "கணினிப் பதிவு"
 
-#: lib/desk.svelte.ts:730
+#: lib/desk.svelte.ts:734
 #, fuzzy
 msgid "Restart the box?"
 msgstr "பெட்டியை மறுதொடக்கம் செய்யவா?"
 
-#: lib/desk.svelte.ts:731
+#: lib/desk.svelte.ts:735
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "அனைத்தும் ஓரிரு நிமிடங்கள் நின்று, பின் மீண்டும் தொடங்கும்."
 
-#: lib/desk.svelte.ts:732 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:736 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "மறுதொடக்கம்"
 
-#: lib/desk.svelte.ts:744
+#: lib/desk.svelte.ts:748
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "பெட்டியை அணைக்கவா?"
 
-#: lib/desk.svelte.ts:745
+#: lib/desk.svelte.ts:749
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "யாராவது ஆற்றல் பொத்தானை அழுத்தும் வரை அனைத்துச் செயலிகளும் நிற்கும், காப்புப்பிரதிகள் இடைநிறுத்தப்படும்."
 
-#: lib/desk.svelte.ts:746
+#: lib/desk.svelte.ts:750 lib/words.ts:276 tools/Restarts.svelte:73
 #, fuzzy
 msgid "Shut down"
 msgstr "அணை"
@@ -711,14 +711,14 @@ msgstr "தொடர்பு உதவி டிக்கெட் வரிச
 msgid "help questions faq how to troubleshoot problem"
 msgstr "உதவி கேள்விகள் எப்படி சரிசெய் சிக்கல்"
 
-#: lib/words.ts:197 tools/Network.svelte:141
+#: lib/words.ts:197 pages/Setup.svelte:320 pages/Setup.svelte:375 tools/Network.svelte:141
 #, fuzzy
-msgid "IP Address Assignment Method"
-msgstr "IP முகவரி ஒதுக்கும் முறை"
+msgid "Address"
+msgstr "முகவரி"
 
 #: lib/words.ts:198 tools/Network.svelte:132
 #, fuzzy
-msgid "Wi-Fi (Wireless Network)"
+msgid "Wi-Fi"
 msgstr "Wi-Fi (கம்பியில்லா வலையமைப்பு)"
 
 #: lib/words.ts:199 tools/Devices.svelte:58
@@ -753,12 +753,12 @@ msgstr "திசையமைவு"
 
 #: lib/words.ts:206 tools/Display.svelte:170 tools/Display.svelte:172
 #, fuzzy
-msgid "Screen Update Rate"
+msgid "Refresh rate"
 msgstr "திரைப் புதுப்பிப்பு வீதம்"
 
 #: lib/words.ts:207 tools/Display.svelte:176 tools/Display.svelte:179
 #, fuzzy
-msgid "Text & UI Scaling"
+msgid "Text size"
 msgstr "உரை & இடைமுக அளவு"
 
 #: lib/words.ts:208 tools/Appearance.svelte:25 tools/Appearance.svelte:27
@@ -768,7 +768,7 @@ msgstr "பாணி"
 
 #: lib/words.ts:209 tools/Appearance.svelte:42 tools/Appearance.svelte:44
 #, fuzzy
-msgid "Accent Colour"
+msgid "Accent colour"
 msgstr "முதன்மை நிறம்"
 
 #: lib/words.ts:210 tools/Appearance.svelte:56 tools/Appearance.svelte:61
@@ -778,52 +778,42 @@ msgstr "பின்னணி"
 
 #: lib/words.ts:211 tools/Appearance.svelte:58
 #, fuzzy
-msgid "Add Picture"
+msgid "Add picture"
 msgstr "படம் சேர்"
 
-#: lib/words.ts:212 tools/Sound.svelte:71 tools/Sound.svelte:73
+#: lib/words.ts:212 lib/words.ts:214 tools/Sound.svelte:71 tools/Sound.svelte:73 tools/Sound.svelte:82 tools/Sound.svelte:83
 #, fuzzy
-msgid "Output Device"
+msgid "Device"
 msgstr "வெளியீட்டுச் சாதனம்"
 
-#: lib/words.ts:213 tools/Sound.svelte:77
+#: lib/words.ts:213 lib/words.ts:215 tools/Sound.svelte:77 tools/Sound.svelte:85
 #, fuzzy
-msgid "Output Volume"
+msgid "Volume"
 msgstr "வெளியீட்டு ஒலியளவு"
-
-#: lib/words.ts:214 tools/Sound.svelte:82 tools/Sound.svelte:83
-#, fuzzy
-msgid "Input Device"
-msgstr "உள்ளீட்டுச் சாதனம்"
-
-#: lib/words.ts:215 tools/Sound.svelte:85
-#, fuzzy
-msgid "Input Volume"
-msgstr "உள்ளீட்டு ஒலியளவு"
 
 #: lib/words.ts:216 tools/Sound.svelte:88
 #, fuzzy
-msgid "Input Level"
+msgid "Level"
 msgstr "உள்ளீட்டு நிலை"
 
 #: lib/words.ts:217 tools/Keyboard.svelte:49 tools/Keyboard.svelte:50
 #, fuzzy
-msgid "Input Layout"
+msgid "Keyboard layout"
 msgstr "விசைப்பலகைத் தளவமைப்பு"
 
 #: lib/words.ts:218 tools/Keyboard.svelte:54
 #, fuzzy
-msgid "Primary click side"
+msgid "Main button"
 msgstr "முதன்மைப் பொத்தான்"
 
 #: lib/words.ts:219 tools/Keyboard.svelte:60
 #, fuzzy
-msgid "Cursor Speed"
+msgid "Pointer speed"
 msgstr "சுட்டியின் வேகம்"
 
 #: lib/words.ts:220 tools/Keyboard.svelte:66 tools/Keyboard.svelte:67
 #, fuzzy
-msgid "Dynamic Cursor Acceleration"
+msgid "Pointer acceleration"
 msgstr "சுட்டியின் முடுக்கம்"
 
 #: lib/words.ts:221 tools/Keyboard.svelte:70
@@ -838,27 +828,27 @@ msgstr "மொழி"
 
 #: lib/words.ts:223 tools/Language.svelte:109 tools/Language.svelte:111
 #, fuzzy
-msgid "Country or Region"
+msgid "Country or region"
 msgstr "நாடு அல்லது பகுதி"
 
 #: lib/words.ts:224 tools/Language.svelte:116 tools/Language.svelte:118
 #, fuzzy
-msgid "State or Province"
+msgid "State or province"
 msgstr "மாநிலம் அல்லது மாகாணம்"
 
-#: lib/words.ts:225 tools/Time.svelte:48 tools/Time.svelte:49
+#: lib/words.ts:225 pages/Setup.svelte:17 pages/Setup.svelte:324 pages/Setup.svelte:433 tools/Time.svelte:48 tools/Time.svelte:49
 #, fuzzy
-msgid "Time Zone"
+msgid "Time zone"
 msgstr "நேர மண்டலம்"
 
 #: lib/words.ts:226 tools/Time.svelte:45
 #, fuzzy
-msgid "Current Time"
+msgid "Current time"
 msgstr "தற்போதைய நேரம்"
 
 #: lib/words.ts:227 tools/Time.svelte:51
 #, fuzzy
-msgid "Time Sync"
+msgid "Set automatically"
 msgstr "நேர ஒத்திசைவு"
 
 #: lib/words.ts:228 tools/AddPerson.svelte:56 tools/People.svelte:59
@@ -878,7 +868,7 @@ msgstr "நிர்வாகியாக்கு"
 
 #: lib/words.ts:231 tools/Notifications.svelte:21
 #, fuzzy
-msgid "Show Notifications For"
+msgid "Show notifications for"
 msgstr "அறிவிப்புகளைக் காட்டு"
 
 #: lib/words.ts:232 tools/Security.svelte:122
@@ -893,27 +883,27 @@ msgstr "Secure Boot"
 
 #: lib/words.ts:234 tools/Security.svelte:123
 #, fuzzy
-msgid "AppArmor"
+msgid "App protection"
 msgstr "AppArmor"
 
-#: lib/words.ts:235 tools/Security.svelte:119
+#: lib/words.ts:235 lib/words.ts:258 pages/Widgets.svelte:19 tools/About.svelte:31 tools/Contact.svelte:37 tools/Security.svelte:119
 #, fuzzy
-msgid "Security Updates"
-msgstr "பாதுகாப்புப் புதுப்பிப்புகள்"
+msgid "Security fixes"
+msgstr "பாதுகாப்புத் திருத்தங்கள்"
 
 #: lib/words.ts:236 tools/Security.svelte:151
 #, fuzzy
-msgid "Last System Scan"
+msgid "Last check"
 msgstr "கடைசி கணினி ஸ்கேன்"
 
 #: lib/words.ts:237 tools/Security.svelte:154
 #, fuzzy
-msgid "Allowed Inbound Connections"
+msgid "Allowed in"
 msgstr "அனுமதிக்கப்பட்ட உள்வரும் இணைப்புகள்"
 
 #: lib/words.ts:238 tools/Security.svelte:165
 #, fuzzy
-msgid "Outbound Internet Connections"
+msgid "Sent out"
 msgstr "வெளிச்செல்லும் இணைய இணைப்புகள்"
 
 #: lib/words.ts:239 tools/SignInCodes.svelte:71
@@ -945,13 +935,8 @@ msgstr ""
 
 #: lib/words.ts:245 tools/Restarts.svelte:60 tools/Restarts.svelte:62
 #, fuzzy
-msgid "Maintenance Hour"
+msgid "Maintenance hour"
 msgstr "பராமரிப்பு நேரம்"
-
-#: lib/words.ts:246 tools/Restarts.svelte:69
-#, fuzzy
-msgid "Always On"
-msgstr "எப்போதும் இயக்கத்தில்"
 
 #: lib/words.ts:247 tools/Restarts.svelte:72
 #, fuzzy
@@ -965,17 +950,17 @@ msgstr "மீட்புப் புள்ளிகள்"
 
 #: lib/words.ts:249 tools/Restore.svelte:83
 #, fuzzy
-msgid "Updates on Hold"
+msgid "Updates on hold"
 msgstr "நிறுத்தி வைக்கப்பட்ட புதுப்பிப்புகள்"
 
 #: lib/words.ts:250 tools/Restore.svelte:93
 #, fuzzy
-msgid "System Reset"
+msgid "System reset"
 msgstr "கணினி மீளமைப்பு"
 
 #: lib/words.ts:251 tools/Restore.svelte:99
 #, fuzzy
-msgid "Factory Reset"
+msgid "Factory reset"
 msgstr "தொழிற்சாலை மீளமைப்பு"
 
 #: lib/words.ts:252 tools/Restore.svelte:65 tools/Restore.svelte:98 tools/Restore.svelte:100
@@ -998,20 +983,15 @@ msgstr "கைபேசியில் திற"
 msgid "Model"
 msgstr "மாடல்"
 
-#: lib/words.ts:256 tools/About.svelte:29
+#: lib/words.ts:256 lib/words.ts:270 tools/About.svelte:29 tools/Contact.svelte:16
 #, fuzzy
-msgid "Serial Number"
+msgid "Serial number"
 msgstr "வரிசை எண்"
 
 #: lib/words.ts:257 tools/About.svelte:30
 #, fuzzy
-msgid "Operating System"
+msgid "System"
 msgstr "இயக்க முறைமை"
-
-#: lib/words.ts:258 tools/About.svelte:31 tools/Contact.svelte:37
-#, fuzzy
-msgid "Security updates"
-msgstr "பாதுகாப்புப் புதுப்பிப்புகள்"
 
 #: lib/words.ts:259 pages/Widgets.svelte:114 tools/StorageOverview.svelte:52
 #, fuzzy
@@ -1066,11 +1046,6 @@ msgstr "USB குச்சியில் சேமி"
 msgid "Contact ZOOMRIYA support"
 msgstr "ZOOMRIYA உதவியைத் தொடர்புகொள்ள"
 
-#: lib/words.ts:270 tools/Contact.svelte:16
-#, fuzzy
-msgid "Serial number"
-msgstr "வரிசை எண்"
-
 #: lib/words.ts:275 pages/MainMenu.svelte:137
 #, fuzzy
 msgid "Restart the box"
@@ -1080,11 +1055,6 @@ msgstr "பெட்டியை மறுதொடக்கு"
 #, fuzzy
 msgid "reboot"
 msgstr "மறுதொடக்கம்"
-
-#: lib/words.ts:276 tools/Restarts.svelte:73
-#, fuzzy
-msgid "Shut down system"
-msgstr "அணை"
 
 #: lib/words.ts:276
 #, fuzzy
@@ -1223,12 +1193,12 @@ msgstr "ஒவ்வொரு மாற்றமும், யார், எப�
 
 #: lib/words.ts:298
 #, fuzzy
-msgid "Drive Health"
+msgid "Drive health"
 msgstr "இயக்கக நலம்"
 
 #: lib/words.ts:298
 #, fuzzy
-msgid "When to check or replace, and when healthy."
+msgid "When a drive needs checking or replacing."
 msgstr "எப்போது சரிபார்க்க அல்லது மாற்ற வேண்டும், எப்போது நலம்."
 
 #: lib/words.ts:299
@@ -1243,48 +1213,42 @@ msgstr "பாதுகாப்புத் திருத்தங்கள�
 
 #: lib/words.ts:300
 #, fuzzy
-msgid "Auto-restart schedule for updates and restores."
+msgid "When the box restarts by itself."
 msgstr "புதுப்பிப்புகள், மீட்டமைப்புகளுக்கான தானியங்கி மறுதொடக்க நேரம்."
 
 #: lib/words.ts:301
 #, fuzzy
-msgid "Library Check"
+msgid "Library check"
 msgstr "நூலகச் சரிபார்ப்பு"
 
 #: lib/words.ts:301
 #, fuzzy
-msgid "Library scan completion time and results."
+msgid "When a check ends, and what it found."
 msgstr "நூலக ஸ்கேன் முடிந்த நேரமும் முடிவுகளும்."
 
 #: lib/words.ts:302
 #, fuzzy
-msgid "Network settings weren't kept and were rolled back."
+msgid "When network settings are undone."
 msgstr "வலையமைப்பு அமைப்புகள் வைக்கப்படாமல் திரும்பப்பெறப்பட்டன."
 
-#: lib/words.ts:303 tools/Security.svelte:143
-#, fuzzy
-msgid "Secure Connections"
-msgstr "பாதுகாப்பான இணைப்புகள்"
+#: lib/words.ts:303 tools/RemoteAccess.svelte:147 tools/Security.svelte:143
+msgid "Certificate"
+msgstr ""
 
 #: lib/words.ts:303
 #, fuzzy
-msgid "When the box's certificate can't be made or renewed, or is running out."
+msgid "When the box's certificate has a problem."
 msgstr "பெட்டியின் சான்றிதழை உருவாக்கவோ புதுப்பிக்கவோ முடியாதபோதும், காலாவதியாகும்போதும்."
 
 #: lib/words.ts:304
 #, fuzzy
-msgid "Admin Sign-in"
+msgid "Admin sign-in"
 msgstr "நிர்வாகி உள்நுழைவு"
 
 #: lib/words.ts:304
 #, fuzzy
-msgid "When an admin is let back in at the box with the setup code, or a wrong code is typed."
+msgid "When the setup code lets an admin back in, or is typed wrong."
 msgstr "அமைப்புக் குறியீடு கொண்டு நிர்வாகி பெட்டியில் மீண்டும் அனுமதிக்கப்படும்போதும், தவறான குறியீடு உள்ளிடப்படும்போதும்."
-
-#: lib/words.ts:305
-#, fuzzy
-msgid "Advanced Access"
-msgstr "மேம்பட்ட அணுகல்"
 
 #: lib/words.ts:305
 #, fuzzy
@@ -1372,184 +1336,179 @@ msgstr "ஜெல்லிமீன்கள்"
 
 #: lib/words.ts:330
 #, fuzzy
-msgid "Hills"
-msgstr "மலைகள்"
-
-#: lib/words.ts:331
-#, fuzzy
 msgid "Lakeside"
 msgstr "ஏரிக்கரை"
 
-#: lib/words.ts:335
+#: lib/words.ts:334
 #, fuzzy
 msgid "Night"
 msgstr "இரவு"
 
-#: lib/words.ts:336
+#: lib/words.ts:335
 #, fuzzy
 msgid "Ocean"
 msgstr "கடல்"
 
-#: lib/words.ts:337
+#: lib/words.ts:336
 #, fuzzy
 msgid "Forest"
 msgstr "காடு"
 
-#: lib/words.ts:338
+#: lib/words.ts:337
 #, fuzzy
 msgid "Plum"
 msgstr "கருஞ்சிவப்பு"
 
-#: lib/words.ts:339
+#: lib/words.ts:338
 #, fuzzy
 msgid "Graphite"
 msgstr "கரும்சாம்பல்"
 
-#: lib/words.ts:347
+#: lib/words.ts:346
 #, fuzzy
 msgid "Sign-in"
 msgstr "உள்நுழைவு"
 
-#: lib/words.ts:348
+#: lib/words.ts:347
 #, fuzzy
 msgid "Wrong try"
 msgstr "தவறான முயற்சி"
 
-#: lib/words.ts:349
+#: lib/words.ts:348
 #, fuzzy
 msgid "Second step"
 msgstr "இரண்டாவது படி"
 
-#: lib/words.ts:350 pages/Lock.svelte:45 pages/SignIn.svelte:177 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
+#: lib/words.ts:349 pages/Lock.svelte:45 pages/SignIn.svelte:177 tools/AddPerson.svelte:71 tools/EditPerson.svelte:85 tools/FamilyEmail.svelte:74 tools/NewPassword.svelte:45 tools/OwnName.svelte:77
 #, fuzzy
 msgid "Password"
 msgstr "கடவுச்சொல்"
 
-#: lib/words.ts:351 tools/EditPerson.svelte:109 tools/EditPerson.svelte:117
+#: lib/words.ts:350 tools/EditPerson.svelte:109 tools/EditPerson.svelte:117
 #, fuzzy
 msgid "Account"
 msgstr "கணக்கு"
 
-#: lib/words.ts:352
+#: lib/words.ts:351
 #, fuzzy
 msgid "AI key"
 msgstr "AI சாவி"
 
-#: lib/words.ts:353
+#: lib/words.ts:352
 #, fuzzy
 msgid "New device"
 msgstr "புதிய சாதனம்"
 
-#: lib/words.ts:354
+#: lib/words.ts:353
 #, fuzzy
 msgid "Share link"
 msgstr "பகிர்வு இணைப்பு"
 
-#: lib/words.ts:355
+#: lib/words.ts:354
 #, fuzzy
 msgid "Setting"
 msgstr "அமைப்பு"
 
-#: lib/words.ts:358
+#: lib/words.ts:357
 #, fuzzy
 msgid "Errors"
 msgstr "பிழைகள்"
 
-#: lib/words.ts:358
+#: lib/words.ts:357
 #, fuzzy
 msgid "Warnings and errors"
 msgstr "எச்சரிக்கைகள் மற்றும் பிழைகள்"
 
-#: lib/words.ts:358 tools/Logs.svelte:54
+#: lib/words.ts:357 tools/Logs.svelte:54
 #, fuzzy
 msgid "Everything"
 msgstr "அனைத்தும்"
 
-#: lib/words.ts:359
+#: lib/words.ts:358
 #, fuzzy
 msgid "Healthy"
 msgstr "நலம்"
 
-#: lib/words.ts:359
+#: lib/words.ts:358
 #, fuzzy
 msgid "Needs checking"
 msgstr "சரிபார்க்க வேண்டும்"
 
-#: lib/words.ts:359
+#: lib/words.ts:358
 #, fuzzy
 msgid "Failing"
 msgstr "பழுதடைகிறது"
 
-#: lib/words.ts:362 lib/words.ts:363 tools/RemoteAccess.svelte:134
+#: lib/words.ts:361 lib/words.ts:362 tools/RemoteAccess.svelte:134
 #, fuzzy
 msgid "Starting"
 msgstr "தொடங்குகிறது"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Copying from the USB stick"
 msgstr "USB குச்சியிலிருந்து நகலெடுக்கிறது"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 msgid "Copying it"
 msgstr ""
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Checking it's a ZOOMRIYA app"
 msgstr "இது ZOOMRIYA செயலியா எனச் சரிபார்க்கிறது"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Adding it to the box"
 msgstr "பெட்டியில் சேர்க்கிறது"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Starting it"
 msgstr "இயக்குகிறது"
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Not a ZOOMRIYA app."
 msgstr "ZOOMRIYA செயலி அல்ல."
 
-#: lib/words.ts:362
+#: lib/words.ts:361
 #, fuzzy
 msgid "Can't be read."
 msgstr "படிக்க முடியவில்லை."
 
-#: lib/words.ts:363
+#: lib/words.ts:362
 #, fuzzy
 msgid "Running"
 msgstr "இயங்குகிறது"
 
-#: lib/words.ts:363
+#: lib/words.ts:362
 #, fuzzy
 msgid "Stopped"
 msgstr "நின்றுள்ளது"
 
-#: lib/words.ts:363
+#: lib/words.ts:362
 #, fuzzy
 msgid "Not working"
 msgstr "வேலை செய்யவில்லை"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Landscape"
 msgstr "கிடைமட்டம்"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Portrait, turned right"
 msgstr "செங்குத்து, வலப்புறம் திருப்பியது"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Portrait, turned left"
 msgstr "செங்குத்து, இடப்புறம் திருப்பியது"
 
-#: lib/words.ts:366
+#: lib/words.ts:365
 #, fuzzy
 msgid "Landscape, upside down"
 msgstr "கிடைமட்டம், தலைகீழாக"
@@ -1610,7 +1569,8 @@ msgid "Search"
 msgstr "தேடு"
 
 #: pages/MyiraPanel.svelte:18
-msgid "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more."
+#, fuzzy
+msgid "I can help with the box. With the apps installed, I can do much more."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:19
@@ -1626,7 +1586,8 @@ msgid "Nothing was changed."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:22
-msgid "That asks for your password again, so it's done in its own place. Here it is."
+#, fuzzy
+msgid "This needs your password, so it opens on its own page."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:23
@@ -1745,11 +1706,6 @@ msgstr "பகுதி"
 msgid "Town"
 msgstr ""
 
-#: pages/Setup.svelte:17 pages/Setup.svelte:324 pages/Setup.svelte:433
-#, fuzzy
-msgid "Time zone"
-msgstr "நேர மண்டலம்"
-
 #: pages/Setup.svelte:17 pages/Setup.svelte:318 tools/EditPerson.svelte:90 tools/EditPerson.svelte:98 tools/People.svelte:28
 #, fuzzy
 msgid "Admin"
@@ -1817,11 +1773,6 @@ msgstr "அங்கு இப்போது நேரம்: {time}"
 msgid "Box's name"
 msgstr "பெட்டியின் பெயர்"
 
-#: pages/Setup.svelte:320 pages/Setup.svelte:375
-#, fuzzy
-msgid "Address"
-msgstr "முகவரி"
-
 #: pages/Setup.svelte:320 pages/TopBar.svelte:135 pages/TopBar.svelte:135 tools/Network.svelte:115
 #, fuzzy
 msgid "Not connected"
@@ -1864,7 +1815,7 @@ msgstr "பெட்டியை இணையுங்கள்"
 
 #: pages/Setup.svelte:364
 #, fuzzy
-msgid "Checking the box's network port…"
+msgid "Looking for the network port…"
 msgstr "பெட்டியின் வலையமைப்புத் துறையைச் சரிபார்க்கிறது…"
 
 #: pages/Setup.svelte:366
@@ -1874,7 +1825,7 @@ msgstr "பயன்படுத்தக்கூடிய ஈதர்நெ�
 
 #: pages/Setup.svelte:368
 #, fuzzy
-msgid "Connect the box to your router with a network cable. Setup continues once it's plugged in."
+msgid "Plug a network cable from the box into your router."
 msgstr "வலையமைப்புக் கம்பி மூலம் பெட்டியைத் திசைவியுடன் இணையுங்கள். இணைத்ததும் அமைப்பு தொடரும்."
 
 #: pages/Setup.svelte:369
@@ -1907,19 +1858,19 @@ msgstr "இல்லை"
 msgid "Name servers"
 msgstr "பெயர் சேவையகங்கள்"
 
-#: pages/Setup.svelte:378
+#: pages/Setup.svelte:378 tools/Network.svelte:118 tools/Network.svelte:139 tools/Network.svelte:139
 #, fuzzy
 msgid "Settings"
 msgstr "அமைப்புகள்"
 
 #: pages/Setup.svelte:378
 #, fuzzy
-msgid "Static address"
+msgid "Fixed address"
 msgstr "நிலையான முகவரி"
 
 #: pages/Setup.svelte:378
 #, fuzzy
-msgid "From the router (DHCP)"
+msgid "From the router"
 msgstr "திசைவியிடமிருந்து (DHCP)"
 
 #: pages/Setup.svelte:379
@@ -1939,12 +1890,12 @@ msgstr "இணையம்: இணைக்கப்பட்டது."
 
 #: pages/Setup.svelte:382
 #, fuzzy
-msgid "No internet. You can continue; updates and the clock catch up once online."
+msgid "No internet yet. You can go on; the box catches up once online."
 msgstr "இணையம் இல்லை. தொடரலாம்; இணைந்ததும் புதுப்பிப்புகளும் கடிகாரமும் சரியாகும்."
 
 #: pages/Setup.svelte:384
 #, fuzzy
-msgid "Use a static address instead of the router's"
+msgid "Use a fixed address"
 msgstr "திசைவியின் முகவரிக்குப் பதிலாக நிலையான முகவரியைப் பயன்படுத்து"
 
 #: pages/Setup.svelte:387 tools/Network.svelte:146
@@ -1969,7 +1920,7 @@ msgstr "எந்த நாடு அல்லது பகுதி?"
 
 #: pages/Setup.svelte:397
 #, fuzzy
-msgid "Where the box is. Sets the time zones shown first."
+msgid "Where the box is."
 msgstr "பெட்டி இருக்கும் இடம். முதலில் காட்டும் நேர மண்டலங்களை அமைக்கும்."
 
 #: pages/Setup.svelte:399 pages/Setup.svelte:399
@@ -1992,7 +1943,8 @@ msgid "Which town?"
 msgstr ""
 
 #: pages/Setup.svelte:416
-msgid "For the weather on the box: the forecast and weather alerts for your town."
+#, fuzzy
+msgid "For the weather and weather alerts."
 msgstr ""
 
 #: pages/Setup.svelte:418 pages/Setup.svelte:418 pages/Setup.svelte:431 pages/Setup.svelte:431 tools/Language.svelte:124
@@ -2001,7 +1953,8 @@ msgid "Search, for example Toronto"
 msgstr "தேடுக, எ.கா. Toronto"
 
 #: pages/Setup.svelte:425
-msgid "Weather is on: only the town's location goes to {service}, never anyone's name. Switch it off in Control Panel › Security › Internet Access."
+#, fuzzy
+msgid "Only the town goes to {service}, never a name. Turn weather off in Control Panel › Security."
 msgstr ""
 
 #: pages/Setup.svelte:426 pages/WeatherMenu.svelte:88 tools/Language.svelte:132
@@ -2015,12 +1968,12 @@ msgstr "எந்த நேர மண்டலம்?"
 
 #: pages/Setup.svelte:429
 #, fuzzy
-msgid "Time zones in {region}. Used by the box's clock, maintenance hour and apps."
+msgid "Time zones in {region}."
 msgstr "{region} இல் உள்ள நேர மண்டலங்கள். பெட்டியின் கடிகாரம், பராமரிப்பு நேரம், செயலிகள் இதைப் பயன்படுத்தும்."
 
 #: pages/Setup.svelte:430
 #, fuzzy
-msgid "Used by the box's clock, maintenance hour and apps."
+msgid "For the box's clock and apps."
 msgstr "பெட்டியின் கடிகாரம், பராமரிப்பு நேரம், செயலிகள் இதைப் பயன்படுத்தும்."
 
 #: pages/Setup.svelte:432
@@ -2035,7 +1988,7 @@ msgstr "பெட்டியின் நிர்வாகி"
 
 #: pages/Setup.svelte:441
 #, fuzzy
-msgid "Your ZOOMRIYA ID signs in to the box and every ZOOMRIYA app. There's no other way in, so keep the password safe."
+msgid "This ZOOMRIYA ID signs in to the box and every app. Keep the password safe."
 msgstr "உங்கள் ZOOMRIYA ID பெட்டியிலும் ஒவ்வொரு ZOOMRIYA செயலியிலும் உள்நுழைய வைக்கும். வேறு வழி இல்லை; எனவே கடவுச்சொல்லைப் பத்திரமாக வைத்திருங்கள்."
 
 #: pages/Setup.svelte:442 pages/SignIn.svelte:175 pages/SignIn.svelte:175 tools/OwnName.svelte:76
@@ -2064,7 +2017,8 @@ msgid "Your box is ready"
 msgstr "உங்கள் பெட்டி தயார்"
 
 #: pages/Setup.svelte:456
-msgid "Press Finish. From now on, sign in with the admin's username and password. To start over, use Erase everything."
+#, fuzzy
+msgid "Press Finish, then sign in with the admin's username and password."
 msgstr ""
 
 #: pages/Setup.svelte:460
@@ -2074,7 +2028,7 @@ msgstr "உங்கள் பெட்டியின் அமைப்பு�
 
 #: pages/Setup.svelte:462
 #, fuzzy
-msgid "Write it down and keep it with the box's papers, not on the box. You need it if an admin can't sign in, and to erase the box. It's shown only now."
+msgid "Write it down and keep it with the box's papers. You need it if an admin can't sign in. It is shown only now."
 msgstr "எழுதி, பெட்டியின் ஆவணங்களுடன் வையுங்கள்; பெட்டியின் மேல் அல்ல. நிர்வாகி உள்நுழைய முடியாதபோதும் பெட்டியை அழிக்கவும் இது தேவை. இப்போது மட்டுமே காட்டப்படும்."
 
 #: pages/Setup.svelte:463
@@ -2104,7 +2058,7 @@ msgstr "பெட்டியை அதன் திரையிலேயே அ
 
 #: pages/SetupElsewhere.svelte:14
 #, fuzzy
-msgid "Plug a screen and a keyboard into the box and follow the steps there. Box Desktop opens here once the box is set up."
+msgid "Plug a screen and keyboard into the box and follow the steps there."
 msgstr "பெட்டியில் திரையையும் விசைப்பலகையையும் இணைத்து, அங்குள்ள படிகளைப் பின்பற்றவும். அதன் பிறகு Box Desktop இங்கே திறக்கும்."
 
 #: pages/SetupElsewhere.svelte:15 tools/SaveBundle.svelte:50
@@ -2137,7 +2091,8 @@ msgid "Type the setup code and the admin's username."
 msgstr "அமைப்புக் குறியீட்டையும் நிர்வாகியின் பயனர்பெயரையும் உள்ளிடுங்கள்."
 
 #: pages/SignIn.svelte:157
-msgid "{name} has a new password. Sign in with it. Sign-in codes by email are off; turn them on again in Control Panel if you like."
+#, fuzzy
+msgid "{name} has a new password. Sign in with it. Email codes are off for now."
 msgstr ""
 
 #: pages/SignIn.svelte:173
@@ -2173,7 +2128,8 @@ msgid "Send a new code"
 msgstr ""
 
 #: pages/SignIn.svelte:194
-msgid "Forgot the password, or can't get to your email? Type the box's setup code: it's on the sticker, or the one you wrote down at the first setup. The admin gets a new password, and their sign-in codes by email are turned off."
+#, fuzzy
+msgid "Forgot the password or lost your email? Type the box's setup code from the sticker. The admin gets a new password."
 msgstr ""
 
 #: pages/SignIn.svelte:198 pages/SignIn.svelte:198
@@ -2196,7 +2152,7 @@ msgstr "உள்நுழைய முடியவில்லையா?"
 msgid "Checking the library · {percent}%"
 msgstr "நூலகத்தைச் சரிபார்க்கிறது · {percent}%"
 
-#: pages/TopBar.svelte:35
+#: pages/TopBar.svelte:35 tools/Restarts.svelte:26
 #, fuzzy
 msgid "Restart needed"
 msgstr "மறுதொடக்கம் தேவை"
@@ -2241,7 +2197,7 @@ msgstr "ஒலிபெருக்கிகள்"
 msgid "Sound settings"
 msgstr "ஒலி அமைப்புகள்"
 
-#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:152 tools/Network.svelte:115
+#: pages/TopBar.svelte:135 pages/TopBar.svelte:135 pages/Widgets.svelte:152 tools/Network.svelte:104 tools/Network.svelte:115
 #, fuzzy
 msgid "Connected"
 msgstr "இணைக்கப்பட்டது"
@@ -2291,11 +2247,6 @@ msgstr "{n} சரிபார்க்க வேண்டும்"
 #, fuzzy
 msgid "All healthy"
 msgstr "அனைத்தும் நலம்"
-
-#: pages/Widgets.svelte:19
-#, fuzzy
-msgid "Security fixes"
-msgstr "பாதுகாப்புத் திருத்தங்கள்"
 
 #: pages/Widgets.svelte:21
 #, fuzzy
@@ -2349,7 +2300,7 @@ msgstr "பெட்டியின் சொந்த வட்டு"
 
 #: pages/Widgets.svelte:114
 #, fuzzy
-msgid "Library drives mirrored"
+msgid "Library mirrored"
 msgstr "நூலக இயக்ககங்கள் பிரதியாக்கப்பட்டவை"
 
 #: pages/Widgets.svelte:128 tools/About.svelte:33 tools/ByApp.svelte:20 tools/Resources.svelte:39 tools/Temperature.svelte:21 tools/Temperature.svelte:21
@@ -2377,7 +2328,7 @@ msgstr "பதிவேற்றம்"
 msgid "Connected · {speed}"
 msgstr "இணைக்கப்பட்டது · {speed}"
 
-#: pages/Widgets.svelte:152
+#: pages/Widgets.svelte:152 tools/Network.svelte:104
 #, fuzzy
 msgid "Cable unplugged"
 msgstr "கேபிள் இணைக்கப்படவில்லை"
@@ -2444,7 +2395,7 @@ msgstr "{used} / {total} பயன்பாட்டில்"
 
 #: tools/About.svelte:34
 #, fuzzy
-msgid "Disk Capacity"
+msgid "Disk"
 msgstr "வட்டுக் கொள்ளளவு"
 
 #: tools/About.svelte:35 tools/Resources.svelte:67
@@ -2454,22 +2405,22 @@ msgstr "உணரி இல்லை"
 
 #: tools/About.svelte:36
 #, fuzzy
-msgid "Running For"
+msgid "Running for"
 msgstr "இயங்கும் நேரம்"
 
 #: tools/About.svelte:39
 #, fuzzy
-msgid "System Release"
+msgid "Release"
 msgstr "கணினி வெளியீடு"
 
 #: tools/About.svelte:39
 #, fuzzy
-msgid "Base Package"
+msgid "Base"
 msgstr "அடிப்படைத் தொகுப்பு"
 
 #: tools/About.svelte:40
 #, fuzzy
-msgid "Factory Image"
+msgid "Factory image"
 msgstr "தொழிற்சாலை இமேஜ்"
 
 #: tools/About.svelte:40
@@ -2658,7 +2609,7 @@ msgstr ""
 
 #: tools/Activity.svelte:31
 #, fuzzy
-msgid "Who signed in to Family Hub and the apps, new devices, share links and changes to the family's accounts, for the last 90 days. The box's own sign-ins and admin actions are in their own sections."
+msgid "Sign-ins, new devices, share links and account changes in the apps, for 90 days."
 msgstr "கடந்த 90 நாட்களில் Family Hub-இலும் செயலிகளிலும் உள்நுழைந்தவர்கள், புதிய சாதனங்கள், பகிர்வு இணைப்புகள், குடும்பக் கணக்குகளின் மாற்றங்கள். பெட்டியின் உள்நுழைவுகளும் நிர்வாகி செயல்களும் தனிப் பிரிவுகளில் உள்ளன."
 
 #: tools/Activity.svelte:35
@@ -2753,7 +2704,7 @@ msgstr "படம் சேர்"
 
 #: tools/AddPicture.svelte:58
 #, fuzzy
-msgid "JPEG or PNG pictures on a USB stick, in its top folder or a folder in it. Nothing on the stick is changed."
+msgid "JPEG or PNG pictures on a USB stick. Nothing on it is changed."
 msgstr "USB ஸ்டிக்கில் உள்ள JPEG அல்லது PNG படங்கள், மேல் கோப்புறையில் அல்லது அதனுள் உள்ள கோப்புறையில். ஸ்டிக்கில் எதுவும் மாறாது."
 
 #: tools/AddPicture.svelte:62 tools/Backups.svelte:186 tools/RestoreBackup.svelte:113
@@ -2773,7 +2724,7 @@ msgstr "பொத்தான்கள், சுவிட்சுகள், �
 
 #: tools/Appearance.svelte:56
 #, fuzzy
-msgid "The box's, for everyone: the sign-in screen, the desktop and the lock screen."
+msgid "For everyone: sign-in, desktop and lock screen."
 msgstr "பெட்டிக்குப் பொதுவானது: உள்நுழைவுத் திரை, டெஸ்க்டாப், பூட்டுத் திரை."
 
 #: tools/AppsFile.svelte:46
@@ -2792,7 +2743,8 @@ msgid "Install"
 msgstr "நிறுவு"
 
 #: tools/AppsFile.svelte:63
-msgid "Choose an app package (.zapp) on this computer or phone. Only ZOOMRIYA apps install."
+#, fuzzy
+msgid "Choose an app file (.zapp). Only ZOOMRIYA apps install."
 msgstr ""
 
 #: tools/AppsFile.svelte:65
@@ -2800,7 +2752,8 @@ msgid "On a phone or computer"
 msgstr ""
 
 #: tools/AppsFile.svelte:65
-msgid "The box's screen has no files to choose. Open Box Desktop on a phone or computer to add an app."
+#, fuzzy
+msgid "Add apps from Box Desktop on a phone or computer."
 msgstr ""
 
 #: tools/AppsFile.svelte:69
@@ -2895,7 +2848,7 @@ msgstr "இன்னும் செயலிகள் இல்லை"
 
 #: tools/AppsInstalled.svelte:104
 #, fuzzy
-msgid "Add ZOOMRIYA apps from a USB stick."
+msgid "Add apps from App Center."
 msgstr "USB குச்சியிலிருந்து ZOOMRIYA செயலிகளைச் சேர்க்கவும்."
 
 #: tools/BackupKey.svelte:12
@@ -2903,7 +2856,8 @@ msgid "ZOOMRIYA backup key"
 msgstr ""
 
 #: tools/BackupKey.svelte:13
-msgid "Keep this with your important papers, away from the backup drive. It opens the backups: with it, a new box brings everything back."
+#, fuzzy
+msgid "Keep it with your papers, away from the backup drive. A new box needs it to bring everything back."
 msgstr ""
 
 #: tools/BackupKey.svelte:34
@@ -2911,7 +2865,8 @@ msgid "Your backup key"
 msgstr ""
 
 #: tools/BackupKey.svelte:35
-msgid "Print it or write it down, and keep it away from the drive. Bringing a backup back always needs it. The box keeps it too, so you can show it again here."
+#, fuzzy
+msgid "Print it or write it down. Keep it away from the drive. You can show it here again."
 msgstr ""
 
 #: tools/BackupKey.svelte:38
@@ -2931,11 +2886,13 @@ msgid "Back up to {drive}?"
 msgstr ""
 
 #: tools/Backups.svelte:74
-msgid "Its backups stay. The box makes its backup key next: print it or write it down."
+#, fuzzy
+msgid "Its backups stay. Next, print or write down the backup key."
 msgstr ""
 
 #: tools/Backups.svelte:75
-msgid "Nothing on the drive is erased. The box makes its backup key next: print it or write it down."
+#, fuzzy
+msgid "Nothing on it is erased. Next, print or write down the backup key."
 msgstr ""
 
 #: tools/Backups.svelte:76
@@ -2947,7 +2904,8 @@ msgid "Show the backup key?"
 msgstr ""
 
 #: tools/Backups.svelte:88
-msgid "Anyone with the key and the drive can open the backups. Show it only where no one else is looking."
+#, fuzzy
+msgid "The key and the drive open the backups. Show it only in private."
 msgstr ""
 
 #: tools/Backups.svelte:89 tools/Backups.svelte:147
@@ -2993,7 +2951,8 @@ msgid "The backup of {date} is back"
 msgstr ""
 
 #: tools/Backups.svelte:112
-msgid "Everyone signs in as before, with their old password. Sign in again to go on."
+#, fuzzy
+msgid "Everyone signs in with their old password. Sign in again."
 msgstr ""
 
 #: tools/Backups.svelte:112
@@ -3013,7 +2972,8 @@ msgid "Sign in again"
 msgstr ""
 
 #: tools/Backups.svelte:124
-msgid "Back up to a USB drive of your own, plugged into the box. Photos are copied as they are; everything else is locked with a backup key you print."
+#, fuzzy
+msgid "Back up to your own USB drive. Photos are copied as they are; the rest is locked with your backup key."
 msgstr ""
 
 #: tools/Backups.svelte:125 tools/Backups.svelte:177
@@ -3039,7 +2999,8 @@ msgid "Next: {time}"
 msgstr "அடுத்தது: {time}"
 
 #: tools/Backups.svelte:139
-msgid "Every night at 4:00, while the family sleeps. Leave the drive plugged in."
+#, fuzzy
+msgid "Every night at 4:00. Leave the drive plugged in."
 msgstr ""
 
 #: tools/Backups.svelte:142
@@ -3054,12 +3015,13 @@ msgstr ""
 msgid "Not plugged in"
 msgstr ""
 
-#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/SignInCodes.svelte:94
+#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/Restarts.svelte:63 tools/SignInCodes.svelte:94
 msgid "Change"
 msgstr ""
 
 #: tools/Backups.svelte:146
-msgid "Needed to bring a backup back, on this box or a new one. Keep the printed key away from the drive."
+#, fuzzy
+msgid "Needed to bring a backup back. Keep it away from the drive."
 msgstr ""
 
 #: tools/Backups.svelte:151
@@ -3077,15 +3039,18 @@ msgid "What's backed up"
 msgstr ""
 
 #: tools/Backups.svelte:155
-msgid "Photos and documents are copied as they are, in folders by person, year and month. Older copies and deleted files are kept 30 days."
+#, fuzzy
+msgid "Photos are copied as they are, by person, year and month. Older copies and deleted files stay 30 days."
 msgstr ""
 
 #: tools/Backups.svelte:157
-msgid "Always backed up: no app opens without the accounts."
+#, fuzzy
+msgid "Always backed up: every app needs them."
 msgstr ""
 
 #: tools/Backups.svelte:167
-msgid "On a new box: finish the setup, install the apps from App Center, then bring their data back here."
+#, fuzzy
+msgid "On a new box: set it up, install the apps, then bring their data back here."
 msgstr ""
 
 #: tools/Backups.svelte:168
@@ -3097,7 +3062,8 @@ msgid "Bring back"
 msgstr ""
 
 #: tools/Backups.svelte:178
-msgid "Plug a USB drive into the box. It may be formatted for Windows, Mac or Linux."
+#, fuzzy
+msgid "Plug a USB drive into the box. Any format works."
 msgstr ""
 
 #: tools/Backups.svelte:180
@@ -3398,7 +3364,7 @@ msgstr "சேமிக்கப்பட்டது. இனி திரை �
 
 #: tools/Display.svelte:129
 #, fuzzy
-msgid "When No One's Using It"
+msgid "When no one is using it"
 msgstr "யாரும் பயன்படுத்தாதபோது"
 
 #: tools/Display.svelte:129
@@ -3503,7 +3469,7 @@ msgstr "{name}-ஐ நிர்வாகியிலிருந்து நீ
 
 #: tools/EditPerson.svelte:93
 #, fuzzy
-msgid "They keep their account but can no longer manage the box. They're signed out everywhere."
+msgid "They keep their account but can't manage the box. They are signed out everywhere."
 msgstr "கணக்கு இருக்கும், ஆனால் பெட்டியை நிர்வகிக்க முடியாது. எல்லா இடங்களிலும் வெளியேற்றப்படுவர்."
 
 #: tools/EditPerson.svelte:94 tools/EditPerson.svelte:94
@@ -3538,7 +3504,7 @@ msgstr "{name}-இன் கணக்கை அணைக்கவா?"
 
 #: tools/EditPerson.svelte:112
 #, fuzzy
-msgid "They're signed out everywhere and can't sign in. Their photos and files stay. You can turn it on again."
+msgid "They are signed out and can't sign in. Their photos and files stay."
 msgstr "எல்லா இடங்களிலும் வெளியேற்றப்படுவர், உள்நுழைய முடியாது. படங்களும் கோப்புகளும் இருக்கும். மீண்டும் இயக்கலாம்."
 
 #: tools/EditPerson.svelte:117
@@ -3559,7 +3525,8 @@ msgid "Type the server and port your email provider gives."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:70
-msgid "Sign-in codes are sent from this email account. Use one the family owns; nothing goes through ZOOMRIYA."
+#, fuzzy
+msgid "Sign-in codes are sent from this account. Use one the family owns."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:72 tools/FamilyEmail.svelte:72
@@ -3571,7 +3538,8 @@ msgid "Password (leave empty to keep it)"
 msgstr ""
 
 #: tools/FamilyEmail.svelte:75
-msgid "Many providers want an app password here, made in the email account's security settings."
+#, fuzzy
+msgid "Many providers want an app password here."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:77
@@ -3602,12 +3570,12 @@ msgstr "மேலும் {url} இல்."
 
 #: tools/Internet.svelte:38
 #, fuzzy
-msgid "Internet Access"
+msgid "Internet access"
 msgstr "இணைய அணுகல்"
 
 #: tools/Internet.svelte:38
 #, fuzzy
-msgid "What may leave the box. Apps are blocked unless they say what they send and why."
+msgid "What may leave the box. Apps are blocked unless they say why."
 msgstr "பெட்டியை விட்டு எது வெளியேறலாம். எதை, ஏன் அனுப்புகின்றன என்று சொல்லாத செயலிகள் தடுக்கப்படும்."
 
 #: tools/Internet.svelte:39 tools/Internet.svelte:41
@@ -3617,7 +3585,7 @@ msgstr "செயலிகள் இணையமின்றி"
 
 #: tools/Internet.svelte:40
 #, fuzzy
-msgid "Every app is cut off from the internet. The box still gets its security fixes and the time."
+msgid "No app reaches the internet. Security fixes and the time still come in."
 msgstr "எல்லாச் செயலிகளும் இணையத்திலிருந்து துண்டிக்கப்படும். பெட்டி பாதுகாப்புத் திருத்தங்களையும் நேரத்தையும் தொடர்ந்து பெறும்."
 
 #: tools/Internet.svelte:43 tools/Internet.svelte:45
@@ -3627,7 +3595,7 @@ msgstr "அனைத்தும் இணையமின்றி"
 
 #: tools/Internet.svelte:44
 #, fuzzy
-msgid "Nothing leaves your home network, not even security fixes. Turn it off again soon so the box can catch up."
+msgid "Nothing leaves home, not even security fixes. Turn it off again soon."
 msgstr "பாதுகாப்புத் திருத்தங்கள் உட்பட எதுவும் உங்கள் வீட்டு வலையமைப்பை விட்டு வெளியேறாது. பெட்டி புதுப்பிக்க விரைவில் அணையுங்கள்."
 
 #: tools/Internet.svelte:49
@@ -3667,12 +3635,12 @@ msgstr "எந்தச் செயலியும் இணையத்தை 
 
 #: tools/Internet.svelte:60
 #, fuzzy
-msgid "Every app is blocked: none has said it needs to send anything."
+msgid "No app has asked to send anything."
 msgstr "எல்லாச் செயலிகளும் தடுக்கப்பட்டுள்ளன: எதையும் அனுப்ப வேண்டும் என்று எந்தச் செயலியும் சொல்லவில்லை."
 
 #: tools/Internet.svelte:63
 #, fuzzy
-msgid "Blocked in the Last {days} Days"
+msgid "Blocked in the last {days} days"
 msgstr "கடந்த {days} நாட்களில் தடுக்கப்பட்டவை"
 
 #: tools/Internet.svelte:63
@@ -3830,7 +3798,7 @@ msgstr "கடைசிச் சரிபார்ப்பு: {n} சிக�
 
 #: tools/LibraryCheck.svelte:26
 #, fuzzy
-msgid "Last check found {n} damaged files. With one drive they can't be repaired: restore them from a backup."
+msgid "Last check found {n} damaged files. Bring them back from a backup."
 msgstr "கடைசிச் சரிபார்ப்பு: {n} சேதமான கோப்புகள். ஒரே இயக்ககத்தில் சரிசெய்ய முடியாது: காப்புப்பிரதியிலிருந்து மீட்டமையுங்கள்."
 
 #: tools/LibraryCheck.svelte:27
@@ -3875,7 +3843,7 @@ msgstr "இப்போது சரிபார்"
 
 #: tools/LogNotifications.svelte:18
 #, fuzzy
-msgid "What the box reported in the last month. Choose what appears on the bell in Control Panel › Notifications."
+msgid "The last month. Choose what shows on the bell in Control Panel › Notifications."
 msgstr "கடந்த மாதம் பெட்டி தெரிவித்தவை. மணியில் தெரிவதைக் கட்டுப்பாட்டுப் பலகம் › அறிவிப்புகளில் தேர்ந்தெடுங்கள்."
 
 #: tools/LogNotifications.svelte:22
@@ -3897,7 +3865,8 @@ msgid "Sign-in codes by email"
 msgstr ""
 
 #: tools/MyCodes.svelte:63
-msgid "After your password, Box Desktop asks for a code we email you. A device you sign in on is remembered for 30 days."
+#, fuzzy
+msgid "After your password, enter a code we email you. Each device is remembered 30 days."
 msgstr ""
 
 #: tools/MyCodes.svelte:65 tools/MyCodes.svelte:65
@@ -3914,22 +3883,12 @@ msgstr ""
 
 #: tools/Network.svelte:102
 #, fuzzy
-msgid "Ethernet Status ({port})"
+msgid "Cable"
 msgstr "ஈதர்நெட் நிலை ({port})"
-
-#: tools/Network.svelte:104
-#, fuzzy
-msgid "Connection: Connected"
-msgstr "இணைப்பு: இணைக்கப்பட்டது"
-
-#: tools/Network.svelte:104
-#, fuzzy
-msgid "Connection: Cable unplugged"
-msgstr "இணைப்பு: கம்பி துண்டிக்கப்பட்டது"
 
 #: tools/Network.svelte:106
 #, fuzzy
-msgid "IPv4 Address: {address} ({how})"
+msgid "Address: {address} ({how})"
 msgstr "IPv4 முகவரி: {address} ({how})"
 
 #: tools/Network.svelte:107
@@ -3939,23 +3898,18 @@ msgstr "இன்னும் இல்லை"
 
 #: tools/Network.svelte:108 tools/Network.svelte:142
 #, fuzzy
-msgid "Static"
+msgid "Fixed"
 msgstr "நிலையானது"
 
 #: tools/Network.svelte:108
 #, fuzzy
-msgid "Assigned by Router"
+msgid "from the router"
 msgstr "திசைவி ஒதுக்கியது"
 
 #: tools/Network.svelte:109
 #, fuzzy
 msgid "MAC address: {mac}"
 msgstr "MAC முகவரி: {mac}"
-
-#: tools/Network.svelte:118 tools/Network.svelte:139
-#, fuzzy
-msgid "Configuration Details ({port})"
-msgstr "அமைவு விவரங்கள் ({port})"
 
 #: tools/Network.svelte:127
 #, fuzzy
@@ -3974,42 +3928,32 @@ msgstr "பெட்டிக்குத் திசைவிக்கு ஒ�
 
 #: tools/Network.svelte:133
 #, fuzzy
-msgid "Status: Off"
-msgstr "நிலை: அணைந்துள்ளது"
-
-#: tools/Network.svelte:133
-#, fuzzy
 msgid "The box connects to the router by a cable."
 msgstr "பெட்டி திசைவியுடன் கம்பி மூலம் இணைகிறது."
 
-#: tools/Network.svelte:139
-#, fuzzy
-msgid "Configuration Details"
-msgstr "அமைவு விவரங்கள்"
-
 #: tools/Network.svelte:140
 #, fuzzy
-msgid "New settings are tried for a few minutes and revert unless kept."
+msgid "New settings undo themselves after a few minutes unless you keep them."
 msgstr "புதிய அமைப்புகள் சில நிமிடங்கள் சோதிக்கப்பட்டு, வைக்காவிட்டால் திரும்பும்."
 
 #: tools/Network.svelte:141
 #, fuzzy
-msgid "From the router (DHCP), or a fixed static address."
+msgid "From the router, or fixed."
 msgstr "திசைவியிடமிருந்து (DHCP), அல்லது நிலையான முகவரி."
 
 #: tools/Network.svelte:142
 #, fuzzy
-msgid "DHCP"
+msgid "Automatic"
 msgstr "DHCP"
 
 #: tools/Network.svelte:162
 #, fuzzy
-msgid "Current Address: {address}."
+msgid "Address now: {address}"
 msgstr "தற்போதைய முகவரி: {address}."
 
 #: tools/Network.svelte:162
 #, fuzzy
-msgid "Reverts at {time} unless kept."
+msgid "Undone at {time} unless kept."
 msgstr "வைக்காவிட்டால் {time} க்குத் திரும்பும்."
 
 #: tools/Network.svelte:164
@@ -4029,7 +3973,7 @@ msgstr "புதிய கடவுச்சொல்லை உள்ளிட�
 
 #: tools/NewPassword.svelte:43
 #, fuzzy
-msgid "Let {name} type a new one. At least 8 characters. They're signed out everywhere."
+msgid "Let {name} type a new one, at least 8 characters. They are signed out everywhere."
 msgstr "{name} புதியதை உள்ளிடட்டும். குறைந்தது 8 எழுத்துகள். எல்லா இடங்களிலும் வெளியேற்றப்படுவர்."
 
 #: tools/NewPassword.svelte:44
@@ -4064,7 +4008,8 @@ msgid "Your own name"
 msgstr ""
 
 #: tools/OwnName.svelte:59
-msgid "With a domain of your own, the box answers at home.your-domain with a real padlock, and guests get share.home.your-domain. Your DNS provider gives the key; ask for one limited to these names."
+#, fuzzy
+msgid "With your own domain, the box answers at home.your-domain with a real padlock. Your DNS provider gives the key."
 msgstr ""
 
 #: tools/OwnName.svelte:60
@@ -4112,7 +4057,8 @@ msgid "{name} is paired. Choose Open ZOOMRIYA in the app on the laptop."
 msgstr ""
 
 #: tools/PairLaptop.svelte:70
-msgid "In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code. The laptop must be on your home network."
+#, fuzzy
+msgid "In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code."
 msgstr ""
 
 #: tools/PairLaptop.svelte:72 tools/PairPhone.svelte:71
@@ -4120,7 +4066,8 @@ msgid "This code works once, for {n} more minutes."
 msgstr ""
 
 #: tools/PairLaptop.svelte:75
-msgid "Pair each laptop once, here at home. It needs the ZOOMRIYA app for Mac, Windows or Linux."
+#, fuzzy
+msgid "Pair each laptop once, at home. It needs the ZOOMRIYA app."
 msgstr ""
 
 #: tools/PairLaptop.svelte:77 tools/PairLaptop.svelte:77
@@ -4136,7 +4083,8 @@ msgid "{name} is paired."
 msgstr ""
 
 #: tools/PairPhone.svelte:69
-msgid "Open the ZOOMRIYA app on the phone, choose Pair with a box, and scan this code. The phone must be on your home network."
+#, fuzzy
+msgid "In the ZOOMRIYA app on the phone, choose Pair with a box and scan this code."
 msgstr ""
 
 #: tools/PairPhone.svelte:74
@@ -4224,7 +4172,7 @@ msgstr "எப்போதும் ஒரு நிர்வாகி"
 
 #: tools/People.svelte:66
 #, fuzzy
-msgid "You can't turn off your own account or remove your own admin role."
+msgid "You can't turn off or demote yourself."
 msgstr "உங்கள் கணக்கை அணைக்கவோ நிர்வாகி பொறுப்பை நீக்கவோ முடியாது."
 
 #: tools/RemoteAccess.svelte:56
@@ -4252,19 +4200,23 @@ msgid "Ask your internet provider"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:71
-msgid "It is in the router's settings, often under Internet or WAN. The box finds its new address by itself."
+#, fuzzy
+msgid "In the router's settings, often under Internet or WAN."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:72
-msgid "Allow incoming connections to this box on UDP port {port}. Some routers call this a pinhole or an exposed host."
+#, fuzzy
+msgid "Allow incoming UDP port {port} to this box."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:73
-msgid "The box then asks the router for its own port, by itself."
+#, fuzzy
+msgid "The box then opens its own port."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:74
-msgid "Two routers are in a row. With the modem in bridge mode, your own router can open a port for the box."
+#, fuzzy
+msgid "You have two routers in a row. Bridge mode lets yours open a port."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:75
@@ -4296,7 +4248,8 @@ msgid "Reached directly from anywhere"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:111
-msgid "Your router opened a port for the box. Phones and laptops connect at full speed."
+#, fuzzy
+msgid "Your router opened a port. Phones and laptops connect at full speed."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:113
@@ -4304,7 +4257,8 @@ msgid "Reached directly over IPv6"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:113
-msgid "Phones and laptops on networks with IPv6 connect at full speed. On other networks, they take a few seconds longer to connect."
+#, fuzzy
+msgid "Full speed on networks with IPv6; a few seconds slower elsewhere."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:115
@@ -4312,11 +4266,13 @@ msgid "Remote access works"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:115
-msgid "Phones and laptops can take a few seconds to connect, and big files wait for a faster connection. The steps below help."
+#, fuzzy
+msgid "Connecting can take a few seconds. The steps below make it faster."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:120
-msgid "Paired phones and laptops reach the box from anywhere. When off, at home only."
+#, fuzzy
+msgid "Paired phones and laptops reach the box from anywhere."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:126
@@ -4364,7 +4320,8 @@ msgid "Address last shared with your devices"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:141
-msgid "Optional: a domain of your own gives a real padlock in any browser, and a name for guests."
+#, fuzzy
+msgid "Optional: your own domain gives a real padlock and a name for guests."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:144
@@ -4373,10 +4330,6 @@ msgstr ""
 
 #: tools/RemoteAccess.svelte:145
 msgid "Stop using it"
-msgstr ""
-
-#: tools/RemoteAccess.svelte:147
-msgid "Certificate"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:149
@@ -4412,11 +4365,13 @@ msgid "More than the album viewer answers from outside. Open Support Center."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:165
-msgid "The router opened it; waiting for the certificate and the check from outside"
+#, fuzzy
+msgid "Opened; waiting for the certificate and a check"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:166
-msgid "The router did not open it. Guest links work at home; for guests elsewhere, send the photos."
+#, fuzzy
+msgid "Not opened. Guest links work at home only."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:169
@@ -4424,7 +4379,8 @@ msgid "Certificates this box did not ask for"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:170
-msgid "Someone got a certificate for your names. If you did not, check who can change your DNS records."
+#, fuzzy
+msgid "Someone got a certificate for your names. If not you, check who can change your DNS."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:175
@@ -4432,7 +4388,8 @@ msgid "Use your own name"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:176
-msgid "Needs a domain and a key from your DNS provider for dynamic updates."
+#, fuzzy
+msgid "Needs a domain and a key from your DNS provider."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:177 tools/SignInCodes.svelte:104
@@ -4440,7 +4397,8 @@ msgid "Set up"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:184
-msgid "Any one of these helps. Each is done once, in your router or with your provider."
+#, fuzzy
+msgid "Any one of these helps. Each is done once."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:190
@@ -4507,9 +4465,9 @@ msgstr "படித்தல் {read}, எழுதுதல் {written}"
 msgid "Hottest sensor"
 msgstr "அதிக வெப்ப உணரி"
 
-#: tools/Restarts.svelte:22
+#: tools/Restarts.svelte:22 tools/Restarts.svelte:23
 #, fuzzy
-msgid "Awaiting Kernel Update Completion"
+msgid "Waiting to finish an update"
 msgstr "கர்னல் புதுப்பிப்பு முடிவுக்குக் காத்திருக்கிறது"
 
 #: tools/Restarts.svelte:22
@@ -4519,17 +4477,12 @@ msgstr "புதிய கர்னல் தயார்."
 
 #: tools/Restarts.svelte:23
 #, fuzzy
-msgid "Awaiting Update Completion"
-msgstr "புதுப்பிப்பு முடிவுக்குக் காத்திருக்கிறது"
-
-#: tools/Restarts.svelte:23
-#, fuzzy
 msgid "Security fixes are installed."
 msgstr "பாதுகாப்புத் திருத்தங்கள் நிறுவப்பட்டன."
 
 #: tools/Restarts.svelte:24
 #, fuzzy
-msgid "Awaiting Restore Completion"
+msgid "Waiting to finish a restore"
 msgstr "மீட்டமைப்பு முடிவுக்குக் காத்திருக்கிறது"
 
 #: tools/Restarts.svelte:24
@@ -4539,7 +4492,7 @@ msgstr "OS மீட்டமைக்கப்பட்டது."
 
 #: tools/Restarts.svelte:25
 #, fuzzy
-msgid "Awaiting Reset"
+msgid "Waiting to reset"
 msgstr "மீளமைப்பு காத்திருக்கிறது"
 
 #: tools/Restarts.svelte:25
@@ -4549,22 +4502,17 @@ msgstr "மீளமைப்பு தயார்."
 
 #: tools/Restarts.svelte:26
 #, fuzzy
-msgid "Restart Needed"
-msgstr "மறுதொடக்கம் தேவை"
-
-#: tools/Restarts.svelte:26
-#, fuzzy
 msgid "Something waits for a restart."
 msgstr "ஏதோ ஒன்று மறுதொடக்கத்திற்குக் காத்திருக்கிறது."
 
 #: tools/Restarts.svelte:54
 #, fuzzy
-msgid "The system will restart at {hour}, or you can restart manually now."
+msgid "The box restarts at {hour}, or restart now."
 msgstr "கணினி {hour} மணிக்கு மறுதொடக்கம் செய்யும், அல்லது இப்போதே மறுதொடக்கலாம்."
 
 #: tools/Restarts.svelte:55
 #, fuzzy
-msgid "Finish & Restart"
+msgid "Restart now"
 msgstr "முடித்து மறுதொடக்கு"
 
 #: tools/Restarts.svelte:59
@@ -4577,11 +4525,6 @@ msgstr "பராமரிப்பு"
 msgid "If an update needs a restart, the box restarts this hour."
 msgstr "புதுப்பிப்புக்கு மறுதொடக்கம் தேவைப்பட்டால், பெட்டி இந்த நேரத்தில் மறுதொடக்கம் செய்யும்."
 
-#: tools/Restarts.svelte:63
-#, fuzzy
-msgid "Adjust Time"
-msgstr "நேரத்தை மாற்று"
-
 #: tools/Restarts.svelte:67
 #, fuzzy
 msgid "Power"
@@ -4589,12 +4532,12 @@ msgstr "ஆற்றல்"
 
 #: tools/Restarts.svelte:69
 #, fuzzy
-msgid "The box runs 24/7 with power-saving mode disabled."
+msgid "The box stays on day and night."
 msgstr "ஆற்றல் சேமிப்பு முறை இல்லாமல் பெட்டி 24/7 இயங்கும்."
 
 #: tools/Restarts.svelte:72
 #, fuzzy
-msgid "If powered off, it must be turned back on in person."
+msgid "If shut down, someone must press its power button."
 msgstr "அணைந்தால், நேரில் சென்று மீண்டும் இயக்க வேண்டும்."
 
 #: tools/Restore.svelte:20
@@ -4634,7 +4577,7 @@ msgstr "OS-ஐ மீட்டமைக்கவா?"
 
 #: tools/Restore.svelte:30
 #, fuzzy
-msgid "The OS returns to {time} ({what}) on the next restart. Family files and app data stay."
+msgid "On the next restart, the OS goes back to {time} ({what}). Family files stay."
 msgstr "அடுத்த மறுதொடக்கத்தில் OS {time} ({what}) நிலைக்குத் திரும்பும். குடும்பக் கோப்புகளும் செயலித் தரவும் இருக்கும்."
 
 #: tools/Restore.svelte:40
@@ -4644,7 +4587,7 @@ msgstr "இப்போது புதுப்பிக்கவா?"
 
 #: tools/Restore.svelte:41
 #, fuzzy
-msgid "{package} installs its latest fix now, even if that's {taken}, the version the restore removed."
+msgid "{package} gets its latest fix now, even if it is {taken}."
 msgstr "{package} தன் சமீபத்திய திருத்தத்தை இப்போது நிறுவும், அது மீட்டமைப்பு நீக்கிய {taken} பதிப்பாக இருந்தாலும்."
 
 #: tools/Restore.svelte:43 tools/Restore.svelte:87
@@ -4659,7 +4602,7 @@ msgstr "கணினியை மீளமைக்கவா?"
 
 #: tools/Restore.svelte:56
 #, fuzzy
-msgid "The system returns to its factory state on restart. Family apps and data stay."
+msgid "On restart, the system goes back to as new. Apps and data stay."
 msgstr "மறுதொடக்கத்தில் கணினி தொழிற்சாலை நிலைக்குத் திரும்பும். குடும்பச் செயலிகளும் தரவும் இருக்கும்."
 
 #: tools/Restore.svelte:57 tools/Restore.svelte:92
@@ -4674,7 +4617,7 @@ msgstr "அனைத்தையும் அழிக்கவா?"
 
 #: tools/Restore.svelte:64
 #, fuzzy
-msgid "Deletes every app, account, photo and message on restart. This can't be undone. Enter the setup code from the sticker and your password."
+msgid "On restart, every app, account, photo and message is deleted for good. Type the setup code and your password."
 msgstr "மறுதொடக்கத்தில் ஒவ்வொரு செயலி, கணக்கு, படம், செய்தியும் அழிக்கப்படும். திரும்பப் பெற முடியாது. ஸ்டிக்கரில் உள்ள அமைப்புக் குறியீட்டையும் கடவுச்சொல்லையும் உள்ளிடுங்கள்."
 
 #: tools/Restore.svelte:65
@@ -4684,12 +4627,12 @@ msgstr "அமைப்புக் குறியீடு, எ.கா. ABCD-E
 
 #: tools/Restore.svelte:73
 #, fuzzy
-msgid "Reverts the OS to an earlier state. Family files and app data stay. Try this first."
+msgid "Takes the OS back to an earlier point. Your files stay. Try this first."
 msgstr "OS-ஐ முந்தைய நிலைக்குத் திருப்பும். குடும்பக் கோப்புகளும் செயலித் தரவும் இருக்கும். முதலில் இதை முயலுங்கள்."
 
 #: tools/Restore.svelte:83
 #, fuzzy
-msgid "A restore rolled back these updates. They will update automatically when a newer fix is released."
+msgid "A restore undid these updates. They update again when a newer fix comes out."
 msgstr "ஒரு மீட்டமைப்பு இந்தப் புதுப்பிப்புகளைத் திரும்பப்பெற்றது. புதிய திருத்தம் வெளியானதும் அவை தானாகப் புதுப்பிக்கப்படும்."
 
 #: tools/Restore.svelte:86
@@ -4699,7 +4642,7 @@ msgstr "{version} இல் உள்ளது. {taken} தவிர்க்க
 
 #: tools/Restore.svelte:94
 #, fuzzy
-msgid "Returns the OS to factory state, then updates it. Your data stays. Use if restoring fails."
+msgid "Takes the OS back to as new, then updates it. Your data stays."
 msgstr "OS-ஐ தொழிற்சாலை நிலைக்குத் திருப்பிப் புதுப்பிக்கும். உங்கள் தரவு இருக்கும். மீட்டமைத்தல் தோல்வியுற்றால்."
 
 #: tools/Restore.svelte:95
@@ -4709,7 +4652,7 @@ msgstr "கணினியை மீளமை"
 
 #: tools/Restore.svelte:99
 #, fuzzy
-msgid "Erases everything, leaving the box as new. Needs the setup code from the sticker."
+msgid "Deletes everything. Needs the setup code."
 msgstr "அனைத்தையும் அழித்து, பெட்டியைப் புதியதாக்கும். ஸ்டிக்கரில் உள்ள அமைப்புக் குறியீடு தேவை."
 
 #: tools/RestoreBackup.svelte:74
@@ -4721,7 +4664,8 @@ msgid "The backup is from version {version}. Update it first."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:76
-msgid "Everyone's accounts, passwords and two-step sign-in, as they were. The admin made at the first setup goes."
+#, fuzzy
+msgid "Everyone's accounts and passwords, as they were. The setup's admin is replaced."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:77
@@ -4741,7 +4685,8 @@ msgid "Bring this backup back?"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:95
-msgid "What is on the box now for the apps you chose is replaced by the backup of {date}. The apps stop while it comes back."
+#, fuzzy
+msgid "The apps you chose go back to {date}. They stop while it happens."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:106
@@ -4757,7 +4702,8 @@ msgid "Plug in the drive with the ZOOMRIYA Backup folder, then look again."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:115
-msgid "Choose a backup, then type the backup key printed when the drive was chosen."
+#, fuzzy
+msgid "Choose a backup, then type the backup key."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:116
@@ -4781,7 +4727,8 @@ msgid "I forgot my old password"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:149
-msgid "Your account comes back with a new password, and you set up two-step sign-in again. The backup key proves the backup is yours."
+#, fuzzy
+msgid "Your account comes back with a new password. The backup key proves it is yours."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:150
@@ -4865,7 +4812,7 @@ msgstr "OS கோப்புகள் மாறியுள்ளன"
 
 #: tools/Security.svelte:37
 #, fuzzy
-msgid "AppArmor is off"
+msgid "app protection is off"
 msgstr "AppArmor அணைந்துள்ளது"
 
 #: tools/Security.svelte:41
@@ -4875,22 +4822,22 @@ msgstr "இன்னும் இல்லை: கோப்புகள் ஒ�
 
 #: tools/Security.svelte:42
 #, fuzzy
-msgid "Completed {time}: OS files match the latest update."
+msgid "{time}: all OS files as expected."
 msgstr "{time} அன்று முடிந்தது: OS கோப்புகள் கடைசி புதுப்பிப்புடன் பொருந்துகின்றன."
 
 #: tools/Security.svelte:43
 #, fuzzy
-msgid "Completed {time}: files changed outside an update: {files}"
+msgid "{time}: changed outside an update: {files}"
 msgstr "{time} அன்று முடிந்தது: புதுப்பிப்புக்கு வெளியே மாறிய கோப்புகள்: {files}"
 
 #: tools/Security.svelte:49
 #, fuzzy
-msgid "Auto updates every night."
+msgid "Updates every night."
 msgstr "ஒவ்வொரு இரவும் தானியங்கிப் புதுப்பிப்பு."
 
 #: tools/Security.svelte:49
 #, fuzzy
-msgid "Auto updates are off."
+msgid "Updates are off."
 msgstr "தானியங்கிப் புதுப்பிப்புகள் அணைந்துள்ளன."
 
 #: tools/Security.svelte:50
@@ -4905,7 +4852,7 @@ msgstr "இன்னும் புதுப்பிப்பு இல்ல�
 
 #: tools/Security.svelte:51
 #, fuzzy
-msgid "Installing security updates now."
+msgid "Installing security fixes now."
 msgstr "பாதுகாப்புப் புதுப்பிப்புகள் நிறுவப்படுகின்றன."
 
 #: tools/Security.svelte:108
@@ -4915,7 +4862,7 @@ msgstr "பாதுகாக்கப்பட்டது"
 
 #: tools/Security.svelte:108
 #, fuzzy
-msgid "Security updates install automatically, and the firewall is always enabled."
+msgid "Security fixes install by themselves, and the firewall is always on."
 msgstr "பாதுகாப்புப் புதுப்பிப்புகள் தானாக நிறுவப்படும், ஃபயர்வால் எப்போதும் இயங்கும்."
 
 #: tools/Security.svelte:111
@@ -4925,7 +4872,7 @@ msgstr "Secure Boot இயங்குகிறது"
 
 #: tools/Security.svelte:111
 #, fuzzy
-msgid "Only authenticated software can boot the system."
+msgid "Only trusted software can start the box."
 msgstr "அங்கீகரிக்கப்பட்ட மென்பொருள் மட்டுமே கணினியைத் தொடங்க முடியும்."
 
 #: tools/Security.svelte:113
@@ -4940,7 +4887,7 @@ msgstr "Secure Boot கிடைக்கவில்லை"
 
 #: tools/Security.svelte:114
 #, fuzzy
-msgid "Enable it in the firmware settings, if available."
+msgid "Turn it on in the firmware settings, if it is there."
 msgstr "இருந்தால், ஃபர்ம்வேர் அமைப்புகளில் இயக்குங்கள்."
 
 #: tools/Security.svelte:118
@@ -4985,12 +4932,12 @@ msgstr "ஒவ்வொரு தொலைபேசியும் கணின�
 
 #: tools/Security.svelte:148
 #, fuzzy
-msgid "OS Update"
+msgid "OS update"
 msgstr "OS புதுப்பிப்பு"
 
 #: tools/Security.svelte:154
 #, fuzzy
-msgid "What devices on your network can reach on this box."
+msgid "What your home devices can reach on the box."
 msgstr "உங்கள் வலையமைப்பில் உள்ள சாதனங்கள் இந்தப் பெட்டியில் அணுகக்கூடியவை."
 
 #: tools/Security.svelte:155
@@ -5025,12 +4972,12 @@ msgstr "அடையாளம் காட்டும் தரவு எது
 
 #: tools/Security.svelte:190
 #, fuzzy
-msgid "Sent in the Last {days} Days"
+msgid "Sent in the last {days} days"
 msgstr "கடந்த {days} நாட்களில் அனுப்பியவை"
 
 #: tools/Security.svelte:191
 #, fuzzy
-msgid "Every connection from the box to the internet, by the app that made it."
+msgid "Every connection out, by app."
 msgstr "பெட்டியிலிருந்து இணையத்துக்குச் சென்ற ஒவ்வொரு இணைப்பும், அதைச் செய்த செயலியுடன்."
 
 #: tools/Security.svelte:192
@@ -5047,7 +4994,8 @@ msgid "Remove the family's email?"
 msgstr ""
 
 #: tools/SignInCodes.svelte:48
-msgid "Sign-in codes by email turn off for everyone who uses them ({count})."
+#, fuzzy
+msgid "Email codes turn off for everyone using them ({count})."
 msgstr ""
 
 #: tools/SignInCodes.svelte:49
@@ -5063,7 +5011,8 @@ msgid "You sign in with your password only."
 msgstr ""
 
 #: tools/SignInCodes.svelte:71
-msgid "A code by email after your password. Each person chooses; it's never required."
+#, fuzzy
+msgid "A code by email after the password. Each person chooses."
 msgstr ""
 
 #: tools/SignInCodes.svelte:73
@@ -5087,7 +5036,8 @@ msgid "Set the family's email below first."
 msgstr ""
 
 #: tools/SignInCodes.svelte:89
-msgid "Codes go out from an email account the family owns. Nothing goes through ZOOMRIYA."
+#, fuzzy
+msgid "Codes go out from the family's own email account."
 msgstr ""
 
 #: tools/SignInCodes.svelte:91
@@ -5213,11 +5163,6 @@ msgstr "இந்தப் பெட்டியில் உணரிகள் 
 msgid "Fan"
 msgstr "விசிறி"
 
-#: tools/Time.svelte:44
-#, fuzzy
-msgid "Date & Time"
-msgstr "தேதி & நேரம்"
-
 #: tools/Time.svelte:45
 #, fuzzy
 msgid "On the box's clock."
@@ -5249,7 +5194,8 @@ msgid "Not yet in sync"
 msgstr "இன்னும் ஒத்திசைவில் இல்லை"
 
 #: tools/devices.ts:29
-msgid "Phones and laptops cannot reach this box right now. Restart the box; if this stays, open Support Center."
+#, fuzzy
+msgid "Phones and laptops can't reach the box now. Restart it; if that doesn't help, open Support Center."
 msgstr ""
 
 #: tools/devices.ts:30

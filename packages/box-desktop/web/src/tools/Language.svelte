@@ -106,16 +106,16 @@
 		<Row big icon="globe" title={_('Language')} sub={_("For the box's screens and messages.")}>
 			{#snippet ends()}<Dropdown names={langs.map((l) => l.name)} bind:selected={langPick} changed={save} label={_('Language')} />{/snippet}
 		</Row>
-		<Row big icon="pin" title={_('Country or Region')} sub={_('Sets date, time and number formats.')}>
+		<Row big icon="pin" title={_('Country or region')} sub={_('Sets date, time and number formats.')}>
 			{#snippet ends()}
-				<Dropdown names={places.map((p) => p.name)} bind:selected={regionPick} label={_('Country or Region')}
+				<Dropdown names={places.map((p) => p.name)} bind:selected={regionPick} label={_('Country or region')}
 					changed={async (i) => { await showSubdivisions(places[i].code); await save(); }} />
 			{/snippet}
 		</Row>
 		{#if subs.length}
-			<Row big icon="pin" title={_('State or Province')} sub={_('Optional.')}>
+			<Row big icon="pin" title={_('State or province')} sub={_('Optional.')}>
 				{#snippet ends()}
-					<Dropdown names={[_('Not chosen'), ...subs.map((s) => s.name)]} bind:selected={subPick} changed={save} label={_('State or Province')} />
+					<Dropdown names={[_('Not chosen'), ...subs.map((s) => s.name)]} bind:selected={subPick} changed={save} label={_('State or province')} />
 				{/snippet}
 			</Row>
 		{/if}

@@ -22,7 +22,7 @@ export const TOOLS: Record<string, [string, number, number]> = {
 };
 /** An app's window: its size before the screen makes it smaller. */
 export const APP_WINDOW: [number, number] = [1180, 800];
-export const TOP_BAR = 44;
+export const TOP_BAR = 34;
 /** The room kept between an opened window and the top bar, and the screen's bottom edge. */
 export const GAP = 24;
 /** The launcher along the bottom: the room above the screen's edge it keeps clear of windows. */
@@ -65,7 +65,7 @@ export function sections(kind: string, withSound: boolean): [string, string][] {
 /** Each tool's sections' badges in its sidebar, by section id. */
 export const SECTION_ICONS: Record<string, Record<string, string>> = {
 	control: {
-		network: 'ethernet', devices: 'connect', display: 'monitor', appearance: 'palette', sound: 'speaker', keyboard: 'keyboard',
+		network: 'ethernet', devices: 'connect', remote: 'router', display: 'monitor', appearance: 'palette', sound: 'speaker', keyboard: 'keyboard',
 		language: 'globe', time: 'clock', people: 'user', notifications: 'bell', security: 'shield', codes: 'key',
 		access: 'terminal', restarts: 'power', restore: 'restore-point', about: 'info'
 	},
@@ -674,11 +674,15 @@ class Desk {
 
 	/** A maximised window fills the desktop. Others are no wider than the
 	 * screen with GAP free at each side, no taller than the desktop with GAP
-	 * free above and below, and moved up if they'd reach past the bottom. */
+	 * free above and below, and moved up or left if they'd reach past an edge. */
 	fitWindow(win: Win): void {
 		const width = this.deskWidth, height = this.deskHeight;
 		if (win.maximised) return;
-		if (width > 400) win.width = Math.min(win.preferred[0], width - 2 * GAP);
+		if (width > 400) {
+			win.width = Math.min(win.preferred[0], width - 2 * GAP);
+			// Moved left if its right edge would pass the screen's.
+			win.x = Math.max(GAP, Math.min(win.x, width - GAP - win.width));
+		}
 		const room = height - GAP;
 		if (room > 300) {
 			win.height = Math.min(win.preferred[1], room - GAP);

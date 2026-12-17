@@ -55,7 +55,7 @@
 </script>
 
 <Sheet title={_('Add a picture')} width={720} {close}>
-	<p class="lead">{_('JPEG or PNG pictures on a USB stick, in its top folder or a folder in it. Nothing on the stick is changed.')}</p>
+	<p class="lead">{_('JPEG or PNG pictures on a USB stick. Nothing on it is changed.')}</p>
 	<div class="row-between">
 		{#if busy}<Spinner />{/if}
 		<span class="row-sub grow" class:error={problem}>{words}</span>

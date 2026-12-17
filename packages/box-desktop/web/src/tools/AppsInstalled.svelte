@@ -101,7 +101,7 @@
 				</Row>
 			{/each}
 			{#if !(answer.apps ?? []).length}
-				<Row big icon="app" title={_('No apps yet')} sub={_('Add ZOOMRIYA apps from a USB stick.')}>
+				<Row big icon="app" title={_('No apps yet')} sub={_('Add apps from App Center.')}>
 					{#snippet ends()}<button class="primary" onclick={() => desk.openTool('apps', 'file')}>{_('Add from file')}</button>{/snippet}
 				</Row>
 			{/if}

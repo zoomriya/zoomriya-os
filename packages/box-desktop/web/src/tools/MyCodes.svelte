@@ -60,7 +60,7 @@
 
 <Sheet title={_('Sign-in codes by email')} {close}>
 	{#if !sent}
-		<p class="lead">{_('After your password, Box Desktop asks for a code we email you. A device you sign in on is remembered for 30 days.')}</p>
+		<p class="lead">{_('After your password, enter a code we email you. Each device is remembered 30 days.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input type="email" bind:value={address} placeholder={_('Your email address')} aria-label={_('Your email address')}
 			autocapitalize="none" spellcheck="false" autofocus />

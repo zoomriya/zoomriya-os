@@ -35,13 +35,13 @@
 
 {#if problem}<p class="error">{problem}</p>{/if}
 {#if answer}
-	<Group title={_('Internet Access')} lead={_('What may leave the box. Apps are blocked unless they say what they send and why.')} icon="globe">
+	<Group title={_('Internet access')} lead={_('What may leave the box. Apps are blocked unless they say why.')} icon="globe">
 		<Row big icon="app" title={_('Apps offline')}
-			sub={_('Every app is cut off from the internet. The box still gets its security fixes and the time.')}>
+			sub={_('No app reaches the internet. Security fixes and the time still come in.')}>
 			{#snippet ends()}<Switch on={appsOff} disabled={allOff} changed={(on) => change({ action: 'apps-offline', on })} label={_('Apps offline')} />{/snippet}
 		</Row>
 		<Row big icon="globe" title={_('Everything offline')}
-			sub={_('Nothing leaves your home network, not even security fixes. Turn it off again soon so the box can catch up.')}>
+			sub={_('Nothing leaves home, not even security fixes. Turn it off again soon.')}>
 			{#snippet ends()}<Switch on={allOff} changed={(on) => change({ action: 'all-offline', on })} label={_('Everything offline')} />{/snippet}
 		</Row>
 		{#each answer.declared ?? [] as d (d.id)}
@@ -57,10 +57,10 @@
 			</Row>
 		{/each}
 		{#if !(answer.declared ?? []).length}
-			<Row title={_('No app reaches the internet')} sub={_('Every app is blocked: none has said it needs to send anything.')} />
+			<Row title={_('No app reaches the internet')} sub={_('No app has asked to send anything.')} />
 		{/if}
 	</Group>
-	<Group title={fill(_('Blocked in the Last {days} Days'), { days: answer.days ?? 7 })} lead={_('What the box stopped from leaving, by the app that tried.')} icon="globe">
+	<Group title={fill(_('Blocked in the last {days} days'), { days: answer.days ?? 7 })} lead={_('What the box stopped from leaving, by the app that tried.')} icon="globe">
 		{#each answer.blocked ?? [] as c, i (i)}
 			{@const times = c.count ?? 0}
 			<Row icon="globe" iconPx={26} title={c.who || c.account || ''}

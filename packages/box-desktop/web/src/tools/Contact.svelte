@@ -34,7 +34,7 @@
 			<Row {icon} title={name}>{#snippet ends()}<span class="row-value selectable">{value}</span>{/snippet}</Row>
 		{/each}
 		{#if status && updatesUntil(status)}
-			<Row icon="updates" title={_('Security updates')} sub={_('The box moves to the next version before then.')}>
+			<Row icon="updates" title={_('Security fixes')} sub={_('The box moves to the next version before then.')}>
 				{#snippet ends()}<span class="row-value">{updatesUntil(status!)}</span>{/snippet}
 			</Row>
 		{/if}

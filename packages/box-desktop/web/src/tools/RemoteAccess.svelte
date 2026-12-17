@@ -68,10 +68,10 @@
 
 	function stepWords(step: Step, port: number): string {
 		switch (step) {
-			case 'ipv6': return _("It is in the router's settings, often under Internet or WAN. The box finds its new address by itself.");
-			case 'ipv6-firewall': return fill(_('Allow incoming connections to this box on UDP port {port}. Some routers call this a pinhole or an exposed host.'), { port });
-			case 'upnp': return _('The box then asks the router for its own port, by itself.');
-			case 'bridge': return _('Two routers are in a row. With the modem in bridge mode, your own router can open a port for the box.');
+			case 'ipv6': return _("In the router's settings, often under Internet or WAN.");
+			case 'ipv6-firewall': return fill(_('Allow incoming UDP port {port} to this box.'), { port });
+			case 'upnp': return _('The box then opens its own port.');
+			case 'bridge': return _('You have two routers in a row. Bridge mode lets yours open a port.');
 			case 'provider': return _('Your home shares its internet address with other homes. Send your provider this message:');
 		}
 	}
@@ -108,16 +108,16 @@
 		{#if kase === 'off'}
 			<StatusTile icon="box" title={_('At home only')} words={_('Paired phones and laptops reach the box on the home network only.')} state="info" />
 		{:else if kase === 'open'}
-			<StatusTile icon="shield" title={_('Reached directly from anywhere')} words={_('Your router opened a port for the box. Phones and laptops connect at full speed.')} state="ok" />
+			<StatusTile icon="shield" title={_('Reached directly from anywhere')} words={_('Your router opened a port. Phones and laptops connect at full speed.')} state="ok" />
 		{:else if kase === 'ipv6'}
-			<StatusTile icon="shield" title={_('Reached directly over IPv6')} words={_('Phones and laptops on networks with IPv6 connect at full speed. On other networks, they take a few seconds longer to connect.')} state="ok" />
+			<StatusTile icon="shield" title={_('Reached directly over IPv6')} words={_('Full speed on networks with IPv6; a few seconds slower elsewhere.')} state="ok" />
 		{:else}
-			<StatusTile icon="alert" title={_('Remote access works')} words={_('Phones and laptops can take a few seconds to connect, and big files wait for a faster connection. The steps below help.')} state="warn" />
+			<StatusTile icon="alert" title={_('Remote access works')} words={_('Connecting can take a few seconds. The steps below make it faster.')} state="warn" />
 		{/if}
 
 		<Group title={_('Remote access')} icon="connect">
 			<Row big icon="globe" title={_('Use the box away from home')}
-				sub={_('Paired phones and laptops reach the box from anywhere. When off, at home only.')}>
+				sub={_('Paired phones and laptops reach the box from anywhere.')}>
 				{#snippet ends()}<Switch on={s!.away} changed={(on) => void change(on)} label={_('Use the box away from home')} />{/snippet}
 			</Row>
 		</Group>
@@ -138,7 +138,7 @@
 			</Group>
 
 			<Group title={_('Your own name')} icon="globe"
-				note={_('Optional: a domain of your own gives a real padlock in any browser, and a name for guests.')}>
+				note={_('Optional: your own domain gives a real padlock and a name for guests.')}>
 				{#if own?.domain}
 					<Row icon="globe" title={own.home ?? ''}
 						sub={own.records.length ? own.records.join(', ') : _('No address that reaches the box yet')}>
@@ -162,18 +162,18 @@
 							: guest.door_only_viewer === false
 								? _('More than the album viewer answers from outside. Open Support Center.')
 								: guest.door_mapped
-									? _('The router opened it; waiting for the certificate and the check from outside')
-									: _('The router did not open it. Guest links work at home; for guests elsewhere, send the photos.')} />
+									? _('Opened; waiting for the certificate and a check')
+									: _('Not opened. Guest links work at home only.')} />
 					{/if}
 					{#if own.strangers.length}
 						<Row icon="alert" title={_('Certificates this box did not ask for')}
-							sub={_('Someone got a certificate for your names. If you did not, check who can change your DNS records.')} />
+							sub={_('Someone got a certificate for your names. If not you, check who can change your DNS.')} />
 						{#each own.strangers as stranger (stranger)}<p class="row-sub stranger">{stranger}</p>{/each}
 					{/if}
 					{#if own.problem}<p class="error">{own.problem}</p>{/if}
 				{:else}
 					<Row icon="globe" title={_('Use your own name')}
-						sub={_('Needs a domain and a key from your DNS provider for dynamic updates.')}>
+						sub={_('Needs a domain and a key from your DNS provider.')}>
 						{#snippet ends()}<button onclick={() => desk.sheet(OwnName, { done: () => void load() })}>{_('Set up')}</button>{/snippet}
 					</Row>
 				{/if}
@@ -181,7 +181,7 @@
 
 			{#if todo.length}
 				<Group title={_('Make remote access faster')} icon="speed"
-					note={_('Any one of these helps. Each is done once, in your router or with your provider.')}>
+					note={_('Any one of these helps. Each is done once.')}>
 					{#each todo as step (step)}
 						<Row icon="gear" title={stepTitle(step)} sub={stepWords(step, s.port)} />
 						{#if step === 'provider'}

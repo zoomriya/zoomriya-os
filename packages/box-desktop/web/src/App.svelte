@@ -48,6 +48,6 @@
 	.test-build {
 		position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 2000;
 		padding: 4px 14px; border-radius: 10px 10px 0 0; pointer-events: none;
-		background: var(--zr-warning); color: #1a1a1a; font-size: 13px; font-weight: 600;
+		background: var(--zr-warning); color: #1a1a1a; font-size: 13px; font-weight: var(--zr-font-weight-semibold);
 	}
 </style>
