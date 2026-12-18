@@ -1,0 +1,9 @@
+{
+	"en": { "name": "English", "forms": 2, "plural": "n != 1", "offered": true },
+	"fr": { "name": "Français", "forms": 2, "plural": "n > 1", "offered": true },
+	"de": { "name": "Deutsch", "forms": 2, "plural": "n != 1", "offered": false },
+	"es": { "name": "Español", "forms": 2, "plural": "n != 1", "offered": false },
+	"ta": { "name": "தமிழ்", "forms": 2, "plural": "n != 1", "offered": false },
+	"ja": { "name": "日本語", "forms": 1, "plural": "0", "offered": false },
+	"zh_CN": { "name": "简体中文", "forms": 1, "plural": "0", "offered": false }
+}

@@ -137,7 +137,7 @@
 	{/if}
 
 	<Group title={port ? fill(_('Settings'), { port }) : _('Settings')} icon="gear"
-		note={_('New settings undo themselves after a few minutes unless you keep them.')}>
+		note={_('New settings are undone after a few minutes unless you keep them.')}>
 		<Row big icon="swap" title={_('Address')} sub={_('From the router, or fixed.')}>
 			{#snippet ends()}<Segmented choices={[['dhcp', _('Automatic')], ['fixed', _('Fixed')]]} bind:chosen={mode} />{/snippet}
 		</Row>
@@ -161,7 +161,7 @@
 				<span class="row-sub grow">
 					{fill(_('Address now: {address}'), { address: String(link.ipv4?.[0] ?? 'none').split('/')[0] })}{undo ? ' ' + fill(_('Undone at {time} unless kept.'), { time: when(undo) }) : ''}
 				</span>
-				{#if undo}<button onclick={keep}>{_('Keep them')}</button>{/if}
+				{#if undo}<button onclick={keep}>{_('Keep settings')}</button>{/if}
 				<button class="primary" onclick={apply} disabled={!port}>{_('Use these settings')}</button>
 			</div>
 		</Wide>

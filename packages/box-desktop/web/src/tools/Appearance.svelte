@@ -29,8 +29,8 @@
 					<button class="look-card" class:on={desk.theme === theme} role="radio" aria-checked={desk.theme === theme} aria-label={name}
 						onclick={() => desk.setTheme(theme as 'daylight' | 'midnight')}>
 						<span class="look-scene" style={scene}>
-							<span class="mini-window {theme} behind" style:left="70px" style:top="20px"><span class="mini-bar" style:display="block"></span></span>
-							<span class="mini-window {theme}" style:left="40px" style:top="46px"><span class="mini-bar" style:display="block"></span></span>
+							<span class="mini-window {theme} behind" style:left="31%" style:top="16%"><span class="mini-bar" style:display="block"></span></span>
+							<span class="mini-window {theme}" style:left="18%" style:top="37%"><span class="mini-bar" style:display="block"></span></span>
 						</span>
 						<span>{name}</span>
 					</button>

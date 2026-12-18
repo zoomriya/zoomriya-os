@@ -68,11 +68,11 @@
 		</Row>
 	</Group>
 	<Group title={_('Scroll direction')} icon="scroll">
-		<Row big icon="screen-move" title={_('Screen moves (view)')} sub={_('Scrolling moves the visible part of the page.')}>
-			{#snippet ends()}<input type="radio" name="scroll" checked={!desk.prefs.mouse.natural} onchange={() => mouse({ natural: false })} aria-label={_('Screen moves (view)')} />{/snippet}
+		<Row big icon="screen-move" title={_('Traditional scrolling')} sub={_('Scrolling moves the visible part of the page.')}>
+			{#snippet ends()}<input type="radio" name="scroll" checked={!desk.prefs.mouse.natural} onchange={() => mouse({ natural: false })} aria-label={_('Traditional scrolling')} />{/snippet}
 		</Row>
-		<Row big icon="content-move" title={_('Content moves (finger)')} sub={_('Content follows your finger, like on a phone.')}>
-			{#snippet ends()}<input type="radio" name="scroll" checked={desk.prefs.mouse.natural} onchange={() => mouse({ natural: true })} aria-label={_('Content moves (finger)')} />{/snippet}
+		<Row big icon="content-move" title={_('Natural scrolling')} sub={_('Content follows your finger, like on a phone.')}>
+			{#snippet ends()}<input type="radio" name="scroll" checked={desk.prefs.mouse.natural} onchange={() => mouse({ natural: true })} aria-label={_('Natural scrolling')} />{/snippet}
 		</Row>
 	</Group>
 </div>

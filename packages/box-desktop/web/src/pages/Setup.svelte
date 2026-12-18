@@ -74,9 +74,9 @@
 		if (!username.trim()) return _('Choose a username.');
 		if (!password) return _('Choose a password.');
 		if (username.trim().length > 128) return _('The username can be at most 128 characters.');
-		if (password.length < MIN_PASSWORD) return fill(_('The password needs at least {count} characters.'), { count: MIN_PASSWORD });
-		if (!again) return _('Type the password again.');
-		if (password !== again) return _("The two passwords aren't the same.");
+		if (password.length < MIN_PASSWORD) return fill(_('Choose a password with at least {count} characters.'), { count: MIN_PASSWORD });
+		if (!again) return _('Enter the password again.');
+		if (password !== again) return _("The passwords don't match.");
 		return null;
 	}
 
@@ -274,7 +274,7 @@
 	});
 	const regionName = $derived(regions.find((r) => r.code === region)?.name ?? '');
 	const zoneTime = $derived.by(() => {
-		if (!zone) return _('Choose one to go on.');
+		if (!zone) return _('Choose one to continue.');
 		try {
 			const time = new Intl.DateTimeFormat(uiLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone }).format(now);
 			return fill(_('The time there now: {time}'), { time });
@@ -351,7 +351,7 @@
 							<button class:on={language === l.code} role="option" aria-selected={language === l.code} onclick={() => chooseLanguage(l.code)}>{l.name}</button>
 						{/each}
 					</div>
-					<p class="state">{language ? fill(_('Chosen: {name}'), { name: languages.find((l) => l.code === language)?.name ?? '' }) : _('Choose one to go on.')}</p>
+					<p class="state">{language ? fill(_('Chosen: {name}'), { name: languages.find((l) => l.code === language)?.name ?? '' }) : _('Choose one to continue.')}</p>
 				{:else if step === KEYBOARD}
 					<h1 class="title">{_('Your keyboard')}</h1>
 					<p class="lead">{_("Used right away, including for the admin's password.")}</p>
@@ -379,7 +379,7 @@
 							{#if ethernet.speed_mbps}<span class="fact-name">{_('Speed')}</span><span class="fact">{ethernet.speed_mbps} Mbit/s</span>{/if}
 						</div>
 						<p class="state">{online === null ? _('Checking the internet…') : online ? _('Internet: connected.')
-							: _('No internet yet. You can go on; the box catches up once online.')}</p>
+							: _('No internet yet. You can continue; the box updates once it\'s online.')}</p>
 					{/if}
 					<label class="check"><input type="checkbox" bind:checked={fixedOn} />{_("Use a fixed address")}</label>
 					{#if fixedOn}
@@ -402,7 +402,7 @@
 							<button class:on={region === r.code} role="option" aria-selected={region === r.code} onclick={() => chooseRegion(r.code)}>{r.name}</button>
 						{/each}
 					</div>
-					<p class="state">{region ? fill(_('Chosen: {name}'), { name: regionName }) : _('Choose one to go on.')}</p>
+					<p class="state">{region ? fill(_('Chosen: {name}'), { name: regionName }) : _('Choose one to continue.')}</p>
 					{#if subdivisions.length}
 						<label class="field"><span class="field-label">{_('State or province (optional)')}</span>
 							<select bind:value={subdivision}>
@@ -421,7 +421,7 @@
 							<button class:on={town?.id === t.id} role="option" aria-selected={town?.id === t.id} onclick={() => (town = t)}>{townName(t)}</button>
 						{/each}
 					</div>
-					<p class="state">{town ? fill(_('Chosen: {name}'), { name: townName(town) }) : _('Choose one to go on.')}</p>
+					<p class="state">{town ? fill(_('Chosen: {name}'), { name: townName(town) }) : _('Choose one to continue.')}</p>
 					<p class="note">{fill(_("Only the town goes to {service}, never a name. Turn weather off in Control Panel › Security."), { service: weatherService })}</p>
 					<p class="note">{_('Place names from GeoNames (CC BY 4.0), shortened.')}</p>
 				{:else if step === ZONE}
@@ -459,7 +459,7 @@
 						<div class="facts code-card">
 							<span class="fact-name">{_("Your box's setup code")}</span>
 							<span class="title selectable">{setupCode}</span>
-							<span>{_("Write it down and keep it with the box's papers. You need it if an admin can't sign in. It is shown only now.")}</span>
+							<span>{_("Write it down and keep it somewhere safe. You need it if an admin can't sign in. It is shown only now.")}</span>
 							<label class="check"><input type="checkbox" bind:checked={setupCodeKept} />{_("I've written down the setup code")}</label>
 						</div>
 					{/if}

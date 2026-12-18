@@ -49,7 +49,7 @@
 			{#snippet ends()}<Dropdown names={zones.map((z) => z.replaceAll('_', ' '))} bind:selected={picked} changed={choose} label={_('Time zone')} />{/snippet}
 		</Row>
 		<Row big icon="refresh" title={_('Set automatically')}
-			sub={synced === null ? '' : synced ? _('Set by itself from the internet.') : _('Syncs once the box is online.')}>
+			sub={synced === null ? '' : synced ? _('From the internet.') : _('Syncs once the box is online.')}>
 			{#snippet ends()}<span class={synced ? 'allowed-dot' : 'off-dot'} title={synced ? _('In sync') : _('Not yet in sync')}></span>{/snippet}
 		</Row>
 	</Group>

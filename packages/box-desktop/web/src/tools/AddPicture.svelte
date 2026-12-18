@@ -28,7 +28,7 @@
 	}
 
 	async function look(): Promise<void> {
-		working(_('Looking on the USB sticks…'));
+		working(_('Searching USB sticks…'));
 		try {
 			const answer = await ask('pictures', { action: 'usb' });
 			found = answer.found ?? [];
@@ -59,9 +59,9 @@
 	<div class="row-between">
 		{#if busy}<Spinner />{/if}
 		<span class="row-sub grow" class:error={problem}>{words}</span>
-		<button onclick={look} disabled={busy}>{_('Look again')}</button>
+		<button onclick={look} disabled={busy}>{_('Search again')}</button>
 	</div>
-	<div class="backgrounds" style:max-height="420px" style:overflow-y="auto" style:justify-content="flex-start">
+	<div class="backgrounds" style:max-height="420px" style:overflow-y="auto">
 		{#each found as item (item.device + item.file)}
 			<button class="background-tile found" disabled={busy} title="{item.file} · {item.width} × {item.height}" onclick={() => chosen(item)}>
 				<span class="thumb" style:background-image="url(data:image/jpeg;base64,{item.thumb})"></span>

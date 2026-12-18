@@ -150,6 +150,7 @@ input[type="text"], input[type="password"], input[type="search"], input[type="nu
 }
 textarea { padding: 8px 12px; min-height: 90px; resize: vertical; }
 select { width: auto; min-width: 170px; padding-right: 28px; cursor: pointer; }
+select.dropdown { max-width: 220px; text-overflow: ellipsis; }
 :root.midnight select option { background: var(--zr-surface-chrome); }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: 2px solid var(--selected); outline-offset: 0; }
 input::placeholder, textarea::placeholder { color: var(--muted); }
@@ -430,9 +431,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .window-button:hover { background: var(--selected); }
 .window-button.close:hover { background: var(--danger-bg); }
 .window-body { display: flex; flex: 1; min-height: 0; }
-.window-sidebar { background: var(--sidebar); padding: 10px 8px; border-right: 1px solid var(--line); overflow-y: auto; flex: none; }
+/* One width for every window's sidebar (Control Panel, Storage Manager, …), not
+   each one's longest name: wide enough for every section in English and French. */
+.window-sidebar { width: 232px; background: var(--sidebar); padding: 10px 8px; border-right: 1px solid var(--line); overflow-y: auto; flex: none; }
 .window-sidebar button { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; border-radius: 8px;
-  padding: 8px 10px; margin-bottom: 2px; min-height: 0; text-align: left; font-weight: var(--zr-font-weight-regular); font-size: 14px; }
+  padding: 8px 10px; margin-bottom: 4px; min-height: 0; text-align: left; font-weight: var(--zr-font-weight-regular); font-size: 14px; }
 .window-sidebar button:hover { background: var(--hover); }
 .window-sidebar button.chosen { background: var(--selected); color: var(--accent); font-weight: var(--zr-font-weight-semibold); }
 /* Room for the name in bold too, so choosing one doesn't move the page. */
@@ -453,7 +456,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
     height: calc(100vh - 136px) !important; border-radius: 0; }
   .window-button.maximise { display: none; }
   .window-body { flex-direction: column; }
-  .window-sidebar { display: flex; gap: 4px; padding: 6px 8px; overflow-x: auto; overflow-y: hidden;
+  .window-sidebar { width: auto; display: flex; gap: 4px; padding: 6px 8px; overflow-x: auto; overflow-y: hidden;
     border-right: none; border-bottom: 1px solid var(--line); scrollbar-width: none; }
   .window-sidebar button { width: auto; flex: none; margin-bottom: 0; white-space: nowrap; }
   .page-body { padding: 16px 14px 20px; }
@@ -462,6 +465,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   /* .rows > .row: more specific than the general .row .words below, which
      would otherwise win and crush the words beside two buttons. */
   .rows > .row .words, .row .words { min-width: 8.5em; }
+  /* More buttons than fit (App Center's apps) go on a second line. */
+  .rows > .row > .row-ends { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
   .row-ends:has(> input[type=text], > input[type=password], > input:not([type])) { flex: 1 1 100%; }
   .row-ends > input[type=text], .row-ends > input[type=password], .row-ends > input:not([type]) { width: 100% !important; }
 }
@@ -518,20 +523,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .expander summary { cursor: pointer; }
 
 /* --- Appearance: each theme as a small desktop, accents, backgrounds -------------- */
-.look-cards { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+/* Both themes side by side at every width; the small desktops scale with them. */
+.look-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .look-card { padding: 10px; min-height: 0; border-radius: 16px; border: 2px solid transparent; background: none; display: flex; flex-direction: column; gap: 8px; }
 .look-card:hover { background: var(--hover); }
 .look-card.on { border-color: var(--accent); background: var(--selected); }
-.look-scene { position: relative; width: 224px; height: 126px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline);
+.look-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline);
   background-size: cover; background-position: center; }
 /* The theme picker's previews show both themes whichever is on, so their
    colours are fixed: tokens.css's surfaces of each (keep them in step). */
-.mini-window { position: absolute; width: 96px; height: 58px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.mini-window { position: absolute; width: 43%; height: 46%; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .mini-window.daylight { background: #ffffff; }
 .mini-window.daylight.behind { background: #efeff4; }
 .mini-window.midnight { background: #1e1f2d; }
 .mini-window.midnight.behind { background: #262736; }
-.mini-bar { height: 11px; border-radius: 6px 6px 0 0; }
+.mini-bar { height: 19%; border-radius: 6px 6px 0 0; }
 .mini-window.daylight .mini-bar { background: #f2f2f7; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 .mini-window.midnight .mini-bar { background: #1b1c28; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .swatches { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -540,13 +546,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .swatch .icon { opacity: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
 .swatch.on { outline: 2px solid var(--text); outline-offset: 3px; }
 .swatch.on .icon { opacity: 1; }
-.backgrounds { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+/* Three to a line, filling the card; two on a phone. */
+.backgrounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 700px) { .backgrounds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .background-tile { padding: 0; min-height: 0; border-radius: 12px; border: 3px solid transparent; background: none; overflow: hidden; }
 .background-tile:hover { border-color: var(--line-strong); }
 .background-tile.on { border-color: var(--accent); }
-.background-tile .thumb { width: 160px; height: 90px; background-size: cover; background-position: center; display: block; }
+.background-tile .thumb { width: 100%; aspect-ratio: 16 / 9; background-size: cover; background-position: center; display: block; }
 .background-tile.found { padding: 0 0 6px; display: flex; flex-direction: column; gap: 6px; white-space: normal; }
-.background-tile.found .thumb { width: 150px; height: 84px; border-radius: 9px 9px 0 0; }
+.background-tile.found .thumb { border-radius: 9px 9px 0 0; }
 .found-name { font-size: 12.5px; color: var(--muted); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; }
 .dock-pin { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 999px; display: grid; place-items: center; }
 .dock-pin.on { background: var(--selected); border-color: var(--accent); }
@@ -617,7 +625,7 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 3px
 
 /* --- Sizes with a mouse: compact desktop metrics ------------------------------
    The box's own screen and computers: 13 px text, 11 px notes, 24 px pill buttons
-   and fields, 28 px sidebar rows, rows about 40 px tall in 14 px-round cards,
+   and fields, 36 px sidebar rows, rows about 40 px tall in 14 px-round cards,
    windows 20 px round, 20 px around a page. Touch screens keep the larger sizes above, easy to tap. */
 @media (pointer: fine) {
   body { font-size: 14px; line-height: 1.3; letter-spacing: -0.003em; }
@@ -651,8 +659,8 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 3px
   .window-bar { min-height: 38px; padding: 0 8px 0 12px; gap: 8px; }
   .window-title { font-size: 14px; }
   .window-button { width: 20px; height: 20px; margin: 0 2px; }
-  .window-sidebar { padding: 10px 10px; }
-  .window-sidebar button { min-height: 28px; padding: 4px 8px; gap: 8px; border-radius: 8px; font-size: 14px; margin-bottom: 1px; }
+  .window-sidebar { padding: 12px 10px; }
+  .window-sidebar button { min-height: 36px; padding: 6px 12px 6px 10px; gap: 12px; }
   .popover { border-radius: 14px; padding: 5px; }
   .menu-item { min-height: 26px; padding: 0 10px; border-radius: 8px; }
   .app-menu-title { font-size: 12px; }

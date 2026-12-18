@@ -78,12 +78,9 @@ jobs:
         run: |
           for p in box-desktop zoomriya-installer; do python3 scripts/i18n.py extract "$p"; done
           git diff --exit-code -I '^#:' -- 'packages/*/po/*.po'
-      - name: French is complete
-        # English and French are the languages offered (the others are drafts).
-        run: |
-          for p in box-desktop zoomriya-installer; do
-            python3 scripts/i18n.py check "$p" | tee /dev/stderr | awk -F'[ /]' '/^fr:/ { ok = ($2 == $3) } END { exit !ok }'
-          done
+      - name: Languages are complete
+        # Every language offered (languages.json), in every package.
+        run: python3 scripts/i18n.py check
       - name: Python
         run: |
           python3 -m unittest discover -s tests/packages

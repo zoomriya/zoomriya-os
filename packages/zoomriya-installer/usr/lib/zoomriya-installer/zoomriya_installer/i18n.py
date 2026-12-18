@@ -8,18 +8,21 @@ in a list, translated with _() where they're shown."""
 from __future__ import annotations
 
 import gettext
+import json
 import os
+from pathlib import Path
 
 DOMAIN = "zoomriya-installer"
 #: The package's translations, or ZOOMRIYA_LOCALEDIR's (scripts/preview-*.sh build them).
 LOCALEDIR = os.environ.get("ZOOMRIYA_LOCALEDIR", "/usr/share/locale")
-#: Every language our screens are translated into (po/), by gettext's code.
-TRANSLATED = ["en", "fr", "de", "es", "ta", "ja", "zh_CN"]
-#: The languages offered, each named in itself (box-desktop.md §5, decided
-#: 13 November 2026): English and French, until a native speaker has checked
-#: another. The others stay translated and hidden; switching one on is adding
-#: it here (and to Box Desktop's lists). server.py refuses the rest.
-LANGUAGES = [("en", "English"), ("fr", "Français")]
+#: The languages offered, each named in itself: languages.json, the one list
+#: (box-desktop.md §5, decided 13 November 2026), as Box Desktop's and the
+#: agent's (scripts/i18n.py keeps them the same). server.py refuses the rest.
+LANGUAGES = [
+    (code, about["name"])
+    for code, about in json.loads((Path(__file__).parent / "languages.json").read_text(encoding="utf-8")).items()
+    if about["offered"]
+]
 
 _now: gettext.NullTranslations = gettext.NullTranslations()
 #: The language in use.

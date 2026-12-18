@@ -19,7 +19,7 @@
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if listed}
 		<div class="list">
-			{#if !listed.length}<p class="lead">{_('Nothing in the last month.')}</p>{/if}
+			{#if !listed.length}<p class="lead">{_('No notifications in the last month')}</p>{/if}
 			{#each listed as n, i (i)}
 				<div>
 					<span class="fact-name {n.level ?? ''}">{when(n.time ?? '')}  ·  {_((KINDS[n.kind ?? ''] ?? [cap(n.kind ?? '')])[0])}</span>

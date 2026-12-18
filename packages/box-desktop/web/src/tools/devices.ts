@@ -28,7 +28,7 @@ export function deviceWords(e: unknown): string {
 	switch (code) {
 		case 'connect_unavailable': return _('Phones and laptops can\'t reach the box now. Restart it; if that doesn\'t help, open Support Center.');
 		case 'not_found': return _('That device is not paired any more.');
-		default: return e instanceof Error ? e.message : _("The box couldn't do that.");
+		default: return e instanceof Error ? e.message : _("The box can't do that right now. Try again.");
 	}
 }
 

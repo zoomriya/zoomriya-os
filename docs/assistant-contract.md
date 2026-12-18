@@ -25,7 +25,7 @@ ZOOMRIYA ID token, renewed once if it ran out.
 | --- | --- | --- |
 | `GET {app}/me` | | 200 when the app is on for this member |
 | `POST {app}/ask` | `question`, `lang` (`en`, `fr`), `conversation_id` (or null for a new chat), `tz`, `tools` (the OS's tools, below), `surface` (`box-desktop`: a new chat is marked with Box Desktop's sign in History) | A stream |
-| `POST {app}/ask/tool` | `conversation_id`, `question_id`, `app`, `name`, `title`, `arguments`, `result` (the tool's answer, as text), `is_error`, `declined`, `lang`, `earlier`, `tools`, `tz` | A stream: the answer from the tool's result |
+| `POST {app}/ask/tool` | `conversation_id`, `question_id`, `app`, `name`, `title`, `arguments`, `result` (the tool's answer, as text), `is_error`, `declined`, `said` (the answer, when code wrote it), `lang`, `earlier`, `tools`, `tz` | A stream: the answer from the tool's result |
 | `GET {app}/conversations` | | The admin's chats: `id`, `title`, `mode`, `pinned`, `updated_at` |
 | `GET {app}/conversations/{id}` | | One chat: `id`, `title`, `turns` (`role`, `content`, …) |
 | `DELETE {app}/conversations/{id}` | | 204 |
@@ -39,7 +39,7 @@ One JSON object a line (`application/x-ndjson`), in this order:
 | `route` | `conversation_id`, `question_id`, `mode`, `fixed` | First: the chat the answer belongs to (null for the OS's own Myira, which keeps none) |
 | `text` | `text` | A piece of the answer, as it is written |
 | `reset` | | The words so far are taken back (a number, time or date in them that the tool's result did not hold); the answer written by code follows as `text` |
-| `step` | `app`, `name`, `title`, `arguments`, `result`, `is_error`, `declined` | From `box-desktopd`, first in the answer to a tool, one for each tool run (the `also` tools first): what came of it, which the panel sends back as `earlier` if Myira picks another tool for the same request (at most three) |
+| `step` | `app`, `name`, `title`, `arguments`, `result`, `is_error`, `declined` | From `box-desktopd`, first in the answer to a tool, one for each tool run (the `also` tools first): what came of it, with `page` (where that is on the screen), which the panel sends back as `earlier` if Myira picks another tool for the same request (at most three) |
 | `tool` | `app`, `name`, `title`, `arguments`, `writes`, and optionally `also` (tools that only read: `app`, `name`, `title`, `arguments`) | A tool picked: the panel has `box-desktopd` run it, after the admin confirms a change on its card, then sends what came of it to `ask/tool`. The `also` tools are needed for the same question: the panel sends them back with the tool, `box-desktopd` runs them at the same time and passes their results on as `earlier` (only tools that read, at most three steps in all) |
 | `done` | `answer`, `choices`, `tool`, and from the OS's own Myira `say`, `source`, `open` | Last |
 | `error` | `detail`, or `say` | The answer stopped |
@@ -52,7 +52,6 @@ One JSON object a line (`application/x-ndjson`), in this order:
 | `no_model` | "Myira needs her model to answer (4.4 GB)." |
 | `unavailable` | "Myira can't answer right now. Try again in a moment." |
 | `declined` | "Nothing was changed." |
-| `needs_password` | "That asks for your password again, so it's done in its own place. Here it is." (with `open`) |
 | `emergency` | "If someone is hurt or in danger, call {number} now." with `number`, or without one "…call your local emergency number now." |
 
 `source` is a Help topic's name ("From Help: …"), and `open` its tool and section, shown
@@ -64,28 +63,28 @@ Offered with every question from the panel. An admin's full Myira on `/myira` ma
 box (decided 14 November 2026), never change it. Nowhere else (not to AI
 apps through `/mcp`). Each in the apps' tool shape (contract 11): `app` (always `box`),
 `name`, `title`, `description`, `input_schema`, `writes`. `box-desktopd` runs a tool only
-if it is on this list, as the admin; a change only after Confirm on its card.
+if it is on this list, as the admin; a change only after the admin presses the card's button.
 
 | Tool | Reads or changes | What |
 | --- | --- | --- |
-| `box_status` | Reads | The OS's version and how long it gets security fixes |
-| `storage` | Reads | How full the library and the system are |
-| `drive_health` | Reads | Each drive's health, temperature and age |
-| `backups` | Reads | Backups: set up, where, the last one, nightly |
-| `security` | Reads | Security fixes, the firewall, the certificate |
-| `restore_points` | Reads | The OS's restore points |
-| `network` | Reads | The box's address, cable or Wi-Fi, router and DNS |
-| `resources` | Reads | Processor, memory, disk and each app now |
-| `maintenance_hour` | Reads | When the box restarts by itself for updates |
-| `sound` | Reads | Speakers, microphone and their volume |
-| `set_maintenance_hour` | Changes | Moves the maintenance hour (`hour`, HH:MM) |
-| `backup_now` | Changes | Starts a backup |
-| `check_updates_now` | Changes | Checks for and installs security fixes now |
-| `set_volume` | Changes | The speakers' volume (`percent`, 0 to 100) |
+| `guide` | Reads | How to do something in Box Desktop, and where: every page, found by code (`myira_guide.go`) |
+| `open_page` | Opens | A page of Box Desktop (`control/network`) or an installed app (`app:photos`); the page opens it. For what only a page does, the answer says how |
+| `box_status`, `storage`, `drive_health`, `backups`, `security`, `restore_points`, `network`, `resources`, `maintenance_hour`, `sound` | Reads | The box now, as its pages show it |
+| `apps`, `remote_access`, `internet_access`, `advanced_access`, `region_and_time` | Reads | Installed apps, paired devices, what may leave the box, SSH, the region and clock |
+| `box_events`, `admin_actions`, `sign_ins`, `system_log`, `notifications` | Reads | Log Center's logs: the newest 25, times in the box's time zone |
+| `set_look`, `set_screen_times`, `set_notifications`, `set_launcher`, `set_mouse`, `set_keyboard_layout` | Changes | Appearance, when the screen locks and turns off, the bell, the dock, the mouse, the keyboard |
+| `set_language`, `set_region`, `set_town`, `set_time_zone`, `set_maintenance_hour` | Changes | Language & Region, the clock, the maintenance hour |
+| `set_volume`, `set_muted` | Changes | The speakers |
+| `backup_now`, `check_updates_now`, `library_check` | Changes | Starts a backup, security fixes or the library's check |
 
-Never a tool: anything that asks for the password again ([Box Desktop §7](box-desktop.md)):
-Erase everything, Reset, Restore, Restart, Shut down, advanced access, SSH keys, making or
-removing an admin, turning an account off. `box-desktopd` refuses those even if asked.
+A change runs only after the admin presses the card's button. What each admin keeps for themselves (style,
+accent, notifications, dock, mouse) is checked by `box-desktopd` and applied by the page
+(`web/src/lib/myira.ts`). After a change, "Done." is written by code (`said`), not by the model.
+
+Never a tool, only explained and opened (decided 18 December 2026): anything risky. That is what
+asks for the password again ([Box Desktop §7](box-desktop.md)), removing an app, remote access,
+going offline, the network address and the screen's resolution. Myira never opens or reads a
+folder or a file on the box.
 
 ## The panel's own routes
 

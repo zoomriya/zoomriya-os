@@ -57,7 +57,7 @@
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if entries}
 		<div class="list">
-			{#if !entries.length}<p class="lead">{_('Nothing here.')}</p>{/if}
+			{#if !entries.length}<p class="lead">{_('No entries')}</p>{/if}
 			{#each entries as entry, i (i)}
 				<div>
 					<span class="fact-name {entry.level ?? ''}">{when(entry.time ?? '')}  ·  {entry.source ?? ''}{entry.by ? `  ·  ${entry.by}` : ''}</span>

@@ -196,7 +196,7 @@ every 15 minutes, after security updates and after each library check, then
 records events in the journal. These include changes in drive health,
 installed security fixes, planned restarts, library check results and network
 settings that were not kept and were undone, and advanced access turned on or
-off, and backups that fail or miss something, and backups brought back. The bell in the top bar lists the latest notifications, newest
+off, and backups that fail or miss something, and restored backups. The bell in the top bar lists the latest notifications, newest
 first, with a count of the ones since the admin last read them, and links to
 Log Center › Notifications, which keeps the last month's. Each
 admin turns kinds on or off in Control Panel › Notifications; their choices
@@ -336,7 +336,7 @@ deleted, so a person's photos and files stay theirs.
 | Overview | The library's space used and free, the mirror's state when there are two drives, each drive's health in one line | `storage` *new*, `disk-health` |
 | Drives | Each drive: its place, model, size, hours on, temperature, health ("Healthy", "Check soon", "Replace now" with the reason), and its SMART details under Details | `disk-health` |
 | Space | What takes the space: photos and videos, each app's data, the databases, models and maps, restore points | `storage` *new* |
-| Backups | The box's own backup ([design §6.10](design.md#610-backups)) to a USB drive the admin plugs in. Not set up: Choose a drive, then the backup key to print or write down. Set up: the last backup and how it went ("Backed up", "The last backup failed", each app that failed and why), Back up now, Nightly backup on or off (with the next one's time), the drive and whether it's plugged in (Change), Show key (password again), and What's backed up: each app's switch, ZOOMRIYA ID always on. Bring a backup back: the drive, the backup, the key; each app ready, not installed (Open App Center) or to update first; "I forgot my old password" with the account and a new one; the password again; its progress, then Sign in again when the accounts came back | `backups` |
+| Backups | The box's own backup ([design §6.10](design.md#610-backups)) to a USB drive the admin plugs in. Not set up: Choose a drive, then the backup key to print or write down. Set up: the last backup and how it went ("Backed up", "The last backup failed", each app that failed and why), Back up now, Nightly backup on or off (with the next one's time), the drive and whether it's plugged in (Change), Show key (password again), and What's backed up: each app's switch, ZOOMRIYA ID always on. Restore backup: the drive, the backup, the key; each app ready, not installed (Open App Center) or to update first; "I forgot my old password" with the account and a new one; the password again; its progress, then Sign in again when the accounts came back | `backups` |
 | Checks | The library's last and next check (a Btrfs scrub, OS-4), Check now, what it found, and what it repaired when there are two drives | `storage` *new*, `storage-check` *new* |
 | Replace a drive | With two drives (later): step by step, with pictures of the box: which drive, when it's safe to pull it, and the rebuild's progress | `storage` *new* |
 
@@ -420,16 +420,16 @@ Box Desktop: the Myira panel (this repository)
 | --- | --- |
 | Where | A **Myira** button on the top bar (Myira's mark), left of notifications; a panel slides in from the right, in frosted glass, above the windows, titled "Myira for ZOOMRIYA OS": before the first question, Myira's mark, large, her name and "for ZOOMRIYA OS", as the apps' drawers say "Myira for Family Photos". Help's **?** in each tool opens it too, with that tool named |
 | Who answers | The Myira app, when it is installed and on for this admin (the app's own switch: Myira's skills follow the apps). Otherwise the OS's own Myira. `box-desktopd` decides for each question, so installing or removing the app changes the panel straight away |
-| The OS's own Myira | Answers questions about the box: storage, drives, backups, restore points, updates, people, network, remote access, sound and the screen. How-tos come word for word from Support Center's Help, each with a button to the tool and section; the box's state from the OS's tools (below). Written for this repository; it holds no other Myira's code or words |
+| The OS's own Myira | Answers questions about the box: storage, drives, backups, restore points, updates, people, network, remote access, sound and the screen. How-tos come from her guide to every page (`myira_guide.go`), common problems word for word from Support Center's Help; the box's state from the OS's tools (below). Written for this repository; it holds no other Myira's code or words |
 | A question that isn't about the box | Without the Myira app, one fixed reply: "For now I can help with the box. With the ZOOMRIYA apps installed, I can answer much more." No link, no other app named. With the app, the question is simply answered |
 | The OS's tools (its skill) | Served by `box-desktopd` in the apps' tool shape (name, description, input schema, whether it changes something): reading the box's health, storage, backups, updates, network and remote access; changing what the tools change without the password again (an update's time, a backup now, the volume), each on a card the admin confirms. Always on for an admin |
-| Never through Myira | What asks for the password again (§7): Erase everything, Reset the system, Restore to this point, Shut down, advanced access, the console, SSH keys, making or removing an admin, turning an account off. Myira opens that tool's section instead |
+| What Myira can do | She knows every page, the logs and the box's state, opens any page or installed app, and changes ordinary settings once the admin agrees on the card ([the tools](assistant-contract.md#the-oss-tools), 18 December 2026) |
+| Never through Myira | Anything risky: what asks for the password again (§7), removing an app, remote access, going offline, the network address, the screen's resolution. She says how and opens the page. She never opens or reads a folder or a file |
 | Tools are called by the panel | Whichever Myira answers, it can only pick one of the OS's tools; the panel calls it through `box-desktopd` as the admin and sends back what came of it. The Myira app never reaches into the OS, and the OS's tools are offered only in this panel (not to AI apps through `/mcp`). Changed 14 November 2026: an admin's full Myira on `/myira` may also **read** the box (the Myira app's Roadmap §16), never change it; changes stay in this panel, after Confirm |
 | Chats | The OS's own Myira keeps none: the panel's chat is gone when it is closed. With the Myira app, the panel shows the admin's own Myira chats, the same as on `/myira`, kept by the app |
 | The model | The box's one model service, part of ZOOMRIYA OS (`zoomriya-model`, `packages/zoomriya-model`): llama.cpp's `llama-server` (MIT, release v1.0.0, every CPU variant, the right one chosen when it starts) and a small Go front, `zoomriya-modeld`, on its socket `/run/zoomriya/model.sock` (no TCP port, [design §8.3](design.md#83-sockets-not-ports)), with the API the apps already use (`/myira/api/v1/complete`, `/complete/stream`, `/describe`, `/model`, `/model/current`). The front checks each asker's ZOOMRIYA ID token, answers up to 3 members at once (a member waiting first, then one of the apps' own jobs, then overnight jobs once the box is quiet; [model-faster.md](model-faster.md) §3), lets an admin choose the model and starts `llama-server` again if it stops. `llama-server` listens on a socket only the service can open (`/run/zoomriya-model/llama.sock`), behind a key made at each start; no web page, no slots page, no prompt cache kept. Nothing asked is stored or logged, and the service can't reach the internet. It replaces the apps' own model service, so the box still loads one model, shared. The model files (Gemma 4, Apache-2.0, [Licences](licences.md)) are in `/data/models/llms` |
-| No model yet | Built (14 November 2026, BD-17): the panel says "Myira needs her model to answer (4.4 GB)." with **Download** and **From a USB stick**, and how far it has got. The agent's `model` request starts either as its own unit: the download runs as `zoomriya-model-fetch`, the account of the model's declared connection (`/etc/zoomriya/outbound.d/model.json`, optional, [Design §8.2](design.md#82-internet-access)), so it's blocked while that connection is off; a copy from a stick needs no internet. Each file is checked against its size and SHA-256 before it's put in `/data/models/llms`, and the model service loads it as soon as it's there |
+| No model yet | A box we ship has the model from the factory (18 December 2026, [Design §6.9](design.md#69-app-center-apps-from-our-server)). Without it, after Erase everything or on an image without the factory's files (built 14 November 2026, BD-17), the panel says "Myira needs her model to answer (4.4 GB)." with **Download** and **From a USB stick**, and how far it has got. The agent's `model` request starts either as its own unit: the download runs as `zoomriya-model-fetch`, the account of the model's declared connection (`/etc/zoomriya/outbound.d/model.json`, optional, [Design §8.2](design.md#82-internet-access)), so it's blocked while that connection is off; a copy from a stick needs no internet. Each file is checked against its size and SHA-256 before it's put in `/data/models/llms`, and the model service loads it as soon as it's there |
 | Someone hurt or in danger | Built (14 November 2026, BD-18 (b)): before anything else, even with no model, the OS's own Myira answers "If someone is hurt or in danger, call 911 now.", with the number of where the family lives (the box's region; one number for each country written in `myira_os.go`), or "…your local emergency number" for a country it has none for. Never a guess. The Myira app has its own safety floor |
-| What asks for the password again | The OS's own Myira opens that place (Restore & Reset, Restarts, Advanced access, People) with "That asks for your password again, so it's done in its own place." It never does it |
 | Words | Every reply and button in `po/<lang>.po`, in every language the box has, changed on the fly like the rest of Box Desktop |
 
 **The assistant contract** ([assistant-contract.md](assistant-contract.md)). Published
@@ -469,7 +469,7 @@ picker, not greyed out, not "coming soon", and no setting, address
 (`?lang=`) or box locale reaches them. The other five
 (German, Spanish, Tamil, Japanese, Simplified Chinese) are translated, but no
 native speaker has checked them, and a clumsy word on a screen that erases
-drives can mislead. They stay in `po/` and keep being updated, hidden, and are
+drives can mislead. They stay in `po/`, hidden and not kept up to date, and are
 switched on one at a time after a native speaker's check, together with the
 apps and Myira. French gets a native speaker's check before launch too
 (Canadian French). A box already set to a hidden language shows English. The agent refuses to set the box to one, and ZOOMRIYA ID refuses one as a member's own language.
@@ -483,6 +483,21 @@ apps and Myira. French gets a native speaker's check before launch too
 | `packages/zoomriya-agent/src/language.go` | `language-set` refuses any locale that isn't English or French (`releasedLanguages`), whoever asks: "The box comes in English and French for now." Test: `language_test.go` |
 | `zoomriya-id`, `backend/app/routes/auth.py` | A member's own language: English or French (`LANGUAGES`), the others refused; Myira already answers in French for `fr`. Test: `test_account.py` |
 | `scripts/i18n.py` | Unchanged: all six translations still built |
+
+Since 18 December 2026 the languages are in one list, `languages.json` (name,
+plural forms, offered or not), read by the page, `box-desktopd`, the agent and
+the installer. No language's rule is in the code:
+
+| Adding a language | Step |
+| --- | --- |
+| 1. List it | One line in `packages/box-desktop/src/languages.json`, `"offered": false` (German, Spanish, Tamil, Japanese and Simplified Chinese are there) |
+| 2. Make its files | `scripts/i18n.py start de` |
+| 3. Translate | The empty `msgstr` in `packages/*/po/de.po` |
+| 4. Offer it | `scripts/i18n.py offer de`; refused while any text lacks a translation |
+
+`scripts/i18n.py hide de` takes it off the menus. ZOOMRIYA ID has its own list
+of the languages a member may choose (`LANGUAGES` in `auth.py`), and the tests
+that name English and French change with it.
 
 ## 6. How it works
 
@@ -645,7 +660,7 @@ needs the setup code from the sticker.
 | BD-2 | Family Hub's own Update button | (a) keep a short Update / Restore on Family Hub's box card, (b) only the box's health there, with updates on the box's screen | Decided and built (16 December 2026): (b). Family Hub has no Update or Restore for the box or the apps; its System Status has "Updates and apps: In Box Desktop", a link to Box Desktop (the box's name at 7443, or the laptop app's address) |
 | BD-3 | Notifications reaching an admin's phone | (a) Family Hub's notifications show the important ones, (b) Box Desktop only | Decided and built (16 December 2026): (a). After each watch the agent writes the box's problems now to `/run/zoomriya/box-notices.json` (0644): the last month's warnings and errors that a later message of the same kind hasn't answered, at most 10, its own words, never family content. The apps' box service reads the file (the apps never ask the agent) and adds them to its admin-only status; Family Hub shows them first in an admin's notifications, linking to Box Desktop, and among System Status's problems |
 | BD-4 | Where each admin's settings live | (a) Box Desktop's state folder on `@`, which an OS restore takes back to the restore point's, (b) under `/data`, which a restore doesn't touch ([Design §3](design.md#3-the-disk), OS-10) | Decided (b): `/data/zoomriya/admin` |
-| BD-5 | Bringing a backup back | Storage Manager › Backups › Bring a backup back, after the apps are installed, through the agent ([design §6.10](design.md#610-backups)): everything or chosen apps, the backup key and the password again; the accounts come back as they were | Built 2026-11-22 |
+| BD-5 | Restoring a backup | Storage Manager › Backups › Restore backup, after the apps are installed, through the agent ([design §6.10](design.md#610-backups)): everything or chosen apps, the backup key and the password again; the accounts come back as they were | Built 2026-11-22 |
 | BD-6 | A UPS | Plug a USB UPS into the box; its battery and time left in Box health; shut down cleanly when it runs low (Debian's NUT); a notification on mains power lost and back | Open |
 | BD-7 | Problems reaching an admin away from the screen | A failing drive or a failed backup today shows on the box's screen and in Family Hub's box card: (a) a push to each admin's phone through Family Hub (with BD-3), (b) email as well | Open |
 | BD-8 | Shared folders for the family's computers (SMB) | Laptops' own backups (Time Machine, File History) and a shared folder; against "Photos and Vault keep the files" (§9), so a product decision first | Open |
@@ -656,7 +671,7 @@ needs the setup code from the sticker.
 | BD-13 | Screenshots for support | Save the screen to a USB stick, or add it to a diagnostics bundle | Open |
 | BD-14 | The web window's address bar (§3) | (a) links only, (b) also an address to type | Dropped (16 November 2026): no web window; a link off the box shows a QR code |
 | BD-16 | Files from the computer | In a browser on a computer, choose a picture, an app (`.zapp`) or an SSH key from that computer, as well as from a USB stick in the box | Open |
-| BD-17 | Myira's model on a new box ([§4](#myira)) | (a) the first setup offers it, (b) the first time the panel is opened, (c) in the OS image (4.4 GB more to download and flash) | Decided and built (14 November 2026): (b), with a USB stick as well |
+| BD-17 | Myira's model on a new box ([§4](#myira)) | (a) the first setup offers it, (b) the first time the panel is opened, (c) in the OS image (4.4 GB more to download and flash) | Decided and built (14 November 2026): (b), with a USB stick as well. Changed 18 December 2026: (c) for the factory image, (b) for any other |
 | BD-18 | An emergency in the OS's own Myira ([§4](#myira)) | Someone types they're hurt or in danger into the box-only Myira: (a) the fixed reply as for any other question, (b) a fixed line of its own with the emergency number of where the family lives | Decided and built (14 November 2026): (b) |
 | BD-15 | The web window's blocklist (§3) | A tracker and ad list turned into WebKit's content-blocker rules | Dropped (16 November 2026) with the web window |
 

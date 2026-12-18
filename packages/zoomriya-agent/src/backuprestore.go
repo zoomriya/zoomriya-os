@@ -1,4 +1,4 @@
-// Bringing a backup back (design §6.10, Box Desktop: Storage Manager ›
+// Restoring a backup (design §6.10, Box Desktop: Storage Manager ›
 // Backups › Bring a backup back), once the apps are installed: never in the
 // first setup.
 //
@@ -159,21 +159,21 @@ func (a *Agent) restoreStart(req Request) (Response, error) {
 		case !ok:
 			return nil, refuse("That backup has no %s.", id)
 		case p.State == "not-installed":
-			return nil, refuse("Install %s from App Center first, then bring its backup back.", p.Name)
+			return nil, refuse("Install %s from App Center first, then restore its backup.", p.Name)
 		case p.State == "update-first":
 			return nil, refuse("The backup of %s is from version %s: update it to that version or newer first.", p.Name, p.Version)
 		}
 	}
 	if len(include) == 0 {
-		return nil, refuse("There's nothing in that backup to bring back yet: install its apps first.")
+		return nil, refuse("There's nothing in that backup to restore yet: install its apps first.")
 	}
 	if !contains(include, idPart) && !check["same_box"].(bool) {
-		return nil, refuse("Bring the accounts (ZOOMRIYA ID) back too: this box's accounts aren't the ones in the backup.")
+		return nil, refuse("Restore the accounts (ZOOMRIYA ID) too: this box's accounts aren't the ones in the backup.")
 	}
 	order.Include = include
 	if req.Username != nil || req.Password != nil {
 		if !contains(include, idPart) {
-			return nil, refuse("A new password comes with bringing the accounts back.")
+			return nil, refuse("A new password comes with restoring the accounts.")
 		}
 		order.Username, order.Password = strings.TrimSpace(deref(req.Username)), deref(req.Password)
 		known := false
@@ -203,7 +203,7 @@ func (a *Agent) restoreStart(req Request) (Response, error) {
 	a.writeBackupJob(BackupJob{Action: "restore", Step: "Starting", By: req.By, From: set.Date,
 		Started: a.now().UTC().Format(time.RFC3339), Problems: []string{}})
 	if _, err := a.Run("systemd-run", "--quiet", "--collect", "--unit="+restoreUnit, "--property=Type=oneshot",
-		"--description=Bring a ZOOMRIYA backup back", "--", agentPath, "backup-job", "restore"); err != nil {
+		"--description=Restore a ZOOMRIYA backup", "--", agentPath, "backup-job", "restore"); err != nil {
 		_ = os.Remove(a.path(restoreSecrets))
 		_ = os.Remove(a.path(backupJobFile))
 		return nil, err
@@ -229,13 +229,13 @@ func (a *Agent) runRestore() error {
 			job.Error = err.Error()
 			var r errRequest
 			if !errors.As(err, &r) {
-				job.Error = "The backup wasn't brought back: " + err.Error()
+				job.Error = "The backup wasn't restored: " + err.Error()
 			}
 			a.notify("backup", "error", job.Error)
 		}
 		a.writeBackupJob(job)
 		NewJournal().Record(AuditEntry{Op: "backup-restore", By: job.By, Detail: job.From,
-			Result: map[bool]string{true: "brought back", false: "failed"}[job.OK]})
+			Result: map[bool]string{true: "restored", false: "failed"}[job.OK]})
 		return err
 	}
 	step("Starting")
@@ -243,7 +243,7 @@ func (a *Agent) runRestore() error {
 	_ = os.Remove(a.path(restoreSecrets))
 	var order restoreOrder
 	if err != nil || json.Unmarshal(data, &order) != nil {
-		return finish(refuse("The restore was asked for, but what to bring back was lost. Try again."))
+		return finish(refuse("The restore was asked for, but what to restore was lost. Try again."))
 	}
 	key, err := parseBackupKey(order.Key)
 	if err != nil {
@@ -273,10 +273,10 @@ func (a *Agent) runRestore() error {
 			}
 		}
 		for _, p := range ordered {
-			step("Bringing back " + p.Name)
+			step("Restoring " + p.Name)
 			if err := a.restorePart(p, root, filepath.Join(root, backupSets, set.Name), key); err != nil {
 				if p.ID == idPart {
-					return refuse("The accounts couldn't be brought back (%s), so nothing else was.", err.Error())
+					return refuse("The accounts couldn't be restored (%s), so nothing else was.", err.Error())
 				}
 				job.Problems = append(job.Problems, fmt.Sprintf("%s: %s", p.Name, err.Error()))
 				continue
@@ -463,7 +463,7 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 			owner = ownerOf(a.path(boxKeysDir))
 		}
 		if err := writeFileAtomic(path, data, 0o400); err != nil {
-			return refuse("its box key couldn't be put back")
+			return refuse("its box key couldn't be restored")
 		}
 		_ = os.Chown(path, owner[0], owner[1])
 	}
@@ -493,7 +493,7 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 	}
 	started = true
 	if err := a.startPart(p.ID, release); err != nil {
-		return refuse("it was brought back but didn't start again")
+		return refuse("it was restored but didn't start again")
 	}
 	return nil
 }
@@ -538,7 +538,7 @@ func (a *Agent) restoreDatabase(db, dump string) error {
 		{"pg_restore", "--no-owner", "--role=" + owner, "--exit-on-error", "--single-transaction", "-d", db, dump},
 	} {
 		if _, err := a.Run("runuser", append([]string{"-u", "postgres", "--"}, args...)...); err != nil {
-			return refuse("its database %s couldn't be brought back", db)
+			return refuse("its database %s couldn't be restored", db)
 		}
 	}
 	return nil

@@ -13,7 +13,7 @@ import { ACCENTS, DEFAULT_ACCENT } from './words';
 
 /** The tools, in the menu's order: name, and the window's first size. */
 export const TOOLS: Record<string, [string, number, number]> = {
-	control: [N_('Control Panel'), 780, 900],
+	control: [N_('Control Panel'), 820, 900],
 	storage: [N_('Storage Manager'), 780, 560],
 	apps: [N_('App Center'), 800, 600],
 	resources: [N_('Resource Monitor'), 720, 480],
@@ -219,6 +219,8 @@ class Desk {
 	hasSound = $state(false);
 	/** Where the apps' pages are, when not the box's own address (the preview). */
 	appBase = $state('');
+	/** Pages Myira changed something on, counted: an open one reads its values again. */
+	changed = $state<Record<string, number>>({});
 	/** Words for Log Center's system log to search, from the menu's search. */
 	logSearch = $state('');
 	/** The desktop below the top bar (window.innerWidth, minus the bars). */
@@ -802,11 +804,14 @@ class Desk {
 		this.savePrefs();
 	}
 
-	/** Where an app is: the box's address and the app's route, as a phone opens it. */
+	/** Where an app is: the app's route at the address this page was opened by
+	 * (the box's name or its IP address). Never the box's name for a page
+	 * opened by IP address: the page may only frame its own address
+	 * (box-desktopd's frame-src), and the window would stay white. */
 	appAddress(id: string): string {
 		const route = this.apps[id]?.route === '/' ? '' : `${id}/`;
 		if (this.appBase) return `${this.appBase}${route}`;
-		return `https://${this.boxName || location.hostname}/${route}`;
+		return `https://${location.hostname}/${route}`;
 	}
 
 	// --- the widgets, the bell and the pill --------------------------------------

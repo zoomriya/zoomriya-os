@@ -133,9 +133,9 @@
 				</Row>
 			{/each}
 			<Row icon="disk" title={_('Add from a USB stick')} sub={_('Put the .pub file in zoomriya/ssh on the stick.')}>
-				{#snippet ends()}<button onclick={() => desk.sheet(KeysFromUsb, { done: changed })}>{_('Look on USB stick')}</button>{/snippet}
+				{#snippet ends()}<button onclick={() => desk.sheet(KeysFromUsb, { done: changed })}>{_('Search USB stick')}</button>{/snippet}
 			</Row>
-			<Row icon="keyboard" title={_('Paste a key')} sub={_("From the computer you'll use.")}>
+			<Row icon="keyboard" title={_('Paste a key')} sub={_("From the computer you will use.")}>
 				{#snippet ends()}<button onclick={() => desk.sheet(PasteKey, { done: changed })}>{_('Paste a key')}</button>{/snippet}
 			</Row>
 		</Group>
@@ -149,12 +149,6 @@
 				{#if access.host_key}<Row icon="shield" title={_("The box's key")} sub={access.host_key + '\n' + _('Check it the first time you connect.')} />{/if}
 			</Group>
 		{/if}
-		<Group title={_('Good to know')} icon="alert">
-			<Row icon="maintenance" title={_('Changes by hand are yours')} sub={_('Updates and restores may undo them.')} />
-			<Row icon="router" title={_('Home network only')} sub={_('Never from the internet or ZOOMRIYA Connect.')} />
-			<Row icon="terminal" title={_('Terminal: at the box only')} sub={_('Its password never works over the network.')} />
-			<Row icon="reset" title={_('Reset removes the keys')} sub={_('Resetting the box turns both off and removes the keys.')} />
-		</Group>
 	{/if}
 	{#if problem}<p class="error">{problem}</p>{/if}
 </div>

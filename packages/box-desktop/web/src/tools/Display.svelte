@@ -5,7 +5,7 @@
 	import { onDestroy } from 'svelte';
 	import { ask, get, post } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, unit } from '../lib/i18n.svelte';
 	import { ORIENTATIONS, SCALES } from '../lib/words';
 	import Dropdown from '../components/Dropdown.svelte';
 	import Group from '../components/Group.svelte';
@@ -28,7 +28,7 @@
 	let timer: ReturnType<typeof setInterval> | null = null;
 	let left = 0;
 
-	const minutes = (n: number) => (n === 0 ? _('Never') : n === 1 ? _('1 minute') : fill(_('{n} minutes'), { n }));
+	const minutes = (n: number) => (n === 0 ? _('Never') : unit(n, 'minute'));
 
 	function ratio(w: number, h: number): string {
 		for (const [name, [a, b]] of Object.entries({ '16:9': [16, 9], '16:10': [16, 10], '4:3': [4, 3], '21:9': [64, 27], '5:4': [5, 4], '3:2': [3, 2] }))
@@ -83,11 +83,11 @@
 	function askToKeep(o: Output): void {
 		if (timer) clearInterval(timer);
 		left = KEEP_SECONDS;
-		question = fill(_('Keep these settings? Reverting in {n} s.'), { n: KEEP_SECONDS });
+		question = _n(KEEP_SECONDS, 'Keep these settings? The previous settings return in {n} second.', 'Keep these settings? The previous settings return in {n} seconds.');
 		timer = setInterval(() => {
 			left -= 1;
 			if (left <= 0) void goBack();
-			else question = fill(_('Keep these settings? Reverting in {n} s.'), { n: left });
+			else question = _n(left, 'Keep these settings? The previous settings return in {n} second.', 'Keep these settings? The previous settings return in {n} seconds.');
 		}, 1000);
 	}
 
@@ -127,7 +127,7 @@
 
 <div class="settings">
 	<Group title={_("When no one is using it")} icon="lock-screen" note={_('For everyone at this screen. The box keeps running.')}>
-		{#each [['lock_after', _('Lock the screen after'), _("An admin's password brings the desktop back."), LOCK_AFTER, 'lock-screen'],
+		{#each [['lock_after', _('Lock the screen after'), _("An admin's password unlocks it."), LOCK_AFTER, 'lock-screen'],
 			['screen_off_after', _('Turn the screen off after'), _('A key, the mouse or a touch turns it on.'), SCREEN_OFF_AFTER, 'monitor']] as [key, title, words, choices, icon] (key)}
 			<Row big icon={icon as string} title={title as string} sub={words as string}>
 				{#snippet ends()}
@@ -148,7 +148,7 @@
 		<div class="keep-bar">
 			<p>{question}</p>
 			<button onclick={goBack}>{_('Go back')}</button>
-			<button class="primary" onclick={kept}>{_('Keep')}</button>
+			<button class="primary" onclick={kept}>{_('Keep settings')}</button>
 		</div>
 	{/if}
 	{#each outputs as o (o.name)}

@@ -10,7 +10,7 @@
 		const page = window.open('', '_blank', 'width=640,height=480');
 		if (!page) return;
 		const title = _('ZOOMRIYA backup key');
-		const words = _('Keep it with your papers, away from the backup drive. A new box needs it to bring everything back.');
+		const words = _('Keep it with your documents, away from the backup drive. A new box needs it to restore everything.');
 		page.document.title = title;
 		const body = page.document.body;
 		body.style.fontFamily = 'sans-serif';
@@ -36,6 +36,6 @@
 	<p class="mono" style:font-size="26px" style:text-align="center" style:margin="24px 0" style:user-select="all">{key}</p>
 	<div class="row-end">
 		<button onclick={print}>{_('Print')}</button>
-		<button class="primary" onclick={close}>{_("I've kept it")}</button>
+		<button class="primary" onclick={close}>{_("Done")}</button>
 	</div>
 </Sheet>

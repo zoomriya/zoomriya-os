@@ -34,8 +34,8 @@ export function passwordProblem(first: string, again: string): string {
 }
 
 export function detailsProblem(name: string, username: string, child: boolean, guardians: number[]): string {
-	if (!name.trim()) return _('Type their name.');
-	if (!username.trim() || /\s/.test(username.trim())) return _('Type a username with no spaces.');
+	if (!name.trim()) return _('Enter their name.');
+	if (!username.trim() || /\s/.test(username.trim())) return _('Enter a username with no spaces.');
 	if (child && !guardians.length) return _('Choose a parent or guardian.');
 	return '';
 }

@@ -9,6 +9,7 @@
 	import { day } from '../lib/format';
 	import { _, fill } from '../lib/i18n.svelte';
 	import { APP_HEALTH } from '../lib/words';
+	import AppTile from '../components/AppTile.svelte';
 	import Group from '../components/Group.svelte';
 	import Icon from '../components/Icon.svelte';
 	import Row from '../components/Row.svelte';
@@ -44,8 +45,8 @@
 
 	function restore(app: Answer): void {
 		desk.confirm({
-			title: fill(_('Go back to {app} {version}?'), { app: app.name ?? '', version: app.previous ?? '' }),
-			text: fill(_('{app} restarts on the version before.'), { app: app.name ?? '' }),
+			title: fill(_('Restore {app} {version}?'), { app: app.name ?? '', version: app.previous ?? '' }),
+			text: fill(_('{app} restarts with the earlier version.'), { app: app.name ?? '' }),
 			button: _('Restore'), action: (password) => ask('apps', { action: 'restore', name: app.id }, password), done: load
 		});
 	}
@@ -73,9 +74,10 @@
 		<Group title={_('Installed apps')} icon="app">
 			{#each answer.apps ?? [] as app (app.id)}
 				{@const [words, role] = health(app.health ?? '')}
-				{@const about = [app.version ? fill(_('Version {version}'), { version: app.version }) : '', app.installed ? fill(_('Installed {date}'), { date: day(app.installed) }) : '', app.by_hand ? _('Installed by hand') : ''].filter(Boolean).join(' · ')}
-				<Row big icon="app" role="accent" title={app.name ?? ''}
-					sub={about}>
+				{@const about = [app.version ? fill(_('Version {version}'), { version: app.version }) : '', app.installed ? fill(_('Installed {date}'), { date: day(app.installed) }) : '', app.by_hand ? _('Installed manually') : ''].filter(Boolean).join(' · ')}
+				<Row title={app.name ?? ''} sub={about}>
+					<!-- Its own icon, as on the launcher. -->
+					{#snippet lead()}<AppTile id={app.id} name={app.name ?? ''} size={28} />{/snippet}
 					{#snippet beside()}<span class="badge {role === 'ok' ? 'healthy' : 'warning'}">{_(words)}</span>{/snippet}
 					{#snippet ends()}
 						<!-- In a window of its own, on this desktop, signed in. -->

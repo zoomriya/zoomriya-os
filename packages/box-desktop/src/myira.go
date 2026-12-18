@@ -253,6 +253,14 @@ func (s *Server) myiraTool(w http.ResponseWriter, r *http.Request, _ Listener, s
 		writeProblem(w, problem(http.StatusBadRequest, "bad_request"))
 		return
 	}
+	// The guide is searched by the question itself, with Myira's words for it.
+	if b.Name == "guide" {
+		about, _ := b.Arguments["about"].(string)
+		b.Arguments = map[string]any{"about": strings.TrimSpace(about + " " + b.Question)}
+	}
+	if b.Name == "open_page" {
+		b.Arguments = map[string]any{"page": textArg(b.Arguments, "page"), "question": b.Question}
+	}
 	login := se.Login()
 	byTheApp := b.ConversationID != nil && b.QuestionID != nil && s.whoAnswers(r.Context(), login) == byApp
 	// Only reading tools go along, never past mostSteps in all.
@@ -287,7 +295,12 @@ func (s *Server) myiraTool(w http.ResponseWriter, r *http.Request, _ Listener, s
 		for _, other := range steps[1:] {
 			events = append(events, stepEvent(other))
 		}
+		said := ""
+		if len(earlier) == 0 && !moreAsked.MatchString(b.Question) {
+			said = doneWords(step, b.Lang)
+		}
 		s.passOn(w, r, login, "/ask/tool", map[string]any{
+			"said":            said,
 			"conversation_id": *b.ConversationID, "question_id": *b.QuestionID,
 			"app": step.App, "name": step.Name, "title": step.Title, "result": step.Result,
 			"is_error": step.IsError, "declined": step.Declined, "lang": b.Lang,
@@ -438,6 +451,11 @@ func orNone(steps []Step) []Step {
 // stepEvent: what came of a tool, for the page to send back as "earlier"
 // when Myira picks another one for the same request.
 func stepEvent(step Step) map[string]any {
-	return map[string]any{"type": "step", "app": step.App, "name": step.Name, "title": step.Title,
+	event := map[string]any{"type": "step", "app": step.App, "name": step.Name, "title": step.Title,
 		"arguments": orEmpty(step.Arguments), "result": step.Result, "is_error": step.IsError, "declined": step.Declined}
+	// Where that is on the screen, for the button under her answer.
+	if tool, section, found := strings.Cut(toolPages[step.Name], "/"); found {
+		event["page"] = map[string]any{"tool": tool, "section": section}
+	}
+	return event
 }

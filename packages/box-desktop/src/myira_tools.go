@@ -40,6 +40,11 @@ const toolApp = "box"
 
 var noArgs = map[string]any{"type": "object", "properties": map[string]any{}}
 
+// searchArg: a log's optional search.
+var searchArg = map[string]any{"type": "string", "description": "One word to look for, only when the question names something (an app, a person)"}
+
+var searchOnly = map[string]any{"type": "object", "properties": map[string]any{"search": searchArg}}
+
 var hourPattern = regexp.MustCompile(`^([01][0-9]|2[0-3]):[0-5][0-9]$`)
 
 // agentTool: a tool that is one agent request, with fixed fields.
@@ -83,13 +88,47 @@ var boxTools = []boxTool{
 		agentTool("restore-point-list", nil)},
 	{ToolOffer{toolApp, "network", "Network", "The box's network: its address, cable or Wi-Fi, the router and DNS.", noArgs, false},
 		agentTool("network", nil)},
-	{ToolOffer{toolApp, "resources", "Resource Monitor", "What is using the box now: processor, memory, disk and each app.", noArgs, false},
+	{ToolOffer{toolApp, "resources", "Resource Monitor", "What is using the box now: processor, memory, disk, network, temperatures, fans and each app.", noArgs, false},
 		agentTool("resources", nil)},
 	{ToolOffer{toolApp, "maintenance_hour", "Maintenance hour", "The hour the box restarts by itself when an update or a restore waits for it.", noArgs, false},
 		agentTool("maintenance-hour", nil)},
 	{ToolOffer{toolApp, "sound", "Sound", "The box's speakers and microphone, and their volume.", noArgs, false},
 		func(s *Server, _ string, _ map[string]any) (any, error) {
 			return map[string]any{"output": s.Hardware.Devices(true), "input": s.Hardware.Devices(false)}, nil
+		}},
+
+	{ToolOffer{toolApp, "guide", "Box Desktop's guide", "How to do something on the box, where a setting or page is, and what Control Panel, Storage Manager, App Center, Resource Monitor, Log Center and Support Center are for. For any question that starts with how, where or what is.",
+		map[string]any{"type": "object", "properties": map[string]any{
+			"about": map[string]any{"type": "string", "description": "What to look up, in a few English words (pair a phone)"}}}, false},
+		func(_ *Server, _ string, args map[string]any) (any, error) {
+			about, _ := args["about"].(string)
+			return guideFor(about), nil
+		}},
+	{ToolOffer{toolApp, "apps", "App Center", "The apps installed on the box: each one's version, when it was installed and whether it is running.", noArgs, false},
+		agentTool("apps", nil)},
+	{ToolOffer{toolApp, "box_events", "Box events", "Log Center's box events: what happened on the box lately, newest first.", searchOnly, false}, logTool("events")},
+	{ToolOffer{toolApp, "admin_actions", "Admin actions", "Log Center's admin actions: who changed which setting, and when.", searchOnly, false}, logTool("audit")},
+	{ToolOffer{toolApp, "sign_ins", "Sign-ins", "Log Center's sign-ins to Box Desktop: who signed in, when and from where, and refused tries.", searchOnly, false}, logTool("signins")},
+	{ToolOffer{toolApp, "system_log", "System log", "Log Center's system log: errors and warnings from the box's programs, to find out what went wrong.",
+		map[string]any{"type": "object", "properties": map[string]any{"search": searchArg,
+			"level": map[string]any{"type": "string", "enum": []string{"errors", "warnings", "everything"}, "description": "errors, unless the question asks for more"}}}, false},
+		logTool("system")},
+	{ToolOffer{toolApp, "notifications", "Notifications", "The box's notifications of the last month: drives, updates, restarts, backups, sign-ins.", noArgs, false}, notificationsTool},
+	{ToolOffer{toolApp, "remote_access", "Devices and remote access", "Whether remote access is on, how the box is reached away from home, and the phones and laptops paired with it and connected now.", noArgs, false}, remoteTool},
+	{ToolOffer{toolApp, "internet_access", "Internet access", "What may leave the box for the internet, by app, what was blocked lately, and whether the apps or everything are offline.", noArgs, false},
+		agentTool("internet", nil)},
+	{ToolOffer{toolApp, "advanced_access", "Advanced access", "Whether SSH and the terminal on the box's screen are on, and the SSH keys that may sign in.", noArgs, false},
+		agentTool("advanced-access", nil)},
+	{ToolOffer{toolApp, "region_and_time", "Region and time", "The box's language, region, town and time zone, and whether its clock is right.", noArgs, false},
+		func(s *Server, by string, _ map[string]any) (any, error) {
+			answer, err := s.askAgent(by, "setup-status", nil)
+			if err != nil {
+				return nil, err
+			}
+			got, _ := answer.(map[string]any)
+			town, _ := got["town"].(map[string]any)
+			return map[string]any{"language": got["language"], "region": got["region"], "province": got["subdivision"],
+				"town": town["name"], "time_zone": got["zone"], "clock_in_sync": got["clock_synced"]}, nil
 		}},
 
 	{ToolOffer{toolApp, "set_maintenance_hour", "Change the maintenance hour", "Move the hour the box restarts by itself for updates.",
@@ -156,6 +195,9 @@ func (s *Server) RunTool(by, app, name, lang string, args map[string]any) (strin
 	answer, err := tool.run(s, by, args)
 	if err != nil {
 		return err.Error(), true
+	}
+	if hasTime(answer) {
+		answer = localTimes(answer, s.boxZone(by))
 	}
 	raw, _ := json.Marshal(readable(answer, "", lang))
 	if len(raw) > mostResult {

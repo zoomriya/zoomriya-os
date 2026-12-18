@@ -18,6 +18,11 @@
 # as root, then deletes the folder. Also a factory image
 # (zoomriya-os-factory.raw); may be given with --factory-apps.
 #
+# Either one also puts Myira's model in the data volume, /data/models/llms
+# (scripts/factory-model.sh: from this computer, else downloaded; each file
+# checked by SHA-256), so a box we ship answers without a download. The other
+# AI models are the apps' and come with them.
+#
 # --test: a prototype's test image, build/image/zoomriya-os-test.raw
 # (docs/model-faster.md §8.3, docs/real-box-test.md): zoomriya-bench, btop,
 # Ctrl+Alt+T for the terminal window as tester, grim (screenshots of the
@@ -73,13 +78,28 @@ factory_stage() {
 CopyFiles=/data/zoomriya-factory-bundle:/@data/zoomriya-factory-bundle
 ExcludeFilesTarget=/@/data/zoomriya-factory-bundle/
 CONF
-        # The system partition is at least 8 GB and doesn't grow to fit what
-        # is copied in: room for the bundle too, and 2 GB to spare.
-        gib=$(( ($(du -sk "$bundle" | cut -f1) + 1048575) / 1048576 + 10 ))
-        echo "SizeMinBytes=${gib}G" >>"$stage/repart/20-system.conf"
-        echo "build-image: the factory bundle from $bundle ($(du -sh "$bundle" | cut -f1)); system partition ${gib}G" >&2
+        echo "build-image: the factory bundle from $bundle ($(du -sh "$bundle" | cut -f1))" >&2
     fi
-    [ -n "$factory" ] || return 0
+    [ -z "$factory" ] || factory_packages
+    # Myira's model, where the box's model service looks for it.
+    "$root/scripts/factory-model.sh" "$root/build/models/factory"
+    mkdir -p "$stage/tree/data/models/llms"
+    for file in "$root/build/models/factory/"*.gguf; do
+        ln "$file" "$stage/tree/data/models/llms/" 2>/dev/null ||
+            cp "$file" "$stage/tree/data/models/llms/"
+    done
+    cat >>"$stage/repart/20-system.conf" <<'CONF'
+# Myira's model (scripts/factory-model.sh): into @data.
+CopyFiles=/data/models/llms:/@data/models/llms
+ExcludeFilesTarget=/@/data/models/
+CONF
+    # The system partition is at least 8 GB and doesn't grow to fit what is
+    # copied in: room for all of the above too, and 2 GB to spare.
+    gib=$(( ($(du -sk "$stage/tree/data" | cut -f1) + 1048575) / 1048576 + 10 ))
+    echo "SizeMinBytes=${gib}G" >>"$stage/repart/20-system.conf"
+    echo "build-image: $(du -sh "$stage/tree/data" | cut -f1) for the data volume; system partition ${gib}G" >&2
+}
+factory_packages() {
     mkdir -p "$stage/tree/data/zoomriya-factory"
     keys="$root/packages/zoomriya-base/usr/share/zoomriya-base/app-keys"
     found=0

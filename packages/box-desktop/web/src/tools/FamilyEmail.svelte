@@ -32,16 +32,16 @@
 
 	async function save(): Promise<void> {
 		if (!isAddress(address)) {
-			problem = _("That doesn't look like an email address.");
+			problem = _("Enter a valid email address.");
 			return;
 		}
 		if (!current.set && !password) {
-			problem = _("Type the email account's password.");
+			problem = _("Enter the email account's password.");
 			return;
 		}
 		if (!host.trim() || !Number(port)) {
 			more = true;
-			problem = _('Type the server and port your email provider gives.');
+			problem = _('Enter the server and port your email provider gives.');
 			return;
 		}
 		busy = true;

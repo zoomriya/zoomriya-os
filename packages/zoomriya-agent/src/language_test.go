@@ -52,7 +52,7 @@ func TestLanguage(t *testing.T) {
 	box.ran = nil
 	for _, hidden := range []string{"ta_LK", "de_DE.UTF-8", "zh_CN.UTF-8", "es_ES.UTF-8", "ja_JP.UTF-8"} {
 		_, err := agent.Handle(Request{Op: "language-set", Locale: str(hidden)})
-		if err == nil || !strings.Contains(err.Error(), "English and French") {
+		if err == nil || !strings.Contains(err.Error(), "in that language yet") {
 			t.Errorf("%s: %v", hidden, err)
 		}
 	}

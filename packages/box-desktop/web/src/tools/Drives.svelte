@@ -2,7 +2,7 @@
 	// Storage Manager › Drives (tools.py's storage_drives): each drive's health, size, place, heat and age.
 	import { ask, type Answer } from '../lib/api';
 	import { size } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, unit } from '../lib/i18n.svelte';
 	import { DRIVE_HEALTH } from '../lib/words';
 
 	let { shown = true }: { shown?: boolean } = $props();
@@ -11,9 +11,9 @@
 	ask('disk-health').then((h) => (drives = h.drives ?? [])).catch((e) => (problem = e.message));
 
 	function rows(drive: Answer): [string, string][] {
-		const listed: [string, string][] = [[_('Size'), size(drive.size_bytes ?? 0)], [_('Place'), drive.system ? _("The box's own") : drive.name ?? '']];
+		const listed: [string, string][] = [[_('Size'), size(drive.size_bytes ?? 0)], [_('Location'), drive.system ? _("The box's own") : drive.name ?? '']];
 		if (drive.temperature_c != null) listed.push([_('Temperature'), `${drive.temperature_c} °C`]);
-		if (drive.power_on_hours != null) listed.push([_('In use for'), fill(_('{n} days'), { n: Math.floor(drive.power_on_hours / 24) })]);
+		if (drive.power_on_hours != null) listed.push([_('In use for'), unit(Math.floor(drive.power_on_hours / 24), 'day')]);
 		return listed;
 	}
 </script>

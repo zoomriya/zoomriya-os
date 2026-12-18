@@ -5,7 +5,7 @@
 	// (connect.go); no ZOOMRIYA server is involved.
 	import { onDestroy } from 'svelte';
 	import { day } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import Group from '../components/Group.svelte';
 	import Row from '../components/Row.svelte';
 	import StatusTile from '../components/StatusTile.svelte';
@@ -71,7 +71,7 @@
 			case 'ipv6': return _("In the router's settings, often under Internet or WAN.");
 			case 'ipv6-firewall': return fill(_('Allow incoming UDP port {port} to this box.'), { port });
 			case 'upnp': return _('The box then opens its own port.');
-			case 'bridge': return _('You have two routers in a row. Bridge mode lets yours open a port.');
+			case 'bridge': return _('You have two routers. Bridge mode lets yours open a port.');
 			case 'provider': return _('Your home shares its internet address with other homes. Send your provider this message:');
 		}
 	}
@@ -126,11 +126,11 @@
 			<Group title={_('How the box is reached')} icon="router">
 				<Row icon="router" title={_('Port on the router')}
 					sub={s.reach.port_mapped
-						? (s.reach.double_nat ? _('Opened, but on the inner of two routers') : _('Opened by the router'))
+						? (s.reach.double_nat ? _('Opened, but only on the second router') : _('Opened by the router'))
 						: _('Not opened')} />
 				<Row icon="router" title={_('IPv6')}
 					sub={s.reach.ipv6.length ? _('The box has its own IPv6 address') : _('Not available')} />
-				<Row icon="connect" title={_('When nothing direct works')}
+				<Row icon="connect" title={_('Without a direct connection')}
 					sub={s.tor ? _('Ready: phones and laptops still reach the box') : _('Starting')} />
 				{#if s.reach.published_at}
 					<Row icon="clock" title={_('Address last shared with your devices')} sub={day(iso(s.reach.published_at), true)} />
@@ -138,7 +138,7 @@
 			</Group>
 
 			<Group title={_('Your own name')} icon="globe"
-				note={_('Optional: your own domain gives a real padlock and a name for guests.')}>
+				note={_('Optional: your own domain removes the browser warning and gives guests a name to open.')}>
 				{#if own?.domain}
 					<Row icon="globe" title={own.home ?? ''}
 						sub={own.records.length ? own.records.join(', ') : _('No address that reaches the box yet')}>
@@ -146,7 +146,7 @@
 					</Row>
 					<Row icon="lock" title={_('Certificate')}
 						sub={own.certificate_days !== null
-							? fill(_('Valid for {n} more days; renewed by itself'), { n: own.certificate_days })
+							? _n(own.certificate_days, 'Valid for {n} more day; renews automatically', 'Valid for {n} more days; renews automatically')
 							: _('Being requested')} />
 					{#if own.caa}
 						<Row icon="shield" title={_('Recommended: limit certificates to this box')}

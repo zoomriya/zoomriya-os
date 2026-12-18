@@ -34,20 +34,12 @@ const (
 	sayUnavailable = "unavailable" // "Myira can't answer right now. Try again in a moment."
 	sayDeclined    = "declined"    // "Nothing was changed."
 	// "That asks for your password again, so it's done in {tool} itself." (with open)
-	sayPassword = "needs_password"
 	// "If someone is hurt or in danger, call {number} now." (with number), or
 	// without one: "…call your local emergency number now."
 	sayEmergency = "emergency"
+	// "I currently support only English and French…"
+	sayLanguage = "language"
 )
-
-// passwordPlaces: what asks for the password again (§7), never done by
-// Myira: she opens the place where it's done.
-var passwordPlaces = []struct{ What, Tool, Section string }{
-	{"Erase everything, reset the system, or restore the OS to an earlier restore point", "control", "restore"},
-	{"Restart or shut down the box", "control", "restarts"},
-	{"Turn on advanced access (SSH), add an SSH key, or turn on the console on the box's screen", "control", "access"},
-	{"Make someone an admin or not, or turn an account off or on", "control", "people"},
-}
 
 // ---- someone hurt or in danger (BD-18, decided 14 November 2026: a fixed line
 // with the emergency number of where the family lives, before anything else) ----
@@ -117,21 +109,8 @@ func (m osMyira) modelRequest(ctx context.Context, login *Login, path string, bo
 
 func pickPrompt(help []HelpTopic) string {
 	var b strings.Builder
-	b.WriteString("You choose how Box Desktop's help answers an admin's question about their ZOOMRIYA Box, " +
-		"a home server. Reply with JSON only: {\"pick\": ..., \"arguments\": {...}}.\n\n" +
-		"Pick a help topic (\"help:N\") when the question asks how to do something or what to do about a problem it covers. " +
-		"Pick a tool (\"box.NAME\") when the question asks about the box's state now, or asks to change something a tool changes; " +
-		"fill in its arguments. Pick \"open:N\" when the question asks to do something listed under \"Asks for the password\". " +
-		"Pick \"other\" when the question isn't about the box (general knowledge, the family's photos, " +
-		"files or chats, anything else), or nothing here fits.\n\nHelp topics:\n")
-	for i, topic := range help {
-		fmt.Fprintf(&b, "- help:%d: %s. %s\n", i, topic.Title, topic.Text)
-	}
-	b.WriteString("\nAsks for the password (never a tool):\n")
-	for i, place := range passwordPlaces {
-		fmt.Fprintf(&b, "- open:%d: %s\n", i, place.What)
-	}
-	b.WriteString("\nTools:\n")
+	b.WriteString("You are Myira, helping an admin at their ZOOMRIYA Box, the family's home server, in Box Desktop. " +
+		"You pick what answers the question or does what is asked. Reply with JSON only: {\"pick\": ..., \"arguments\": {...}}.\n\nTools:\n")
 	for _, tool := range boxTools {
 		kind := "reads"
 		if tool.Writes {
@@ -144,6 +123,18 @@ func pickPrompt(help []HelpTopic) string {
 		}
 		b.WriteString("\n")
 	}
+	if len(help) > 0 {
+		b.WriteString("\nProblems with a ready answer:\n")
+		for i, topic := range help {
+			fmt.Fprintf(&b, "- help:%d: %s\n", i, topic.Title)
+		}
+	}
+	b.WriteString("\nTo open, show or go to a page or an app, or to do what only a page does: box.open_page. To change a setting: " +
+		"the tool that changes it. To know how the box is now, or what happened on it: the tool that reads it " +
+		"(box.resources for what is busy, box.system_log for errors). How to do something, where something is, " +
+		"or anything else about the box and its pages: box.guide. Pick \"help:N\" only when the question is that very problem. " +
+		"Pick \"other\" when it isn't about the box (general knowledge, recipes, writing). " +
+		"Fill the arguments from the question only; leave out what it doesn't say.")
 	return b.String()
 }
 
@@ -151,9 +142,6 @@ func pickSchema(help []HelpTopic) map[string]any {
 	choices := []string{}
 	for i := range help {
 		choices = append(choices, "help:"+strconv.Itoa(i))
-	}
-	for i := range passwordPlaces {
-		choices = append(choices, "open:"+strconv.Itoa(i))
 	}
 	for _, tool := range boxTools {
 		choices = append(choices, toolApp+"."+tool.Name)
@@ -213,6 +201,13 @@ func (m osMyira) Ask(w http.ResponseWriter, r *http.Request, login *Login, b ask
 		out.send(done)
 		return
 	}
+	if otherLanguage(b.Question) {
+		out := stream(w)
+		out.send(route())
+		out.send(map[string]any{"type": "done", "answer": "", "choices": []any{}, "conversation_id": nil, "question_id": nil,
+			"mode": "box", "fixed": true, "say": sayLanguage})
+		return
+	}
 	if !m.s.modelLoaded(r.Context()) {
 		out := stream(w)
 		out.send(route())
@@ -240,14 +235,6 @@ func (m osMyira) Ask(w http.ResponseWriter, r *http.Request, login *Login, b ask
 		done["answer"], done["fixed"] = topic.Text, true
 		done["source"] = map[string]any{"name": topic.Title}
 		done["open"] = map[string]any{"tool": topic.Tool, "section": topic.Section}
-	case strings.HasPrefix(picked, "open:"):
-		i, err := strconv.Atoi(strings.TrimPrefix(picked, "open:"))
-		if err != nil || i < 0 || i >= len(passwordPlaces) {
-			done["say"], done["fixed"] = sayNotBox, true
-			break
-		}
-		done["say"], done["fixed"] = sayPassword, true
-		done["open"] = map[string]any{"tool": passwordPlaces[i].Tool, "section": passwordPlaces[i].Section}
 	case strings.HasPrefix(picked, toolApp+"."):
 		tool := findTool(toolApp, strings.TrimPrefix(picked, toolApp+"."))
 		if tool == nil {
@@ -299,8 +286,18 @@ func (m osMyira) FromTool(w http.ResponseWriter, r *http.Request, login *Login, 
 	done := map[string]any{"type": "done", "answer": "", "choices": []any{}, "conversation_id": nil, "question_id": nil, "mode": "box"}
 	if step.Declined {
 		out := stream(w)
+		out.send(stepEvent(step))
 		out.send(route())
 		done["say"], done["fixed"] = sayDeclined, true
+		out.send(done)
+		return
+	}
+	if words := doneWords(step, b.Lang); words != "" {
+		out := stream(w)
+		out.send(stepEvent(step))
+		out.send(route())
+		out.send(map[string]any{"type": "text", "text": words})
+		done["answer"], done["fixed"] = words, true
 		out.send(done)
 		return
 	}
@@ -312,6 +309,7 @@ func (m osMyira) FromTool(w http.ResponseWriter, r *http.Request, login *Login, 
 		"max_tokens": 200, "temperature": 0.2,
 	})
 	out := stream(w)
+	out.send(stepEvent(step))
 	out.send(route())
 	if err != nil {
 		out.send(map[string]any{"type": "error", "say": sayUnavailable})

@@ -174,7 +174,7 @@ export const SECTION_WORDS: [string, string, string][] = [
 	["storage", "overview", N_("disk space library mirror check scrub damage full")],
 	["storage", "drives", N_("drive disk health smart failing replace temperature")],
 	["storage", "space", N_("space usage full photos apps databases")],
-	["storage", "backups", N_("backup backups drive usb key copy nightly restore bring back safe")],
+	["storage", "backups", N_("backup backups drive usb key copy nightly restore safe")],
 	["apps", "installed", N_("apps applications installed remove uninstall delete restore version update running")],
 	["apps", "file", N_("install add app file upload package zapp sideload new update")],
 	["resources", "overview", N_("cpu processor memory ram load network activity performance")],
@@ -261,7 +261,7 @@ export const SETTINGS: [string, string, string][] = [
 	["storage", "backups", N_("Back up now")],
 	["storage", "backups", N_("Nightly backup")],
 	["storage", "backups", N_("Backup key")],
-	["storage", "backups", N_("Bring a backup back")],
+	["storage", "backups", N_("Restore backup")],
 	["control", "display", N_("Lock the screen after")],
 	["control", "display", N_("Turn the screen off after")],
 	["support", "diagnostics", N_("Make a bundle")],
@@ -285,26 +285,26 @@ export const ACTIONS: [string, string, string][] = [
 /** Help for the other tools: the question, its answer, and the tool and section that answers it. */
 export const HELP: [string, string, string, string][] = [
 	[N_("Something stopped working after an update"), N_("Restore the OS to before the update. Family files stay."), "control", "restore"],
-	[N_("A drive needs checking"), N_("See which drive, and why. Replace it with one as big or bigger."), "storage", "drives"],
-	[N_("The box is slow"), N_("See which app is busy. Photos works hard after many new photos."), "resources", "apps"],
+	[N_("A drive needs attention"), N_("See which drive, and why. Replace it with one as big or bigger."), "storage", "drives"],
+	[N_("The box is slow"), N_("See which app is busy. Photos is busy after many new photos."), "resources", "apps"],
 	[N_("The box restarted by itself"), N_("Updates finish at the maintenance hour. You can change the hour."), "control", "restarts"],
 	[N_("Family Hub doesn't open on the home network"), N_("Check the cable to the router, and the box's address."), "control", "network"],
-	[N_("Someone can't sign in"), N_("Let them type a new password, or turn their account back on."), "control", "people"],
+	[N_("Someone can't sign in"), N_("Let them enter a new password, or turn their account back on."), "control", "people"],
 	[N_("Who changed a setting?"), N_("Every change, with who and when."), "logs", "audit"],
 ];
 
 /** Each kind of notification: its name, what sends one and its icon. */
 export const KINDS: Record<string, [string, string, string]> = {
-	drive: [N_("Drive health"), N_("When a drive needs checking or replacing."), "disk"],
+	drive: [N_("Drive health"), N_("When a drive needs attention or must be replaced."), "disk"],
 	update: [N_("Updates"), N_("When security fixes are installed."), "updates"],
-	restart: [N_("Restarts"), N_("When the box restarts by itself."), "power"],
+	restart: [N_("Restarts"), N_("When the box restarts automatically."), "power"],
 	check: [N_("Library check"), N_("When a check ends, and what it found."), "scan"],
 	network: [N_("Network"), N_("When network settings are undone."), "ethernet"],
 	secure: [N_("Certificate"), N_("When the box's certificate has a problem."), "lock"],
-	signin: [N_("Admin sign-in"), N_("When the setup code lets an admin back in, or is typed wrong."), "key"],
+	signin: [N_("Admin sign-in"), N_("When the setup code resets an admin's password, or is typed wrong."), "key"],
 	access: [N_("Advanced access"), N_("When SSH access is turned on or off."), "terminal"],
 	apps: [N_("Apps"), N_("When an app is installed, restored or removed."), "app"],
-	backup: [N_("Backups"), N_("When a backup fails or misses something, and when one is brought back."), "backup"],
+	backup: [N_("Backups"), N_("When a backup fails or misses something, and when one is restored."), "backup"],
 };
 
 /** Why a connection an app declares is blocked: the agent's words (internet.go). */
@@ -344,7 +344,7 @@ export const OWN = "own";
 /** ZOOMRIYA ID's kinds of activity, as an admin reads them. */
 export const ACTIVITY_KINDS: Record<string, string> = {
 	"sign-in": N_("Sign-in"),
-	"sign-in-failed": N_("Wrong try"),
+	"sign-in-failed": N_("Failed sign-in"),
 	"second-step": N_("Second step"),
 	"password": N_("Password"),
 	"account": N_("Account"),
@@ -355,7 +355,7 @@ export const ACTIVITY_KINDS: Record<string, string> = {
 };
 
 export const LOG_LEVELS: [string, string][] = [["errors", N_("Errors")], ["warnings", N_("Warnings and errors")], ["everything", N_("Everything")]];
-export const DRIVE_HEALTH: Record<string, string> = {healthy: N_("Healthy"), warning: N_("Needs checking"), failing: N_("Failing")};
+export const DRIVE_HEALTH: Record<string, string> = {healthy: N_("Healthy"), warning: N_("Needs attention"), failing: N_("Failing")};
 
 /** What the agent says it's doing, and what it says of a package it can't use. */
 export const APP_STEPS = [N_("Starting"), N_("Copying from the USB stick"), N_("Copying it"), N_("Checking it's a ZOOMRIYA app"), N_("Adding it to the box"), N_("Starting it"), N_("Not a ZOOMRIYA app."), N_("Can't be read.")];

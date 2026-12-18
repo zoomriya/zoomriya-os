@@ -8,6 +8,7 @@
 	import { onDestroy } from 'svelte';
 	import { ask, get, Problem, stream, type Answer } from '../lib/api';
 	import { desk, TOOLS } from '../lib/desk.svelte';
+	import { afterStep, asksToSee, cardButton, cardTitle, changeWords, cardWords, withTool } from '../lib/myira';
 	import { _, fill, lang, N_ } from '../lib/i18n.svelte';
 	import { HELP } from '../lib/words';
 	import Icon from '../components/Icon.svelte';
@@ -19,7 +20,7 @@
 		no_model: N_('Myira needs her model to answer (4.3 GB).'),
 		unavailable: N_("Myira can't answer right now. Try again in a moment."),
 		declined: N_('Nothing was changed.'),
-		needs_password: N_("This needs your password, so it opens on its own page."),
+		language: N_('I currently support only English and French. Ask me again in either one.'),
 		emergency: N_('If someone is hurt or in danger, call your local emergency number now.')
 	};
 	/** The emergency line, with the number of where the family lives (BD-18). */
@@ -40,6 +41,8 @@
 		/** A change waiting on the admin's Confirm. */
 		card?: Tool;
 		failed?: boolean;
+		/** What was changed, beside her words. */
+		changed?: string;
 	}
 	interface Chat { id: number; title: string }
 
@@ -52,6 +55,8 @@
 	let conversation: number | null = null;
 	let questionId: number | null = null;
 	let lastQuestion = '';
+	/** The same, as typed. */
+	let typed = '';
 	/** The tools already used for this request, for a next one ("check, then change"). */
 	let steps: Answer[] = [];
 	let history = $state<Chat[] | null>(null);
@@ -154,6 +159,16 @@
 		return HELP.map(([title, text, tool, section]) => ({ title: _(title), text: _(text), tool, section }));
 	}
 
+	/** The panel fills a phone's screen. */
+	function covers(): boolean {
+		return window.innerWidth <= 700;
+	}
+
+	function openPage(open: { tool: string; section: string }): void {
+		desk.openTool(open.tool, open.section);
+		if (covers()) desk.myiraOpen = false;
+	}
+
 	function zone(): string {
 		return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
 	}
@@ -180,6 +195,18 @@
 				} else if (event.type === 'step') {
 					const { type: _type, ...step } = event;
 					steps.push(step);
+					if (!step.is_error && !step.declined) {
+						afterStep(desk, step.name, step.arguments ?? {}, event.page);
+						mine.changed = changeWords(desk, step.name, step.arguments ?? {});
+						if (step.name === 'open_page' && step.arguments?.page && covers()) {
+							// On a phone the panel covers the page: it steps aside, or, with
+							// something to read first, offers the page as a button.
+							const [tool, section] = String(step.arguments.page).split('/');
+							if (String(step.result).includes('"how"') && TOOLS[tool]) mine.open = { tool, section };
+							else desk.myiraOpen = false;
+						} else if (event.page && asksToSee(typed) && !covers()) desk.openTool(event.page.tool, event.page.section);
+						else if (event.page) mine.open = event.page;
+					}
 				} else if (event.type === 'tool') {
 					picked = { app: event.app, name: event.name, title: event.title, arguments: event.arguments ?? {}, writes: !!event.writes, also: event.also ?? [] };
 				} else if (event.type === 'done') {
@@ -217,7 +244,8 @@
 		history = null;
 		// From a tool's ?, the tool is named for Myira (not shown again).
 		const about = desk.myiraAbout && TOOLS[desk.myiraAbout] ? fill(_('In {tool}: '), { tool: _(TOOLS[desk.myiraAbout][0]) }) : '';
-		lastQuestion = about + asked;
+		lastQuestion = withTool(about, asked);
+		typed = asked;
 		steps = [];
 		await answer('/api/myira/ask', {
 			question: lastQuestion, lang: lang(), tz: zone(), conversation_id: conversation, help: help()
@@ -263,10 +291,6 @@
 		if (e.key === 'Escape') close();
 	}
 
-	/** What the change will be, as the admin reads it: its values ("04:30", "30%"). */
-	function argumentsOf(tool: Tool): string {
-		return Object.entries(tool.arguments).map(([k, v]) => (k === 'percent' ? `${v}%` : String(v))).join(', ');
-	}
 </script>
 
 {#if desk.myiraOpen}
@@ -330,19 +354,20 @@
 				{#each said as s, i (i)}
 					{#if s.card}
 						<div class="myira-card">
-							<span class="section">{s.card.title}</span>
-							{#if argumentsOf(s.card)}<span class="fact">{argumentsOf(s.card)}</span>{/if}
+							<span class="section">{cardTitle(s.card.name, s.card.title)}</span>
+							{#if cardWords(desk, s.card.name, s.card.arguments)}<span class="fact">{cardWords(desk, s.card.name, s.card.arguments)}</span>{/if}
 							<div class="row-between">
-								<button onclick={() => useTool(s.card as Tool, true)} disabled={busy}>{_('Not now')}</button>
-								<button class="primary" onclick={() => useTool(s.card as Tool, false)} disabled={busy}>{_('Confirm')}</button>
+								<button onclick={() => useTool(s.card as Tool, true)} disabled={busy}>{_('Cancel')}</button>
+								<button class="primary" onclick={() => useTool(s.card as Tool, false)} disabled={busy}>{cardButton(s.card.name, s.card.arguments)}</button>
 							</div>
 						</div>
 					{:else}
 						<div class="myira-line {s.who}" class:failed={s.failed}>
 							<p>{s.text}{#if s.busy}<span class="myira-dots" class:alone={!s.text} role="status" aria-label={_('Myira is answering')}><i></i><i></i><i></i></span>{/if}</p>
+							{#if s.changed && !s.busy}<span class="field-label">{s.changed}</span>{/if}
 							{#if s.source}<span class="field-label">{fill(_('From Help: {name}'), { name: s.source })}</span>{/if}
 							{#if s.open && TOOLS[s.open.tool]}
-								<button onclick={() => desk.openTool(s.open!.tool, s.open!.section)}>{fill(_('Open {tool}'), { tool: _(TOOLS[s.open.tool][0]) })}</button>
+								<button onclick={() => openPage(s.open!)}>{fill(_('Open {tool}'), { tool: _(TOOLS[s.open.tool][0]) })}</button>
 							{/if}
 						</div>
 					{/if}

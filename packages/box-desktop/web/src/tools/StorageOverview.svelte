@@ -3,7 +3,7 @@
 	// its check, and the box's own disk, with what takes its space.
 	import { ask, type Answer } from '../lib/api';
 	import { size } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import { DRIVE_HEALTH } from '../lib/words';
 	import Meter from '../components/Meter.svelte';
 	import LibraryCheck from './LibraryCheck.svelte';
@@ -49,7 +49,7 @@
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if storage}
 		{#if library.path}
-			{@render space(_('Library'), library.mirror ? fill(_('{n} drives, each a copy of the other'), { n: (library.drives ?? []).length })
+			{@render space(_('Library'), library.mirror ? _n((library.drives ?? []).length, '{n} drive', '{n} drives, each a copy of the other')
 				: (library.drives ?? []).map((d: Answer) => d.name ?? '').join(', '), library, libraryState, 'library')}
 			<LibraryCheck check={library.check ?? {}} mirror={!!library.mirror} />
 		{/if}

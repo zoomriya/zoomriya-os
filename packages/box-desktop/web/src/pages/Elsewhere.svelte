@@ -7,7 +7,7 @@
 </script>
 
 <Sheet title={fill(_('Open {app} on a phone or computer'), { app: name })} width={460} {close}>
-	<p class="lead">{_('Scan the code with a phone\'s camera, or type the address in a browser on the home network.')}</p>
+	<p class="lead">{_('Scan the code with a phone\'s camera, or enter the address in a browser on the home network.')}</p>
 	<QR text={address} />
 	<span class="app-address selectable">{address}</span>
 </Sheet>

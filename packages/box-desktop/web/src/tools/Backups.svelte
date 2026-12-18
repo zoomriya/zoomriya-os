@@ -93,7 +93,7 @@
 
 	function stateTile(): { icon: string; title: string; words: string; state: string } {
 		if (answer?.running && job) {
-			return { icon: 'backup', title: job.action === 'restore' ? _('Bringing a backup back') : _('Backing up'),
+			return { icon: 'backup', title: job.action === 'restore' ? _('Restoring backup') : _('Backing up'),
 				words: job.step && job.step !== 'Starting' ? _(job.step) : fill(_('Started {time}'), { time: when(job.started ?? '') }), state: 'plain' };
 		}
 		if (!last) return { icon: 'backup', title: _('No backup yet'), words: _('Back up now to make the first.'), state: 'warn' };
@@ -106,12 +106,12 @@
 <div class="settings">
 	{#if answer}
 		{#if restoreDone}
-			<Group title={_('Bringing a backup back')} icon="backup">
+			<Group title={_('Restoring backup')} icon="backup">
 				{#if job?.ok}
-					<Row big icon="check" role="ok" title={fill(_('The backup of {date} is back'), { date: when(job.from ?? '') })}
+					<Row big icon="check" role="ok" title={fill(_('The backup of {date} is restored'), { date: when(job.from ?? '') })}
 						sub={job.accounts_in ? _('Everyone signs in with their old password. Sign in again.') : _('Its apps are running again.')} />
 				{:else}
-					<Row big icon="alert" role="warn" title={_('Not everything came back')} sub={job?.error || _('Each app that didn\'t is below.')} />
+					<Row big icon="alert" role="warn" title={_('Not everything was restored')} sub={job?.error || _('The apps that weren\'t restored are below.')} />
 				{/if}
 				{#each job?.problems ?? [] as p, i (i)}<Row icon="alert" role="warn" title={p} />{/each}
 				{#if job?.accounts_in}
@@ -143,12 +143,12 @@
 					sub={`${answer.drive?.label || _('USB drive')} · ${answer.drive_here ? _('Plugged in') : _('Not plugged in')}`}>
 					{#snippet ends()}<button disabled={!!answer?.running} onclick={chooseDrives}>{_('Change')}</button>{/snippet}
 				</Row>
-				<Row big icon="key" title={_('Backup key')} sub={_('Needed to bring a backup back. Keep it away from the drive.')}>
+				<Row big icon="key" title={_('Backup key')} sub={_('Needed to restore a backup. Keep it away from the drive.')}>
 					{#snippet ends()}<button onclick={showKey}>{_('Show key')}</button>{/snippet}
 				</Row>
 			</Group>
 			{#if (answer.problems ?? []).length}
-				<Group title={_('What went wrong last time')} icon="alert" note={_('The other apps were backed up. Older backups are kept.')}>
+				<Group title={_('Problems in the last backup')} icon="alert" note={_('The other apps were backed up. Older backups are kept.')}>
 					{#each answer.problems as p, i (i)}<Row icon="alert" role="warn" title={p} />{/each}
 				</Group>
 			{/if}
@@ -163,10 +163,10 @@
 			</Group>
 		{/if}
 
-		<Group title={_('Bring a backup back')} icon="backup"
-			lead={_('On a new box: set it up, install the apps, then bring their data back here.')}>
-			<Row big icon="backup" title={_('Bring a backup back')} sub={_('Choose the drive and the backup, then type the backup key.')}>
-				{#snippet ends()}<button disabled={!!answer?.running} onclick={() => (restoring = true)}>{_('Bring back')}</button>{/snippet}
+		<Group title={_('Restore backup')} icon="backup"
+			lead={_('On a new box: set it up, install the apps, then restore their data here.')}>
+			<Row big icon="backup" title={_('Restore backup')} sub={_('Choose the drive and the backup, then enter the backup key.')}>
+				{#snippet ends()}<button disabled={!!answer?.running} onclick={() => (restoring = true)}>{_('Restore')}</button>{/snippet}
 			</Row>
 		</Group>
 	{/if}
@@ -177,13 +177,13 @@
 	<Sheet title={_('Choose a backup drive')} close={() => (choosing = false)}>
 		<p class="lead">{_('Plug a USB drive into the box. Any format works.')}</p>
 		{#if looking}<Spinner />{/if}
-		{#if drives && !drives.length}<Row icon="alert" role="warn" title={_('No drive found')} sub={_('Plug one in, then look again.')} />{/if}
+		{#if drives && !drives.length}<Row icon="alert" role="warn" title={_('No drive found')} sub={_('Plug one in, then search again.')} />{/if}
 		{#each drives ?? [] as d (d.device)}
 			<Row icon="disk" title={driveName(d)} sub={driveSub(d)} tag={d.chosen ? _('in use') : d.has_backups ? _('has backups') : ''}>
 				{#snippet ends()}{#if !d.chosen}<button class="primary" onclick={() => choose(d)}>{_('Use')}</button>{/if}{/snippet}
 			</Row>
 		{/each}
-		<div class="row-end"><button disabled={looking} onclick={lookForDrives}>{_('Look again')}</button></div>
+		<div class="row-end"><button disabled={looking} onclick={lookForDrives}>{_('Search again')}</button></div>
 	</Sheet>
 {/if}
 

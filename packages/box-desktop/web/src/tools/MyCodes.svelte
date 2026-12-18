@@ -20,11 +20,11 @@
 
 	async function send(): Promise<void> {
 		if (!isAddress(address)) {
-			problem = _("That doesn't look like an email address.");
+			problem = _("Enter a valid email address.");
 			return;
 		}
 		if (!password) {
-			problem = _('Type your password.');
+			problem = _('Enter your password.');
 			return;
 		}
 		busy = true;
@@ -60,7 +60,7 @@
 
 <Sheet title={_('Sign-in codes by email')} {close}>
 	{#if !sent}
-		<p class="lead">{_('After your password, enter a code we email you. Each device is remembered 30 days.')}</p>
+		<p class="lead">{_('After your password, enter a code sent by email. Each device is remembered for 30 days.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input type="email" bind:value={address} placeholder={_('Your email address')} aria-label={_('Your email address')}
 			autocapitalize="none" spellcheck="false" autofocus />
@@ -71,7 +71,7 @@
 			<button class="primary" onclick={send} disabled={busy}>{_('Send a code')}</button>
 		</div>
 	{:else}
-		<p class="lead">{fill(_('We sent a 6-digit code to {address}. Enter it to turn sign-in codes on.'), { address: address.trim() })}</p>
+		<p class="lead">{fill(_('To turn on sign-in codes, enter the 6-digit code sent to {address}.'), { address: address.trim() })}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input type="text" inputmode="numeric" bind:value={code} placeholder={_('6-digit code')} aria-label={_('6-digit code')}
 			autocomplete="one-time-code" autofocus onkeydown={(e) => e.key === 'Enter' && finish()} />

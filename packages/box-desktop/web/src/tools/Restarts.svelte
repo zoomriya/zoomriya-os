@@ -69,7 +69,7 @@
 			<Row big icon="bolt" title={_('Always on')} sub={_('The box stays on day and night.')}>
 				{#snippet ends()}<Switch fixed on={status?.always_on !== false} />{/snippet}
 			</Row>
-			<Row big icon="power" title={_('Shutdown')} sub={_('If shut down, someone must press its power button.')} />
+			<Row big icon="power" title={_('Shutdown')} sub={_('After shutdown, press the power button to start it.')} />
 			<Wide><div class="row-end"><button onclick={() => desk.shutDown()}>{_('Shut down')}</button></div></Wide>
 		</Group>
 	{/if}

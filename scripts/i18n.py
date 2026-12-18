@@ -4,18 +4,24 @@ needed to build.
 
     scripts/i18n.py extract PACKAGE   # packages/PACKAGE/po/<lang>.po, from its _("…") and N_("…")
     scripts/i18n.py compile PO MO     # one translation, as gettext reads it
-    scripts/i18n.py check PACKAGE     # what each language still lacks
+    scripts/i18n.py check [PACKAGE]   # what each language still lacks
     scripts/i18n.py locales DIR       # every package's, compiled under DIR, for the previews
-    scripts/i18n.py json OUT PO...    # one language's translations for Box Desktop's page, as JSON
+    scripts/i18n.py words PO-DIR OUT-DIR  # the offered languages for a web page, as JSON
+    scripts/i18n.py start de          # a new language: its files, to translate
+    scripts/i18n.py offer de          # offers it on the box, once translated
+    scripts/i18n.py hide de           # takes it off the menus again
 
 Extract keeps every translation already made, adds the new words untranslated,
 and drops words the code no longer has. A translation still to be checked by a
 native speaker is marked "fuzzy", as gettext does, and is used all the same.
+A language needs no other code: its line in languages.json (its name and plural
+forms) and its po files.
 """
 
 from __future__ import annotations
 
 import ast
+import gettext
 import json
 import re
 import struct
@@ -23,8 +29,21 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-#: The languages our screens are translated into (gettext's codes).
-LANGUAGES = ["fr", "de", "es", "ta", "ja", "zh_CN"]
+#: The one list of languages (name, plural forms, offered or not): the same
+#: file wherever a program needs it, kept the same by ``save``.
+LISTS = [ROOT / "packages" / where / "languages.json" for where in (
+    "box-desktop/src", "zoomriya-agent/src",
+    "zoomriya-installer/usr/lib/zoomriya-installer/zoomriya_installer",
+)]
+ALL: dict[str, dict] = json.loads(LISTS[0].read_text(encoding="utf-8"))
+#: Kept up to date beside English: those offered. Other po files stay as they are.
+LANGUAGES = [code for code, about in ALL.items() if about["offered"] and code != "en"]
+#: Each language's plural forms (gettext's): how many, and which one for n.
+PLURALS = {code: (about["forms"], about["plural"]) for code, about in ALL.items()}
+#: Between the forms of one translation, here only; never in a file.
+FORM = "\0"
+#: English singular -> English plural, for the words that go with a number.
+_plurals: dict[str, str] = {}
 #: Where each package's Python is.
 SOURCES = {
     "zoomriya-installer": "usr/lib/zoomriya-installer/zoomriya_installer",
@@ -38,6 +57,8 @@ WEB_SOURCES = {
     "zoomriya-installer": "../box-desktop/web/src/installer",
 }
 _JS_CALL = re.compile(r"""(?<![\w$.])N?_\(\s*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")\s*\)""")
+_STRING = r"""('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")"""
+_JS_PLURAL = re.compile(rf"(?<![\w$.])_n\([^;]{{1,300}}?,\s*{_STRING},\s*{_STRING}\s*[,)]", re.DOTALL)
 _JS_ESCAPES = {"n": "\n", "t": "\t", "\\": "\\", "'": "'", '"': '"'}
 
 
@@ -59,13 +80,16 @@ def found_web_words(package: str) -> dict[str, list[str]]:
                and path.resolve().is_relative_to(inner) for inner in nested):
             continue
         text = path.read_text()
-        for match in _JS_CALL.finditer(text):
+        for match in [*_JS_CALL.finditer(text), *_JS_PLURAL.finditer(text)]:
             start = text.rfind("\n", 0, match.start()) + 1
             if text[start:match.start()].lstrip().startswith(("//", "*", "/*")):
                 continue  # a comment that names _("…"), as the Python's docstrings do
             line = text.count("\n", 0, match.start()) + 1
             rel = path.relative_to(source.resolve()) if path.is_relative_to(source.resolve()) else path.relative_to(source)
-            words.setdefault(js_string(match.group(1)), []).append(f"{rel}:{line}")
+            original = js_string(match.group(1))
+            if match.re is _JS_PLURAL:
+                _plurals[original] = js_string(match.group(2))
+            words.setdefault(original, []).append(f"{rel}:{line}")
     return words
 
 
@@ -96,7 +120,8 @@ def unquote(text: str) -> str:
 
 
 def read_po(path: Path) -> dict[str, tuple[str, bool]]:
-    """A .po file's translations: {original: (translation, fuzzy)}."""
+    """A .po file's translations: {original: (translation, fuzzy)}; plural
+    forms are one translation, separated by FORM."""
     found: dict[str, tuple[str, bool]] = {}
     if not path.exists():
         return found
@@ -115,6 +140,12 @@ def read_po(path: Path) -> dict[str, tuple[str, bool]]:
             fuzzy = True
         elif line.startswith("#"):
             continue
+        elif line.startswith("msgid_plural "):
+            field = "msgid_plural"
+            parts[field] = unquote(line.partition(" ")[2])
+        elif line.startswith("msgstr["):
+            field = "msgstr"
+            parts[field] += ("" if "[0]" in line else FORM) + unquote(line.partition(" ")[2])
         elif line.startswith(("msgid ", "msgstr ")):
             field, _, rest = line.partition(" ")
             parts[field] = unquote(rest)
@@ -131,6 +162,7 @@ def write_po(path: Path, package: str, lang: str, words: dict[str, list[str]],
              'msgstr ""',
              quote("Content-Type: text/plain; charset=UTF-8\n"),
              quote(f"Language: {lang}\n"),
+             quote("Plural-Forms: nplurals={}; plural={};\n".format(*PLURALS[lang])),
              ""]
     for original, where in words.items():
         translation, fuzzy = done.get(original, ("", False))
@@ -138,7 +170,14 @@ def write_po(path: Path, package: str, lang: str, words: dict[str, list[str]],
         if fuzzy:
             lines.append("#, fuzzy")
         lines.append("msgid " + quote(original))
-        lines.append("msgstr " + quote(translation))
+        if original in _plurals:
+            lines.append("msgid_plural " + quote(_plurals[original]))
+            forms = translation.split(FORM)
+            if len(forms) != PLURALS[lang][0]:
+                forms = [""] * PLURALS[lang][0]
+            lines += [f"msgstr[{i}] {quote(form)}" for i, form in enumerate(forms)]
+        else:
+            lines.append("msgstr " + quote(translation))
         lines.append("")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines))
@@ -171,24 +210,70 @@ def compile_po(po: Path, mo: Path) -> None:
     mo.write_bytes(head + tables + blob)
 
 
-def write_json(out: Path, pos: list[Path]) -> None:
-    """The web Box Desktop's words in one language: {English: translation},
-    from these .po files, the later ones winning. Like compile, drafts are
-    used and untranslated words left out, so the page shows them in English."""
-    words: dict[str, str] = {}
-    for po in pos:
-        words.update({k: v for k, (v, _f) in read_po(po).items() if k and v})
+def write_json(out: Path, po: Path) -> None:
+    """A web page's words in one language: {English: translation}, or its
+    plural forms as a list. Like compile, drafts are used and untranslated
+    words left out, so the page shows them in English."""
+    words: dict[str, str | list[str]] = {}
+    for original, (said, _fuzzy) in read_po(po).items():
+        if all(said.split(FORM)):
+            words[original] = said.split(FORM) if FORM in said else said
+    # "" says which form each number up to 199 takes, so the page needs no
+    # rule as code.
+    form = gettext.c2py(PLURALS[po.stem][1])  # type: ignore[attr-defined]
+    words[""] = "".join(str(form(n)) for n in range(200))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(sorted(words.items())), ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
-def check(package: str) -> None:
+def complete(translation: str, original: str, lang: str) -> bool:
+    forms = translation.split(FORM)
+    return all(forms) and (original not in _plurals or len(forms) == PLURALS[lang][0])
+
+
+def check(package: str) -> int:
+    """What each language lacks; how many texts, in all."""
+    lacking = 0
     words = found_words(package)
     for lang in LANGUAGES:
         done = read_po(ROOT / "packages" / package / "po" / f"{lang}.po")
-        missing = [w for w in words if not done.get(w, ("", False))[0]]
+        missing = [w for w in words if not complete(done.get(w, ("", False))[0], w, lang)]
         drafts = sum(1 for w in words if done.get(w, ("", False))[1])
         print(f"{lang}: {len(words) - len(missing)}/{len(words)} translated, {drafts} drafts to check")
+        lacking += len(missing)
+    return lacking
+
+
+def save() -> None:
+    lines = [f"\t{json.dumps(code)}: " + json.dumps(about, ensure_ascii=False).replace("{", "{ ").replace("}", " }")
+             for code, about in ALL.items()]
+    for path in LISTS:
+        path.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+
+
+def language(step: str, code: str) -> int:
+    """start, offer or hide one language."""
+    global LANGUAGES  # this one alone, for extract() and check()
+    if code not in ALL or code == "en":
+        print(f"Add {code!r} to {LISTS[0].relative_to(ROOT)} first: its name, how many plural "
+              'forms it has and its gettext rule, "offered": false.', file=sys.stderr)
+        return 1
+    if step == "hide":
+        ALL[code]["offered"] = False
+    else:
+        LANGUAGES = [code]
+        for package in WEB_SOURCES:
+            extract(package)
+        lacking = sum(check(package) for package in WEB_SOURCES)
+        if step == "start":
+            print(f"{lacking} texts to translate: the empty msgstr in packages/*/po/{code}.po")
+        elif lacking:
+            print(f"Not offered yet: {lacking} texts still lack {code}.", file=sys.stderr)
+            return 1
+        else:
+            ALL[code]["offered"] = True
+    save()
+    return 0
 
 
 def main() -> int:
@@ -197,10 +282,16 @@ def main() -> int:
             extract(package)
         case ["compile", po, mo]:
             compile_po(Path(po), Path(mo))
-        case ["json", out, *pos] if pos:
-            write_json(Path(out), [Path(p) for p in pos])
-        case ["check", package]:
-            check(package)
+        case ["words", folder, out]:
+            for lang in LANGUAGES:
+                write_json(Path(out) / f"{lang}.json", Path(folder) / f"{lang}.po")
+        case ["start" | "offer" | "hide" as step, code]:
+            return language(step, code)
+        case ["check", *packages]:
+            if len({path.read_bytes() for path in LISTS}) != 1:
+                print("The languages.json files differ", file=sys.stderr)
+                return 1
+            return 1 if sum([check(package) for package in packages or WEB_SOURCES]) else 0
         case ["locales", out]:
             for package in SOURCES:
                 for po in sorted((ROOT / "packages" / package / "po").glob("*.po")):

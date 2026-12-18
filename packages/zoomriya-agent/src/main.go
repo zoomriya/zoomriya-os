@@ -50,6 +50,15 @@ func main() {
 	if len(os.Args) == 3 && os.Args[1] == "ask" {
 		os.Exit(ask(os.Args[2]))
 	}
+	// Myira's model, downloaded as its own unit (model.go): before the check
+	// for root, as it runs as zoomriya-model-fetch, never as root.
+	if len(os.Args) == 3 && os.Args[1] == "model-fetch" {
+		os.Exit(modelFetchJob(os.Args[2]))
+	}
+	// The model's files, for the factory build (scripts/factory-model.sh).
+	if len(os.Args) == 3 && os.Args[1] == "model-files" {
+		os.Exit(modelFilesList(os.Stdout, os.Args[2]))
+	}
 	if os.Geteuid() != 0 {
 		log.Fatal("zoomriya-agent must run as root")
 	}
@@ -87,10 +96,7 @@ func main() {
 	if len(os.Args) == 3 && os.Args[1] == "backup-job" {
 		os.Exit(backupJobMain(os.Args[2:]))
 	}
-	// Myira's model, fetched or copied as its own unit (model.go).
-	if len(os.Args) == 3 && os.Args[1] == "model-fetch" {
-		os.Exit(modelFetchJob(os.Args[2]))
-	}
+	// Myira's model, copied from a USB stick as its own unit (model.go).
 	if len(os.Args) == 5 && os.Args[1] == "model-copy" {
 		os.Exit(modelCopyJob(os.Args[2], os.Args[3], os.Args[4]))
 	}

@@ -6,7 +6,7 @@
 	import { onDestroy } from 'svelte';
 	import { ask, type Answer } from '../lib/api';
 	import { day, when } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import Group from '../components/Group.svelte';
 	import Icon from '../components/Icon.svelte';
 	import Row from '../components/Row.svelte';
@@ -93,7 +93,7 @@
 	{#each listed as c, i (i)}
 		{@const times = c.count ?? 0}
 		<Row icon="globe" iconPx={26} title={c.who || c.account || ''}
-			sub={`${c.destination ?? ''} · ${String(c.protocol ?? '').toUpperCase()} ${c.port ?? ''}\n${times === 1 ? _('Once') : fill(_('{count} times'), { count: times })} · ${c.last ? when(c.last) : ''}`} />
+			sub={`${c.destination ?? ''} · ${String(c.protocol ?? '').toUpperCase()} ${c.port ?? ''}\n${_n(times, '{n} time', '{n} times')} · ${c.last ? when(c.last) : ''}`} />
 	{/each}
 	{#if !listed.length}<Row title={_('Nothing')} sub={none} />{/if}
 {/snippet}
@@ -103,9 +103,9 @@
 	{#if answer}
 		<div class="tiles">
 			{#if wrong.length}
-				<StatusTile icon="alert" title={_('Needs a look')} words={wrong[0].charAt(0).toUpperCase() + wrong[0].slice(1) + '.'} state="warn" />
+				<StatusTile icon="alert" title={_('Needs attention')} words={wrong[0].charAt(0).toUpperCase() + wrong[0].slice(1) + '.'} state="warn" />
 			{:else}
-				<StatusTile icon="shield" title={_('Protected')} words={_('Security fixes install by themselves, and the firewall is always on.')} state="ok" />
+				<StatusTile icon="shield" title={_('Protected')} words={_('Security fixes install automatically, and the firewall is always on.')} state="ok" />
 			{/if}
 			{#if secureBoot === 'on'}
 				<StatusTile icon="lock" title={_('Secure Boot is on')} words={_('Only trusted software can start the box.')} state="ok" />
@@ -120,7 +120,7 @@
 				{#snippet ends()}<button onclick={checkNow} disabled={installing}>{installing ? _('Checking…') : _('Check now')}</button>{/snippet}
 			</Row>
 			<Row big icon="firewall" title={_('Firewall')}>{#snippet ends()}<Switch fixed on={!!firewall.on} />{/snippet}</Row>
-			<Row big icon="apparmor" title={_('App protection')} sub={apparmor.on ? fill(_('{n} programs confined'), { n: apparmor.enforced ?? 0 }) : ''}>
+			<Row big icon="apparmor" title={_('App protection')} sub={apparmor.on ? _n(apparmor.enforced ?? 0, '{n} program protected', '{n} programs protected') : ''}>
 				{#snippet ends()}<Switch fixed on={!!apparmor.on} />{/snippet}
 				{#snippet below()}
 					{#if (apparmor.profiles ?? []).length}
@@ -131,7 +131,7 @@
 									<div class="row-between">
 										<Icon name={profile.enforced ? 'check' : 'close'} px={16} role={profile.enforced ? 'ok' : 'warn'} />
 										<span class="row-sub grow">{profile.name}</span>
-										<span class="row-sub">{profile.enforced ? _('Confined') : _('Watched only')}</span>
+										<span class="row-sub">{profile.enforced ? _('Protected') : _('Only watched')}</span>
 									</div>
 								{/each}
 							</div>
@@ -189,7 +189,7 @@
 		{#if sent}
 			<Group title={fill(_('Sent in the last {days} days'), { days: sent.days ?? 7 })}
 				lead={_('Every connection out, by app.')} icon="globe">
-				{@render connections(sent.connections ?? [], _('Nothing left the box for the internet.'))}
+				{@render connections(sent.connections ?? [], _('Nothing was sent to the internet.'))}
 			</Group>
 		{/if}
 	{/if}

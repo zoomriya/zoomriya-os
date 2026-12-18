@@ -6,14 +6,14 @@
 	// before anything is erased, Install copies it while a slideshow tells what
 	// the box does, and Done restarts into the box's first setup.
 	import { onDestroy } from 'svelte';
-	import { _, fill, N_, use } from '../lib/i18n.svelte';
+	import { _, fill, N_, use, languageName, RELEASED } from '../lib/i18n.svelte';
 	import Logo from '../components/Logo.svelte';
 	import Spinner from '../components/Spinner.svelte';
 
 	const STEPS = [N_('Language'), N_('Welcome'), N_('Drive'), N_('Summary'), N_('Install'), N_('Done')];
 	const [LANGUAGE, WELCOME, DRIVE, SUMMARY, INSTALL, DONE] = [0, 1, 2, 3, 4, 5];
-	/** The installer's languages, each named in itself: English and French for now (box-desktop.md §5). */
-	const LANGUAGES: [string, string][] = [['en', 'English'], ['fr', 'Français']];
+	/** The installer's languages, each named in itself (languages.json). */
+	const LANGUAGES: [string, string][] = RELEASED.map((code) => [code, languageName(code)]);
 	const SLIDE_SECONDS = 7;
 	const SLIDES: [string, string, string, [string, string]][] = [
 		['home', N_('Your files stay at home'), N_('Everything stays on the box, at home, not in someone else\'s cloud.'), ['#1765c1', '#3b8ce0']],

@@ -82,7 +82,7 @@
 		</Wide>
 	</Group>
 	<Group>
-		<Row icon="key" title={_('Password')} sub={isMe ? _('Change your own password.') : fill(_('Forgotten? {name} types a new one here.'), { name: who })}>
+		<Row icon="key" title={_('Password')} sub={isMe ? _('Change your own password.') : fill(_('Forgotten? {name} enters a new one here.'), { name: who })}>
 			{#snippet ends()}<button onclick={() => { close(); desk.sheet(NewPassword, { person, changed }); }}>{_('New password')}</button>{/snippet}
 		</Row>
 		{#if !isMe && !isChild}

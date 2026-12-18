@@ -29,7 +29,7 @@
 	function remove(d: Device): void {
 		desk.confirm({
 			title: fill(_('Remove {name}?'), { name: d.name }),
-			text: _('It stops reaching the box at once. Pair it again to bring it back.'),
+			text: _('It can\'t reach the box any more. Pair it again to use it.'),
 			button: _('Remove'),
 			action: async (password) => {
 				try {
@@ -56,7 +56,7 @@
 <div class="settings">
 	{#if list}
 		<Group title={_('Phones and laptops')} icon="connect"
-			note={_('Each one is paired at home, once. Removing one stops it at once.')}>
+			note={_('Pair each device once, at home. A removed device can\'t reach the box any more.')}>
 			{#each list as d (d.id)}
 				<Row icon={d.laptop ? 'monitor' : 'phone'} title={d.name} sub={seen(d)}>
 					{#snippet ends()}<button onclick={() => remove(d)}>{_('Remove')}</button>{/snippet}
@@ -69,7 +69,7 @@
 			<Row icon="scan" title={_('Pair a phone')} sub={_('Shows a code to scan with the ZOOMRIYA app.')}>
 				{#snippet ends()}<button class="primary" onclick={() => desk.sheet(PairPhone, { done: () => void load() })}>{_('Pair a phone')}</button>{/snippet}
 			</Row>
-			<Row icon="monitor" title={_('Add a laptop')} sub={_('Shows a code to type into the ZOOMRIYA app on the laptop.')}>
+			<Row icon="monitor" title={_('Add a laptop')} sub={_('Shows a code to enter in the ZOOMRIYA app on the laptop.')}>
 				{#snippet ends()}<button onclick={() => desk.sheet(PairLaptop, { done: () => void load() })}>{_('Add a laptop')}</button>{/snippet}
 			</Row>
 		</Group>

@@ -460,7 +460,7 @@ func (a *Agent) backupSetup(device, by string) (Response, error) {
 		check := filepath.Join(root, backupMeta, "key-check")
 		if old, err := os.ReadFile(check); err == nil {
 			if _, err := openBytes(raw, old); err != nil {
-				return refuse("That drive has another box's backups, made with another key. Use another drive, or bring those back first.")
+				return refuse("That drive has another box's backups, made with another key. Use another drive, or restore those first.")
 			}
 		}
 		if err := os.MkdirAll(filepath.Join(root, backupMeta), 0o700); err != nil {

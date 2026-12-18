@@ -1,5 +1,5 @@
 // model (box-desktop.md §4, Myira; BD-17): Myira's model on a box that has
-// none, fetched when an admin asks for it the first time the panel opens,
+// none (a factory image has it, scripts/factory-model.sh), fetched when an admin asks for it the first time the panel opens,
 // not with the OS. Downloaded, or copied from a USB stick; either way each
 // file is checked against the size and SHA-256 written here before the box's
 // model service (zoomriya-model) sees it.
@@ -9,7 +9,8 @@
 // /etc/zoomriya/outbound.d/model.json): the firewall lets it out only while
 // that connection is allowed (design §8.2). A copy from a stick needs no
 // internet. Both run as their own unit, so a closed panel or a restarted
-// agent doesn't stop them, and both write <file>.part beside the models,
+// agent doesn't stop them, and the agent doesn't wait for them (--no-block:
+// it answers one request at a time). Both write <file>.part beside the models,
 // which is how far they've got.
 //
 //	model                      what's there, what's running, how far, and why not
@@ -72,6 +73,20 @@ var modelFiles = map[string][]modelFile{
 // modelOrder: the models as the box lists them.
 var modelOrder = []string{"e2b", "e2b-backup"}
 
+// modelFilesList: agent model-files VARIANT, each file's name, size, SHA-256
+// and address on a line, so a factory build puts in exactly what the box
+// would have downloaded.
+func modelFilesList(out io.Writer, v string) int {
+	files, ok := modelFiles[v]
+	if !ok {
+		return 2
+	}
+	for _, f := range files {
+		fmt.Fprintln(out, f.Name, f.Size, f.SHA256, f.URL)
+	}
+	return 0
+}
+
 func modelVariant(name *string) (string, error) {
 	v := strings.ToLower(deref(name))
 	if v == "" {
@@ -98,7 +113,7 @@ func (a *Agent) modelRequest(req Request) (Response, error) {
 		if why := a.modelBlocked(); why != "" {
 			return nil, refuse("%s", why)
 		}
-		if _, err := a.Run("systemd-run", "--quiet", "--collect", "--unit="+modelFetchUnit,
+		if _, err := a.Run("systemd-run", "--quiet", "--no-block", "--collect", "--unit="+modelFetchUnit,
 			"--description=Download Myira's model", "--property=Type=oneshot",
 			"--property=User="+modelFetchUser, "--property=Group="+modelFetchUser,
 			"--property=NoNewPrivileges=yes", "--property=ProtectSystem=strict",
@@ -124,7 +139,7 @@ func (a *Agent) modelRequest(req Request) (Response, error) {
 		if busy := a.modelBusy(); busy != "" {
 			return nil, refuse("The model is already being fetched.")
 		}
-		if _, err := a.Run("systemd-run", "--quiet", "--collect", "--unit="+modelCopyUnit,
+		if _, err := a.Run("systemd-run", "--quiet", "--no-block", "--collect", "--unit="+modelCopyUnit,
 			"--description=Copy Myira's model from a USB stick", "--property=Type=oneshot",
 			"--", agentPath, "model-copy", deref(req.Device), v, req.By); err != nil {
 			return nil, err

@@ -2,7 +2,7 @@
 // (tools.py's size, rate, when and day; app.py's duration), in the box's
 // language and its time zone.
 
-import { _, fill, locale } from './i18n.svelte';
+import { _, fill, locale, unit } from './i18n.svelte';
 
 /** The box's time zone (setup-status's zone), once known; the browser's until then. */
 let zone: string | undefined;
@@ -12,18 +12,19 @@ export function setZone(name: string | undefined): void {
 }
 
 export function size(n: number): string {
-	const units = ['bytes', _('KB'), _('MB'), _('GB'), _('TB')];
-	for (const unit of units) {
-		if (Math.abs(n) < 1000 || unit === units[units.length - 1]) {
-			return unit === 'bytes' ? `${n.toFixed(0)} ${unit}` : `${n.toFixed(1)} ${unit}`;
-		}
+	const units = [_('bytes'), _('KB'), _('MB'), _('GB'), _('TB')];
+	let unit = 0;
+	while (Math.abs(n) >= 1000 && unit < units.length - 1) {
 		n /= 1000;
+		unit += 1;
 	}
-	return '';
+	const places = unit ? 1 : 0;
+	const value = n.toLocaleString(locale(), { minimumFractionDigits: places, maximumFractionDigits: places, useGrouping: false });
+	return `${value} ${units[unit]}`;
 }
 
 export function rate(bps: number): string {
-	return `${size(bps)}/s`;
+	return fill(_('{size}/s'), { size: size(bps) });
 }
 
 function parse(stamp: string): Date | null {
@@ -79,12 +80,8 @@ export function duration(seconds: number): string {
 	const hours = Math.floor(rest / 3600);
 	rest %= 3600;
 	const minutes = Math.floor(rest / 60);
-	const parts = days ? [days === 1 ? _('1 day') : fill(_('{n} days'), { n: days })] : [];
-	parts.push(
-		hours || days
-			? hours === 1 ? _('1 hour') : fill(_('{n} hours'), { n: hours })
-			: fill(_('{n} minutes'), { n: minutes })
-	);
+	const parts = days ? [unit(days, 'day')] : [];
+	parts.push(hours || days ? unit(hours, 'hour') : unit(minutes, 'minute'));
 	return parts.join(', ');
 }
 

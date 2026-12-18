@@ -27,7 +27,7 @@
 	function restore(point: Answer): void {
 		desk.confirm({
 			title: _('Restore the OS?'),
-			text: fill(_('On the next restart, the OS goes back to {time} ({what}). Family files stay.'),
+			text: fill(_('The next restart restores the OS to {time} ({what}). Family files stay.'),
 				{ time: when(point.date ?? ''), what: point.description ?? '' }),
 			button: _('Restore'),
 			action: (password) => ask('restore-point-restore', { number: point.number }, password),
@@ -53,7 +53,7 @@
 
 	function resetSystem(): void {
 		desk.confirm({
-			title: _('Reset the system?'), text: _('On restart, the system goes back to as new. Apps and data stay.'),
+			title: _('Reset the system?'), text: _('On restart, the system is like new. Apps and data stay.'),
 			button: _('Reset'), action: (password) => ask('factory-reset', { level: 'system' }, password), done: () => desk.restartNow()
 		});
 	}
@@ -61,7 +61,7 @@
 	function eraseEverything(): void {
 		desk.confirm({
 			title: _('Erase everything?'),
-			text: _("On restart, every app, account, photo and message is deleted for good. Type the setup code and your password."),
+			text: _("On restart, every app, account, photo and message is deleted for good. Enter the setup code and your password."),
 			button: _('Erase everything'), extra: _('Setup code, like ABCD-EFGH'),
 			action: (password, code) => ask('factory-reset', { level: 'everything', setup_code: code }, password),
 			done: () => desk.restartNow()
@@ -70,7 +70,7 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Restore points')} lead={_('Takes the OS back to an earlier point. Your files stay. Try this first.')} icon="calendar-clock">
+	<Group title={_('Restore points')} lead={_('Restores the OS to an earlier point. Your files stay. Try this first.')} icon="calendar-clock">
 		{#each points as point (point.number)}
 			{@const [tag, made] = kinds[point.kind ?? ''] ?? ['', point.description ?? '']}
 			<Row big icon={point.kind === 'factory' ? 'factory' : 'restore-point'} title={when(point.date ?? '')} sub={made} {tag}>
@@ -91,7 +91,7 @@
 	{/if}
 	<Group title={_('Reset')} icon="reset">
 		<Row big icon="reset" title={_('System reset')}
-			sub={_('Takes the OS back to as new, then updates it. Your data stays.')}>
+			sub={_('Makes the OS like new, then updates it. Your data stays.')}>
 			{#snippet ends()}<button onclick={resetSystem}>{_('Reset the system')}</button>{/snippet}
 		</Row>
 	</Group>

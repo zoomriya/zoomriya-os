@@ -4,7 +4,7 @@
 	// last shown is kept in the admin's prefs), all in the same glass.
 	import { desk } from '../lib/desk.svelte';
 	import { duration, rate, size, when } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import Badge from '../components/Badge.svelte';
 	import Meter from '../components/Meter.svelte';
 	import Rates from '../components/Rates.svelte';
@@ -15,7 +15,7 @@
 	const needs = $derived(!!sick.length || !!desk.status.restart_needed);
 	const rows = $derived.by(() => {
 		const listed: [string, string, boolean][] = [
-			[_('Drives'), sick.length ? fill(_('{n} need checking'), { n: sick.length }) : _('All healthy'), !!sick.length],
+			[_('Drives'), sick.length ? _n(sick.length, '{n} needs attention', '{n} need attention') : _('All healthy'), !!sick.length],
 			[_('Security fixes'), when(desk.status.last_security_update ?? ''), false]
 		];
 		if (desk.status.restart_needed) listed.push([_('Restart'), _('Needed'), true]);
@@ -71,7 +71,7 @@
 		<div style:display="flex" style:gap="12px" style:align-items="center">
 			<Badge name={needs ? 'alert' : 'check'} px={40} role={needs ? 'warn' : 'ok'} />
 			<div style:display="flex" style:flex-direction="column">
-				<span class="widget-big">{desk.status.os ? (needs ? _('Needs a look') : _("Everything's fine")) : _('Checking the box…')}</span>
+				<span class="widget-big">{desk.status.os ? (needs ? _('Needs attention') : _("No problems found")) : _('Checking the box…')}</span>
 				{#if desk.status.os}
 					<span class="widget-small">{fill(_('{os} · up {time}'), { os: desk.osName, time: duration(Number(desk.status.uptime_seconds ?? 0)) })}</span>
 				{/if}

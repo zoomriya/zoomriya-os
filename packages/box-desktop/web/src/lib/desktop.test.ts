@@ -4,14 +4,15 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { sections, TOOLS } from './desk.svelte';
 import { appLetters, duration, initials, size } from './format';
+import { withTool } from './myira';
 import { fixedSettings, maskOf, prefixLength } from './network';
 import { detailsProblem, guardianChoices, inOrder, passwordProblem } from './people';
 import { fold, search } from './search';
 import { appSvg, crc32 } from './tiles';
-import { lang, OURS, RELEASED, use } from './i18n.svelte';
+import { lang, languageName, RELEASED, use } from './i18n.svelte';
 import { ACCENTS, HELP, SECTION_WORDS, SETTINGS } from './words';
 
 function everySection(): Map<string, string> {
@@ -174,7 +175,7 @@ describe("the OS's name", () => {
 describe('languages', () => {
 	it('shows English and French only for now; a hidden language shows English', async () => {
 		expect(RELEASED).toEqual(['en', 'fr']);
-		expect(OURS).toContain('ta'); // still translated, hidden
+		expect(languageName('ta')).toBe('தமிழ்'); // known, hidden
 		for (const hidden of ['ta', 'de', 'es', 'ja', 'zh_CN', 'xx']) {
 			await use(hidden);
 			expect(lang()).toBe('en');
@@ -195,14 +196,25 @@ describe('the app that comes with every app', () => {
 
 	it('opens each app at its route', async () => {
 		const { desk } = await import('./desk.svelte');
+		// Opened by IP address while the box has a name: the page's own address,
+		// the only one it may frame (a white window otherwise).
 		desk.boxName = 'box.local';
+		vi.stubGlobal('location', { hostname: '192.168.2.10' });
 		desk.gotApps([{ id: 'hub', route: '/' }, { id: 'photos', route: '/photos/' }, { id: 'notes' }]);
-		expect(desk.appAddress('hub')).toBe('https://box.local/');
-		expect(desk.appAddress('photos')).toBe('https://box.local/photos/');
-		expect(desk.appAddress('notes')).toBe('https://box.local/notes/');
+		expect(desk.appAddress('hub')).toBe('https://192.168.2.10/');
+		expect(desk.appAddress('photos')).toBe('https://192.168.2.10/photos/');
+		expect(desk.appAddress('notes')).toBe('https://192.168.2.10/notes/');
 		desk.appBase = 'http://zoomriya.localhost:7480/';
 		expect(desk.appAddress('hub')).toBe('http://zoomriya.localhost:7480/');
 		expect(desk.appAddress('notes')).toBe('http://zoomriya.localhost:7480/notes/');
 		desk.appBase = '';
+		vi.unstubAllGlobals();
+	});
+});
+
+describe("Myira's panel, opened from a tool's ?", () => {
+	it('names the tool in a question, never in front of a command', () => {
+		expect(withTool('In Resource Monitor: ', 'why is it slow?')).toBe('In Resource Monitor: why is it slow?');
+		expect(withTool('In Resource Monitor: ', '/web')).toBe('/web');
 	});
 });

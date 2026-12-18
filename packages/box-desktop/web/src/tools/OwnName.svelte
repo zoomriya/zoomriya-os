@@ -56,7 +56,7 @@
 </script>
 
 <Sheet title={_('Your own name')} {close} width={560}>
-	<p class="lead">{_('With your own domain, the box answers at home.your-domain with a real padlock. Your DNS provider gives the key.')}</p>
+	<p class="lead">{_('With your own domain, the box opens at home.your-domain with no browser warning. Your DNS provider gives the key.')}</p>
 	<label>{_('Your domain')}<input type="text" bind:value={domain} placeholder="smith.ca" autocomplete="off" /></label>
 	<label>{_('DNS server that takes updates')}<input type="text" bind:value={server} placeholder="ns1.example.net" autocomplete="off" /></label>
 	<label>{_('Zone (if not the domain)')}<input type="text" bind:value={zone} placeholder={domain || 'smith.ca'} autocomplete="off" /></label>

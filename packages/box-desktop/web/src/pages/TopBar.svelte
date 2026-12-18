@@ -101,7 +101,7 @@
 						<span class="section grow">{_('Notifications')}</span>
 						{#if desk.unread().length}<button class="flat-link" onclick={() => desk.markRead()}>{_('Mark all read')}</button>{/if}
 					</div>
-					{#if !desk.shownNotes().length}<p class="lead">{_('Nothing new.')}</p>{/if}
+					{#if !desk.shownNotes().length}<p class="lead">{_('No new notifications')}</p>{/if}
 					{#each desk.shownNotes().slice(0, 8) as n, i (i)}
 						<div class="notice-row" class:read={(n.time ?? '') <= (desk.prefs.notifications?.read_until ?? '')}>
 							<span class="fact-name {n.level ?? ''}">{when(n.time)}</span>

@@ -33,7 +33,7 @@
 			[_('Memory'), total ? fill(_('{used} of {total} in use'), { used: size(used), total: size(total) }) : _('Unknown'), 'memory'],
 			[_('Disk'), disks.join(' + '), 'disk'],
 			[_('Temperature'), temps.length ? `${Math.max(...temps).toFixed(0)} °C` : _('No sensor'), 'thermometer'],
-			[_('Running for'), duration(status.uptime_seconds ?? 0), 'maintenance']
+			[_('Uptime'), duration(status.uptime_seconds ?? 0), 'maintenance']
 		];
 		details = [
 			[_('Release'), status.debian ?? '', 'layers'], [_('Base'), status.base ?? '', 'package'],

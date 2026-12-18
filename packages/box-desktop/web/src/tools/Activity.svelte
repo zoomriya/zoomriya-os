@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Log Center › Family activity (tools.py's FamilyActivity): ZOOMRIYA ID's
 	// list, the same as Family Hub's Activity, 90 days, newest first.
+	import { activitySource, activityText } from '../lib/activity';
 	import { get, type Answer } from '../lib/api';
 	import { when } from '../lib/format';
 	import { _, fill } from '../lib/i18n.svelte';
@@ -32,12 +33,12 @@
 	{#if problem}<p class="error">{problem}</p>{/if}
 	{#if lines}
 		<div class="list">
-			{#if !lines.length}<p class="lead">{_('Nothing yet.')}</p>{/if}
+			{#if !lines.length}<p class="lead">{_('No activity yet')}</p>{/if}
 			{#each lines as line, i (i)}
-				{@const extra = [line.source ?? '', line.by ? fill(_('by {name}'), { name: line.by }) : '', line.address ? fill(_('from {address}'), { address: line.address }) : ''].filter(Boolean).join('  ·  ')}
+				{@const extra = [activitySource(line.source ?? ''), line.by ? fill(_('by {name}'), { name: line.by }) : '', line.address ? fill(_('from {address}'), { address: line.address }) : ''].filter(Boolean).join('  ·  ')}
 				<div>
 					<span class="fact-name" class:warning={line.kind === 'sign-in-failed'}>{when(line.at ?? '')}  ·  {_(ACTIVITY_KINDS[line.kind ?? ''] ?? line.kind ?? '')}</span>
-					<span class="fact">{line.member || _('Someone')}: {line.what ?? ''}</span>
+					<span class="fact">{line.member || _('Someone')}: {activityText(line.what ?? '')}</span>
 					{#if extra}<span class="dim">{extra}</span>{/if}
 				</div>
 			{/each}

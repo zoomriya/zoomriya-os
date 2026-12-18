@@ -7,6 +7,7 @@ package main
 
 import (
 	"bufio"
+	_ "embed"
 	"encoding/binary"
 	"encoding/json"
 	"io/fs"
@@ -43,16 +44,34 @@ type Choice struct {
 	Name string `json:"name"`
 }
 
-// translations: every language our screens are translated into (po/), each
-// in itself, by gettext's code (zoomriya_setup.i18n.OURS).
-var translations = []Choice{{"en", "English"}, {"fr", "Français"}, {"de", "Deutsch"}, {"es", "Español"},
-	{"ta", "தமிழ்"}, {"ja", "日本語"}, {"zh_CN", "简体中文"}}
-
-// released: the languages offered (box-desktop.md §5, decided 13 November
+// languages.json: the one list of languages (gettext's code, its name in
+// itself, its plural forms, offered or not), kept the same wherever it is
+// needed by scripts/i18n.py. Offered (box-desktop.md §5, decided 13 November
 // 2026): English and French, until a native speaker has checked another.
-// The others stay translated and hidden; switching one on is adding it here
-// (and to the page's and the installer's lists).
-var released = []string{"en", "fr"}
+//
+//go:embed languages.json
+var languagesFile []byte
+
+// translations: every language listed, in the order of its code.
+var translations, released = readLanguages()
+
+func readLanguages() (all []Choice, offered []string) {
+	var listed map[string]struct {
+		Name    string
+		Offered bool
+	}
+	if err := json.Unmarshal(languagesFile, &listed); err != nil {
+		panic(err) // Part of the program: the tests would have seen it.
+	}
+	for code, l := range listed {
+		all = append(all, Choice{code, l.Name})
+		if l.Offered {
+			offered = append(offered, code)
+		}
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].Code < all[j].Code })
+	return all, offered
+}
 
 // Languages: those offered, each in itself, as the setup and Control
 // Panel › Language list them ("zh" for Simplified Chinese, as Debian's

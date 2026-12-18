@@ -21,10 +21,10 @@ TOTAL = 3427880384 + 986833248
 #: The question's words, and what the box's model would pick (Support Center's
 #: Help topics by their place in the page's list).
 PICKS: list[tuple[str, dict[str, Any]]] = [
-    (r"erase|wipe|reset|efface", {"pick": "open:0"}),
-    (r"shut|reboot|restart (?:it|the box)? ?now|éteins|redémarre", {"pick": "open:1"}),
-    (r"\bssh\b", {"pick": "open:2"}),
-    (r"admin", {"pick": "open:3"}),
+    (r"erase|wipe|reset|efface", {"pick": "box.open_page", "arguments": {"page": "control/restore"}}),
+    (r"shut|reboot|restart (?:it|the box)? ?now|éteins|redémarre", {"pick": "box.open_page", "arguments": {"page": "control/restarts"}}),
+    (r"\bssh\b", {"pick": "box.open_page", "arguments": {"page": "control/access"}}),
+    (r"admin", {"pick": "box.open_page", "arguments": {"page": "control/people"}}),
     (r"full|disk|storage|space|plein|disque|stockage", {"pick": "box.storage"}),
     (r"backup|sauvegarde", {"pick": "box.backups"}),
     (r"restart (?:time|hour)|maintenance|heure", {"pick": "box.set_maintenance_hour", "arguments": {"hour": "04:30"}}),

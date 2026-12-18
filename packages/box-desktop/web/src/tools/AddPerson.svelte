@@ -67,7 +67,7 @@
 		{#if problem}<p class="error">{problem}</p>{/if}
 		<div class="row-end"><button class="primary" onclick={toPassword}>{_('Next')}</button></div>
 	{:else}
-		<p class="lead">{fill(_('Now let {name} type their own password. At least 8 characters.'), { name: name.trim() })}</p>
+		<p class="lead">{fill(_('Now let {name} enter their own password. At least 8 characters.'), { name: name.trim() })}</p>
 		<Password bind:value={first} placeholder={_('Password')} autofocus autocomplete="new-password" />
 		<Password bind:value={again} placeholder={_('Password again')} enter={create} autocomplete="new-password" />
 		{#if problem}<p class="error">{problem}</p>{/if}

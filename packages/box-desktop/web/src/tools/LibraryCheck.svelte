@@ -5,7 +5,7 @@
 	import { onDestroy } from 'svelte';
 	import { ask, type Answer } from '../lib/api';
 	import { when } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import Meter from '../components/Meter.svelte';
 
 	let { check, mirror }: { check: Answer; mirror: boolean } = $props();
@@ -22,9 +22,9 @@
 	const percent = $derived(Number(now.percent ?? 0));
 	const last = $derived(
 		now.never_run ? _("It hasn't been checked yet.")
-			: now.errors && mirror ? fill(_('Last check found {n} problems and repaired what it could.'), { n: now.errors })
-			: now.errors ? fill(_("Last check found {n} damaged files. Bring them back from a backup."), { n: now.errors })
-			: _('The last check found nothing needing repair.')
+			: now.errors && mirror ? _n(now.errors, 'Last check found {n} problem and repaired what it could.', 'Last check found {n} problems and repaired what it could.')
+			: now.errors ? fill(_("Last check found {n} damaged files. Restore them from a backup."), { n: now.errors })
+			: _('The last check found no problems.')
 	);
 
 	async function refresh(): Promise<void> {
@@ -59,10 +59,10 @@
 			<Meter fraction={percent / 100} kind="library" />
 		{:else if now.paused}
 			<span class="fact">{fill(_('The check is paused at {percent}%'), { percent: percent.toFixed(0) })}</span>
-			<span class="fact-name">{_('It carries on from there when you resume it.')}</span>
+			<span class="fact-name">{_('Resume continues from there.')}</span>
 		{:else}
 			<span class="fact">{doIt}</span>
-			<span class="fact-name">{last + ' ' + _('The box also checks once a month by itself.')}</span>
+			<span class="fact-name">{last + ' ' + _('The box also checks every month.')}</span>
 		{/if}
 		{#if problem}<p class="error">{problem}</p>{/if}
 	</div>

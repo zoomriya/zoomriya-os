@@ -23,7 +23,7 @@
 			return;
 		}
 		if (password !== again) {
-			problem = _("The two passwords aren't the same.");
+			problem = _("The passwords don't match.");
 			return;
 		}
 		const chosen = password;

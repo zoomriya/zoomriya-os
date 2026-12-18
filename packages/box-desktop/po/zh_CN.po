@@ -15,7 +15,7 @@ msgstr "测试版，不供家庭使用"
 msgid "Your password"
 msgstr "您的密码"
 
-#: components/Confirm.svelte:58 tools/OwnName.svelte:80 tools/PairLaptop.svelte:73 tools/PairPhone.svelte:72
+#: components/Confirm.svelte:58 pages/MyiraPanel.svelte:343 tools/OwnName.svelte:80 tools/PairLaptop.svelte:73 tools/PairPhone.svelte:72
 #, fuzzy
 msgid "Cancel"
 msgstr "取消"
@@ -30,7 +30,7 @@ msgstr "隐藏密码"
 msgid "Show password"
 msgstr "显示密码"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:283 pages/MyiraPanel.svelte:283 pages/Window.svelte:64
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:290 pages/MyiraPanel.svelte:290 pages/Window.svelte:64
 #, fuzzy
 msgid "Close"
 msgstr "关闭"
@@ -40,14 +40,14 @@ msgstr "关闭"
 msgid "Always on"
 msgstr "始终开启"
 
-#: components/Switch.svelte:8 tools/Access.svelte:102 tools/Access.svelte:123 tools/Network.svelte:133 tools/People.svelte:31
+#: components/Switch.svelte:8 lib/myira.ts:61 tools/Access.svelte:102 tools/Access.svelte:123 tools/Network.svelte:133 tools/People.svelte:31
 #, fuzzy
 msgid "Off"
 msgstr "关闭"
 
 #: lib/api.ts:47
 #, fuzzy
-msgid "That username and password don't match."
+msgid "Incorrect username or password. Try again."
 msgstr "用户名和密码不匹配。"
 
 #: lib/api.ts:48
@@ -56,15 +56,15 @@ msgid "Choose your own password to finish signing in."
 msgstr "请先设置您自己的密码再登录。"
 
 #: lib/api.ts:49 pages/SignIn.svelte:185
-msgid "Enter the code we sent to your email."
+msgid "Enter the code sent to your email."
 msgstr ""
 
 #: lib/api.ts:50
-msgid "That code isn't right, or it's too old. Check the newest email, or send a new code."
+msgid "Incorrect or expired code. Check the newest email, or send a new code."
 msgstr ""
 
 #: lib/api.ts:51
-msgid "We couldn't send the code. Try again in a few minutes, or ask another admin."
+msgid "Can't send the code. Try again in a few minutes, or ask another admin."
 msgstr ""
 
 #: lib/api.ts:52
@@ -93,7 +93,7 @@ msgstr "尝试次数过多。请一分钟后再试。"
 
 #: lib/api.ts:57
 #, fuzzy
-msgid "ZOOMRIYA ID couldn't sign you in just now."
+msgid "ZOOMRIYA ID can't sign you in right now. Try again shortly."
 msgstr "ZOOMRIYA ID 暂时无法让您登录。"
 
 #: lib/api.ts:58
@@ -108,17 +108,12 @@ msgstr "Box Desktop 仅供盒子的管理员使用。"
 
 #: lib/api.ts:60
 #, fuzzy
-msgid "ZOOMRIYA ID couldn't check your password just now."
+msgid "ZOOMRIYA ID can't check your password right now. Try again shortly."
 msgstr "ZOOMRIYA ID 暂时无法验证你的密码。"
 
-#: lib/api.ts:61
+#: lib/api.ts:61 lib/api.ts:63
 #, fuzzy
-msgid "That password isn't right."
-msgstr "密码不正确。"
-
-#: lib/api.ts:63
-#, fuzzy
-msgid "That isn't your password."
+msgid "Incorrect password. Try again."
 msgstr "密码不正确。"
 
 #: lib/api.ts:64
@@ -143,7 +138,7 @@ msgstr "ZOOMRIYA ID 未接受此修改。"
 
 #: lib/api.ts:68
 #, fuzzy
-msgid "ZOOMRIYA ID couldn't make that change just now."
+msgid "ZOOMRIYA ID can't make that change right now. Try again shortly."
 msgstr "ZOOMRIYA ID 暂时无法完成此修改。"
 
 #: lib/api.ts:69
@@ -158,7 +153,7 @@ msgstr "盒子返回的答复无法读取。"
 
 #: lib/api.ts:71 lib/api.ts:81 tools/devices.ts:31
 #, fuzzy
-msgid "The box couldn't do that."
+msgid "The box can't do that right now. Try again."
 msgstr "盒子无法完成此操作。"
 
 #: lib/api.ts:72 pages/SignIn.svelte:196
@@ -172,7 +167,7 @@ msgstr ""
 
 #: lib/api.ts:74
 #, fuzzy
-msgid "The box couldn't keep that picture."
+msgid "Can't save the picture. Try again."
 msgstr "盒子无法保存这张图片。"
 
 #: lib/api.ts:75
@@ -185,7 +180,7 @@ msgid "Choose an app package: a file ending in .zapp."
 msgstr ""
 
 #: lib/api.ts:77
-msgid "There isn't room on the box for this file."
+msgid "Not enough space on the box for this file."
 msgstr ""
 
 #: lib/api.ts:78
@@ -193,7 +188,7 @@ msgid "The upload stopped. Try again."
 msgstr ""
 
 #: lib/api.ts:80
-msgid "The box couldn't keep that file. Try again."
+msgid "Can't save the file. Try again."
 msgstr ""
 
 #: lib/desk.svelte.ts:16
@@ -333,7 +328,7 @@ msgstr "备份"
 msgid "Installed"
 msgstr "已安装"
 
-#: lib/desk.svelte.ts:50 tools/AppsFile.svelte:63 tools/AppsInstalled.svelte:105
+#: lib/desk.svelte.ts:50 tools/AppsFile.svelte:63 tools/AppsInstalled.svelte:107
 msgid "Add from file"
 msgstr ""
 
@@ -387,32 +382,32 @@ msgstr "家庭动态"
 msgid "System log"
 msgstr "系统日志"
 
-#: lib/desk.svelte.ts:734
+#: lib/desk.svelte.ts:736
 #, fuzzy
 msgid "Restart the box?"
 msgstr "重启盒子吗？"
 
-#: lib/desk.svelte.ts:735
+#: lib/desk.svelte.ts:737
 #, fuzzy
 msgid "Everything stops for a minute or two, then starts again."
 msgstr "一切会停止一两分钟，然后重新启动。"
 
-#: lib/desk.svelte.ts:736 pages/Widgets.svelte:21
+#: lib/desk.svelte.ts:738 pages/Widgets.svelte:21
 #, fuzzy
 msgid "Restart"
 msgstr "重启"
 
-#: lib/desk.svelte.ts:748
+#: lib/desk.svelte.ts:750
 #, fuzzy
 msgid "Shut the box down?"
 msgstr "关闭盒子吗？"
 
-#: lib/desk.svelte.ts:749
+#: lib/desk.svelte.ts:751
 #, fuzzy
 msgid "All apps stop and backups pause until someone presses the power button."
 msgstr "所有应用都会停止，备份也会暂停，直到有人按下电源按钮。"
 
-#: lib/desk.svelte.ts:750 lib/words.ts:276 tools/Restarts.svelte:73
+#: lib/desk.svelte.ts:752 lib/words.ts:276 tools/Restarts.svelte:73
 #, fuzzy
 msgid "Shut down"
 msgstr "关机"
@@ -437,7 +432,7 @@ msgstr "GB"
 msgid "TB"
 msgstr "TB"
 
-#: lib/format.ts:44 tools/Display.svelte:31
+#: lib/format.ts:44 lib/myira.ts:69 tools/Display.svelte:31
 #, fuzzy
 msgid "Never"
 msgstr "从未"
@@ -467,10 +462,172 @@ msgstr "1 小时"
 msgid "{n} hours"
 msgstr "{n} 小时"
 
-#: lib/format.ts:86 tools/Display.svelte:31
+#: lib/format.ts:86 lib/myira.ts:69 tools/Display.svelte:31
 #, fuzzy
 msgid "{n} minutes"
 msgstr "{n} 分钟"
+
+#: lib/myira.ts:18
+msgid "Change the maintenance hour"
+msgstr ""
+
+#: lib/myira.ts:19 lib/words.ts:261 tools/Backups.svelte:132 tools/Backups.svelte:135
+#, fuzzy
+msgid "Back up now"
+msgstr "立即备份"
+
+#: lib/myira.ts:20
+msgid "Check for security fixes now"
+msgstr ""
+
+#: lib/myira.ts:21
+msgid "Change the volume"
+msgstr ""
+
+#: lib/myira.ts:22
+msgid "Change the appearance"
+msgstr ""
+
+#: lib/myira.ts:23
+msgid "Change when the screen locks or turns off"
+msgstr ""
+
+#: lib/myira.ts:24
+msgid "Change notifications"
+msgstr ""
+
+#: lib/myira.ts:25
+msgid "Change the dock"
+msgstr ""
+
+#: lib/myira.ts:26
+msgid "Mute or unmute"
+msgstr ""
+
+#: lib/myira.ts:27
+msgid "Change the language"
+msgstr ""
+
+#: lib/myira.ts:28
+msgid "Change the region"
+msgstr ""
+
+#: lib/myira.ts:29
+msgid "Change the town"
+msgstr ""
+
+#: lib/myira.ts:30
+msgid "Change the time zone"
+msgstr ""
+
+#: lib/myira.ts:31
+msgid "Change the keyboard layout"
+msgstr ""
+
+#: lib/myira.ts:32
+msgid "Change the mouse"
+msgstr ""
+
+#: lib/myira.ts:33
+msgid "Check the library"
+msgstr ""
+
+#: lib/myira.ts:47 lib/myira.ts:53 tools/LibraryCheck.svelte:69
+#, fuzzy
+msgid "Pause"
+msgstr "暂停"
+
+#: lib/myira.ts:47 lib/myira.ts:53 tools/LibraryCheck.svelte:69
+#, fuzzy
+msgid "Resume"
+msgstr "继续"
+
+#: lib/myira.ts:47 lib/myira.ts:48 lib/myira.ts:53
+msgid "Start"
+msgstr ""
+
+#: lib/myira.ts:48 tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/Restarts.svelte:63 tools/SignInCodes.svelte:94
+msgid "Change"
+msgstr ""
+
+#: lib/myira.ts:52 lib/words.ts:281 tools/Appearance.svelte:28
+#, fuzzy
+msgid "Daylight"
+msgstr "浅色"
+
+#: lib/myira.ts:52 lib/words.ts:280 tools/Appearance.svelte:28
+#, fuzzy
+msgid "Midnight"
+msgstr "深色"
+
+#: lib/myira.ts:53 tools/Keyboard.svelte:62
+#, fuzzy
+msgid "Slow"
+msgstr "慢"
+
+#: lib/myira.ts:53
+msgid "Normal"
+msgstr ""
+
+#: lib/myira.ts:53 tools/Keyboard.svelte:62
+#, fuzzy
+msgid "Fast"
+msgstr "快"
+
+#: lib/myira.ts:61 pages/Widgets.svelte:22
+#, fuzzy
+msgid "On"
+msgstr "开启"
+
+#: lib/myira.ts:63
+msgid "Add {app}"
+msgstr ""
+
+#: lib/myira.ts:63
+msgid "Remove {app}"
+msgstr ""
+
+#: lib/myira.ts:64 tools/Sound.svelte:62 tools/Sound.svelte:62
+#, fuzzy
+msgid "Mute"
+msgstr "静音"
+
+#: lib/myira.ts:64
+msgid "Unmute"
+msgstr ""
+
+#: lib/myira.ts:69 tools/Display.svelte:31
+#, fuzzy
+msgid "1 minute"
+msgstr "1 分钟"
+
+#: lib/myira.ts:70 lib/words.ts:265 tools/Display.svelte:130
+#, fuzzy
+msgid "Lock the screen after"
+msgstr "锁定屏幕前等待"
+
+#: lib/myira.ts:70 lib/words.ts:266 tools/Display.svelte:131
+#, fuzzy
+msgid "Turn the screen off after"
+msgstr "关闭屏幕前等待"
+
+#: lib/myira.ts:72
+msgid "Right button"
+msgstr ""
+
+#: lib/myira.ts:72
+msgid "Left button"
+msgstr ""
+
+#: lib/myira.ts:73 tools/Keyboard.svelte:74 tools/Keyboard.svelte:75
+#, fuzzy
+msgid "Natural scrolling"
+msgstr "内容移动（手指）"
+
+#: lib/myira.ts:73 tools/Keyboard.svelte:71 tools/Keyboard.svelte:72
+#, fuzzy
+msgid "Traditional scrolling"
+msgstr "画面移动（视图）"
 
 #: lib/network.ts:29
 #, fuzzy
@@ -487,19 +644,19 @@ msgstr "盒子的地址应类似 192.168.1.40。"
 msgid "Use at least 8 characters."
 msgstr "至少 8 个字符。"
 
-#: lib/people.ts:32
+#: lib/people.ts:32 pages/Setup.svelte:79 tools/ConsolePassword.svelte:26
 #, fuzzy
 msgid "The passwords don't match."
 msgstr "两次密码不一致。"
 
 #: lib/people.ts:37
 #, fuzzy
-msgid "Type their name."
+msgid "Enter their name."
 msgstr "请输入名字。"
 
 #: lib/people.ts:38
 #, fuzzy
-msgid "Type a username with no spaces."
+msgid "Enter a username with no spaces."
 msgstr "用户名不能有空格。"
 
 #: lib/people.ts:39 tools/EditPerson.svelte:39
@@ -512,7 +669,7 @@ msgstr "请选择家长或监护人。"
 msgid "Until {date}"
 msgstr "至 {date}"
 
-#: lib/support.ts:18 tools/ReviewBundle.svelte:46
+#: lib/support.ts:18 pages/Widgets.svelte:74 tools/ReviewBundle.svelte:46
 #, fuzzy
 msgid "No problems found"
 msgstr "未发现问题"
@@ -634,7 +791,7 @@ msgid "space usage full photos apps databases"
 msgstr "空间 使用 已满 照片 应用 数据库"
 
 #: lib/words.ts:177
-msgid "backup backups drive usb key copy nightly restore bring back safe"
+msgid "backup backups drive usb key copy nightly restore safe"
 msgstr ""
 
 #: lib/words.ts:178
@@ -1003,11 +1160,6 @@ msgstr "资料库"
 msgid "Check the library for damage"
 msgstr "检查资料库是否损坏"
 
-#: lib/words.ts:261 tools/Backups.svelte:132 tools/Backups.svelte:135
-#, fuzzy
-msgid "Back up now"
-msgstr "立即备份"
-
 #: lib/words.ts:262 tools/Backups.svelte:138 tools/Backups.svelte:140
 #, fuzzy
 msgid "Nightly backup"
@@ -1018,18 +1170,8 @@ msgid "Backup key"
 msgstr ""
 
 #: lib/words.ts:264 tools/Backups.svelte:166 tools/Backups.svelte:168 tools/RestoreBackup.svelte:104
-msgid "Bring a backup back"
+msgid "Restore backup"
 msgstr ""
-
-#: lib/words.ts:265 tools/Display.svelte:130
-#, fuzzy
-msgid "Lock the screen after"
-msgstr "锁定屏幕前等待"
-
-#: lib/words.ts:266 tools/Display.svelte:131
-#, fuzzy
-msgid "Turn the screen off after"
-msgstr "关闭屏幕前等待"
 
 #: lib/words.ts:267 tools/Contact.svelte:30 tools/Diagnostics.svelte:48
 #, fuzzy
@@ -1091,20 +1233,10 @@ msgstr "退出登录"
 msgid "log out logout switch user"
 msgstr "退出 注销 切换用户"
 
-#: lib/words.ts:280 tools/Appearance.svelte:28
-#, fuzzy
-msgid "Midnight"
-msgstr "深色"
-
 #: lib/words.ts:280
 #, fuzzy
 msgid "dark theme night"
 msgstr "深色 主题 夜间"
-
-#: lib/words.ts:281 tools/Appearance.svelte:28
-#, fuzzy
-msgid "Daylight"
-msgstr "浅色"
 
 #: lib/words.ts:281
 #, fuzzy
@@ -1133,7 +1265,7 @@ msgstr "把系统还原到更新之前。家人的文件会保留。"
 
 #: lib/words.ts:288
 #, fuzzy
-msgid "A drive needs checking"
+msgid "A drive needs attention"
 msgstr "有磁盘需要检查"
 
 #: lib/words.ts:288
@@ -1148,7 +1280,7 @@ msgstr "盒子变慢了"
 
 #: lib/words.ts:289
 #, fuzzy
-msgid "See which app is busy. Photos works hard after many new photos."
+msgid "See which app is busy. Photos is busy after many new photos."
 msgstr "查看哪个应用正忙。新增大量照片后，照片应用会忙一阵子。"
 
 #: lib/words.ts:290
@@ -1178,7 +1310,7 @@ msgstr "有人无法登录"
 
 #: lib/words.ts:292
 #, fuzzy
-msgid "Let them type a new password, or turn their account back on."
+msgid "Let them enter a new password, or turn their account back on."
 msgstr "请对方输入新密码，或重新启用其账户。"
 
 #: lib/words.ts:293
@@ -1198,7 +1330,7 @@ msgstr "磁盘健康"
 
 #: lib/words.ts:298
 #, fuzzy
-msgid "When a drive needs checking or replacing."
+msgid "When a drive needs attention or must be replaced."
 msgstr "何时需要检查或更换，以及何时恢复正常。"
 
 #: lib/words.ts:299
@@ -1213,7 +1345,7 @@ msgstr "安装了安全修复时。"
 
 #: lib/words.ts:300
 #, fuzzy
-msgid "When the box restarts by itself."
+msgid "When the box restarts automatically."
 msgstr "更新和还原的自动重启时间。"
 
 #: lib/words.ts:301
@@ -1247,7 +1379,7 @@ msgstr "管理员登录"
 
 #: lib/words.ts:304
 #, fuzzy
-msgid "When the setup code lets an admin back in, or is typed wrong."
+msgid "When the setup code resets an admin's password, or is typed wrong."
 msgstr "管理员在盒子上用设置码恢复访问，或输入了错误的设置码时。"
 
 #: lib/words.ts:305
@@ -1266,7 +1398,7 @@ msgid "When an app is installed, restored or removed."
 msgstr "应用安装、还原或移除时。"
 
 #: lib/words.ts:307
-msgid "When a backup fails or misses something, and when one is brought back."
+msgid "When a backup fails or misses something, and when one is restored."
 msgstr ""
 
 #: lib/words.ts:311
@@ -1371,7 +1503,7 @@ msgstr "登录"
 
 #: lib/words.ts:347
 #, fuzzy
-msgid "Wrong try"
+msgid "Failed sign-in"
 msgstr "尝试失败"
 
 #: lib/words.ts:348
@@ -1429,9 +1561,9 @@ msgstr "全部"
 msgid "Healthy"
 msgstr "正常"
 
-#: lib/words.ts:358
+#: lib/words.ts:358 pages/Widgets.svelte:74 tools/Security.svelte:106
 #, fuzzy
-msgid "Needs checking"
+msgid "Needs attention"
 msgstr "需要检查"
 
 #: lib/words.ts:358
@@ -1518,7 +1650,7 @@ msgstr "横向（上下颠倒）"
 msgid "Launcher"
 msgstr "启动栏"
 
-#: pages/Dock.svelte:73 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:82 tools/RestoreBackup.svelte:110
+#: pages/Dock.svelte:73 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:84 tools/RestoreBackup.svelte:110
 #, fuzzy
 msgid "Open"
 msgstr "打开"
@@ -1545,7 +1677,7 @@ msgstr "在手机或电脑上打开 {app}"
 
 #: pages/Elsewhere.svelte:10
 #, fuzzy
-msgid "Scan the code with a phone's camera, or type the address in a browser on the home network."
+msgid "Scan the code with a phone's camera, or enter the address in a browser on the home network."
 msgstr "用手机相机扫描二维码，或在家庭网络中的浏览器里输入地址。"
 
 #: pages/Lock.svelte:49
@@ -1568,26 +1700,21 @@ msgstr "在系统日志中搜索“{text}”"
 msgid "Search"
 msgstr "搜索"
 
-#: pages/MyiraPanel.svelte:18
+#: pages/MyiraPanel.svelte:19
 #, fuzzy
 msgid "I can help with the box. With the apps installed, I can do much more."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:19
+#: pages/MyiraPanel.svelte:20
 msgid "Myira needs her model to answer (4.3 GB)."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:20
+#: pages/MyiraPanel.svelte:21
 msgid "Myira can't answer right now. Try again in a moment."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:21
-msgid "Nothing was changed."
-msgstr ""
-
 #: pages/MyiraPanel.svelte:22
-#, fuzzy
-msgid "This needs your password, so it opens on its own page."
+msgid "Nothing was changed."
 msgstr ""
 
 #: pages/MyiraPanel.svelte:23
@@ -1598,97 +1725,88 @@ msgstr ""
 msgid "If someone is hurt or in danger, call {number} now."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:219
+#: pages/MyiraPanel.svelte:229
 msgid "In {tool}: "
 msgstr ""
 
-#: pages/MyiraPanel.svelte:273 pages/MyiraPanel.svelte:297 pages/TopBar.svelte:88 pages/TopBar.svelte:88
+#: pages/MyiraPanel.svelte:280 pages/MyiraPanel.svelte:304 pages/TopBar.svelte:88 pages/TopBar.svelte:88
 msgid "Myira"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:276
+#: pages/MyiraPanel.svelte:283
 msgid "Myira for ZOOMRIYA OS"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:278 pages/MyiraPanel.svelte:278
+#: pages/MyiraPanel.svelte:285 pages/MyiraPanel.svelte:285
 msgid "History"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:282 pages/MyiraPanel.svelte:282
+#: pages/MyiraPanel.svelte:289 pages/MyiraPanel.svelte:289
 msgid "New chat"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:288
+#: pages/MyiraPanel.svelte:295
 msgid "No chats yet."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:298
+#: pages/MyiraPanel.svelte:305
 msgid "for ZOOMRIYA OS"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:300
+#: pages/MyiraPanel.svelte:307
 msgid "Ask me anything, about the box or anything else."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:300
+#: pages/MyiraPanel.svelte:307
 msgid "Ask me about the box: storage, drives, backups, updates, the network and more."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:302
+#: pages/MyiraPanel.svelte:309
 msgid "Asking about {tool}"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:310
+#: pages/MyiraPanel.svelte:317
 msgid "Copying from the USB stick… {percent}%"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:310
+#: pages/MyiraPanel.svelte:317
 msgid "Downloading… {percent}%"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:316
+#: pages/MyiraPanel.svelte:323
 msgid "From a USB stick"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:317 pages/Widgets.svelte:140 tools/Resources.svelte:44
+#: pages/MyiraPanel.svelte:324 pages/Widgets.svelte:140 tools/Resources.svelte:44
 #, fuzzy
 msgid "Download"
 msgstr "下载"
 
-#: pages/MyiraPanel.svelte:320
+#: pages/MyiraPanel.svelte:327
 msgid "No USB stick with the model was found."
 msgstr ""
 
-#: pages/MyiraPanel.svelte:322
+#: pages/MyiraPanel.svelte:329
 msgid "Copy from {stick}"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:336 pages/SignIn.svelte:183
-#, fuzzy
-msgid "Not now"
-msgstr "以后再说"
-
-#: pages/MyiraPanel.svelte:337
-msgid "Confirm"
-msgstr ""
-
-#: pages/MyiraPanel.svelte:342
+#: pages/MyiraPanel.svelte:349
 msgid "Myira is answering"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:343
+#: pages/MyiraPanel.svelte:351
 msgid "From Help: {name}"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:345
+#: pages/MyiraPanel.svelte:353
 msgid "Open {tool}"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:356 pages/MyiraPanel.svelte:356
+#: pages/MyiraPanel.svelte:364 pages/MyiraPanel.svelte:364
 msgid "Ask Myira…"
 msgstr ""
 
-#: pages/MyiraPanel.svelte:357 pages/MyiraPanel.svelte:357
+#: pages/MyiraPanel.svelte:365 pages/MyiraPanel.svelte:365
 msgid "Send"
 msgstr ""
 
@@ -1711,7 +1829,7 @@ msgstr ""
 msgid "Admin"
 msgstr "管理员"
 
-#: pages/Setup.svelte:17 tools/PairLaptop.svelte:68 tools/PairPhone.svelte:67
+#: pages/Setup.svelte:17 tools/BackupKey.svelte:39 tools/PairLaptop.svelte:68 tools/PairPhone.svelte:67
 #, fuzzy
 msgid "Done"
 msgstr "完成"
@@ -1733,18 +1851,13 @@ msgstr "用户名最多 128 个字符。"
 
 #: pages/Setup.svelte:77
 #, fuzzy
-msgid "The password needs at least {count} characters."
+msgid "Choose a password with at least {count} characters."
 msgstr "密码至少需要 {count} 个字符。"
 
 #: pages/Setup.svelte:78
 #, fuzzy
-msgid "Type the password again."
+msgid "Enter the password again."
 msgstr "请再次输入密码。"
-
-#: pages/Setup.svelte:79 tools/ConsolePassword.svelte:26
-#, fuzzy
-msgid "The two passwords aren't the same."
-msgstr "两次输入的密码不一致。"
 
 #: pages/Setup.svelte:268
 msgid "Environment Canada"
@@ -1760,7 +1873,7 @@ msgstr ""
 
 #: pages/Setup.svelte:277 pages/Setup.svelte:354 pages/Setup.svelte:405 pages/Setup.svelte:424
 #, fuzzy
-msgid "Choose one to go on."
+msgid "Choose one to continue."
 msgstr "请选择一项以继续。"
 
 #: pages/Setup.svelte:280
@@ -1890,7 +2003,7 @@ msgstr "网络：已连接。"
 
 #: pages/Setup.svelte:382
 #, fuzzy
-msgid "No internet yet. You can go on; the box catches up once online."
+msgid "No internet yet. You can continue; the box updates once it's online."
 msgstr "无法连接网络。您可以继续；联网后会补上更新并校准时钟。"
 
 #: pages/Setup.svelte:384
@@ -2028,7 +2141,7 @@ msgstr "你的盒子的设置码"
 
 #: pages/Setup.svelte:462
 #, fuzzy
-msgid "Write it down and keep it with the box's papers. You need it if an admin can't sign in. It is shown only now."
+msgid "Write it down and keep it somewhere safe. You need it if an admin can't sign in. It is shown only now."
 msgstr "请抄下来，和盒子的资料放在一起，不要贴在盒子上。管理员无法登录或要清除盒子时需要它。只在此时显示。"
 
 #: pages/Setup.svelte:463
@@ -2078,7 +2191,7 @@ msgstr "登录"
 
 #: pages/SignIn.svelte:40
 #, fuzzy
-msgid "Let them back in"
+msgid "Reset password"
 msgstr "恢复访问"
 
 #: pages/SignIn.svelte:67
@@ -2087,7 +2200,7 @@ msgstr ""
 
 #: pages/SignIn.svelte:145
 #, fuzzy
-msgid "Type the setup code and the admin's username."
+msgid "Enter the setup code and the admin's username."
 msgstr "请输入设置码和管理员的用户名。"
 
 #: pages/SignIn.svelte:157
@@ -2110,8 +2223,13 @@ msgstr "请设置您自己的密码，至少 8 个字符。"
 msgid "New password again"
 msgstr "再次输入新密码"
 
+#: pages/SignIn.svelte:183
+#, fuzzy
+msgid "Not now"
+msgstr "以后再说"
+
 #: pages/SignIn.svelte:185
-msgid "We sent a 6-digit code to {address}. Enter it to sign in."
+msgid "Enter the 6-digit code sent to {address}."
 msgstr ""
 
 #: pages/SignIn.svelte:186 pages/SignIn.svelte:187 tools/MyCodes.svelte:76 tools/MyCodes.svelte:76
@@ -2129,7 +2247,7 @@ msgstr ""
 
 #: pages/SignIn.svelte:194
 #, fuzzy
-msgid "Forgot the password or lost your email? Type the box's setup code from the sticker. The admin gets a new password."
+msgid "Forgot the password or lost your email? Enter the box's setup code from the sticker. The admin gets a new password."
 msgstr ""
 
 #: pages/SignIn.svelte:198 pages/SignIn.svelte:198
@@ -2179,7 +2297,7 @@ msgstr "全部标为已读"
 
 #: pages/TopBar.svelte:104
 #, fuzzy
-msgid "Nothing new."
+msgid "No new notifications"
 msgstr "没有新消息。"
 
 #: pages/TopBar.svelte:111
@@ -2240,7 +2358,7 @@ msgstr ""
 
 #: pages/Widgets.svelte:18
 #, fuzzy
-msgid "{n} need checking"
+msgid "{n} need attention"
 msgstr "{n} 个需要检查"
 
 #: pages/Widgets.svelte:18
@@ -2253,11 +2371,6 @@ msgstr "全部正常"
 msgid "Needed"
 msgstr "需要"
 
-#: pages/Widgets.svelte:22
-#, fuzzy
-msgid "On"
-msgstr "开启"
-
 #: pages/Widgets.svelte:40 pages/Widgets.svelte:123 tools/ByApp.svelte:20
 #, fuzzy
 msgid "CPU"
@@ -2267,16 +2380,6 @@ msgstr "CPU"
 #, fuzzy
 msgid "Box health"
 msgstr "盒子状态"
-
-#: pages/Widgets.svelte:74 tools/Security.svelte:106
-#, fuzzy
-msgid "Needs a look"
-msgstr "需要查看"
-
-#: pages/Widgets.svelte:74
-#, fuzzy
-msgid "Everything's fine"
-msgstr "一切正常"
 
 #: pages/Widgets.svelte:74
 #, fuzzy
@@ -2355,7 +2458,7 @@ msgstr "打开 App Center"
 
 #: pages/Window.svelte:76
 #, fuzzy
-msgid "{app} opens on its own, for its safety."
+msgid "{app} opens in its own window, for security."
 msgstr "为了安全，{app} 单独打开。"
 
 #: pages/Window.svelte:84
@@ -2405,7 +2508,7 @@ msgstr "无传感器"
 
 #: tools/About.svelte:36
 #, fuzzy
-msgid "Running for"
+msgid "Uptime"
 msgstr "已运行"
 
 #: tools/About.svelte:39
@@ -2525,7 +2628,7 @@ msgstr "上次使用 {date}"
 msgid "Not used yet"
 msgstr "尚未使用"
 
-#: tools/Access.svelte:132 tools/AppsInstalled.svelte:89 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:29 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
+#: tools/Access.svelte:132 tools/AppsInstalled.svelte:91 tools/Devices.svelte:33 tools/Devices.svelte:62 tools/RemoveApp.svelte:17 tools/RemoveApp.svelte:29 tools/SignInCodes.svelte:50 tools/SignInCodes.svelte:95
 #, fuzzy
 msgid "Remove"
 msgstr "移除"
@@ -2537,12 +2640,12 @@ msgstr "把 .pub 文件放进 U 盘的 zoomriya/ssh。"
 
 #: tools/Access.svelte:136
 #, fuzzy
-msgid "Look on USB stick"
+msgid "Search USB stick"
 msgstr "在 U 盘中查找"
 
 #: tools/Access.svelte:138
 #, fuzzy
-msgid "From the computer you'll use."
+msgid "From the computer you will use."
 msgstr "从你要用的电脑上复制。"
 
 #: tools/Access.svelte:143
@@ -2565,48 +2668,6 @@ msgstr "盒子的密钥"
 msgid "Check it the first time you connect."
 msgstr "首次连接时请核对。"
 
-#: tools/Access.svelte:152 tools/People.svelte:63
-#, fuzzy
-msgid "Good to know"
-msgstr "须知"
-
-#: tools/Access.svelte:153
-#, fuzzy
-msgid "Changes by hand are yours"
-msgstr "手动更改由你负责"
-
-#: tools/Access.svelte:153
-#, fuzzy
-msgid "Updates and restores may undo them."
-msgstr "更新和还原可能会撤销这些更改。"
-
-#: tools/Access.svelte:154
-#, fuzzy
-msgid "Home network only"
-msgstr "仅限家庭网络"
-
-#: tools/Access.svelte:154
-#, fuzzy
-msgid "Never from the internet or ZOOMRIYA Connect."
-msgstr "绝不从互联网或 ZOOMRIYA Connect 连接。"
-
-#: tools/Access.svelte:155
-msgid "Terminal: at the box only"
-msgstr ""
-
-#: tools/Access.svelte:155
-msgid "Its password never works over the network."
-msgstr ""
-
-#: tools/Access.svelte:156
-#, fuzzy
-msgid "Reset removes the keys"
-msgstr "重置会移除密钥"
-
-#: tools/Access.svelte:156
-msgid "Resetting the box turns both off and removes the keys."
-msgstr ""
-
 #: tools/Activity.svelte:31
 #, fuzzy
 msgid "Sign-ins, new devices, share links and account changes in the apps, for 90 days."
@@ -2614,7 +2675,7 @@ msgstr "过去 90 天内谁登录了 Family Hub 和各应用、新设备、共�
 
 #: tools/Activity.svelte:35
 #, fuzzy
-msgid "Nothing yet."
+msgid "No activity yet"
 msgstr "暂无。"
 
 #: tools/Activity.svelte:37
@@ -2664,7 +2725,7 @@ msgstr "未满 18 岁"
 
 #: tools/AddPerson.svelte:70
 #, fuzzy
-msgid "Now let {name} type their own password. At least 8 characters."
+msgid "Now let {name} enter their own password. At least 8 characters."
 msgstr "现在请 {name} 输入自己的密码，至少 8 个字符。"
 
 #: tools/AddPerson.svelte:72 tools/NewPassword.svelte:46 tools/RestoreBackup.svelte:154
@@ -2679,7 +2740,7 @@ msgstr "添加"
 
 #: tools/AddPicture.svelte:31
 #, fuzzy
-msgid "Looking on the USB sticks…"
+msgid "Searching USB sticks…"
 msgstr "正在查找 U 盘…"
 
 #: tools/AddPicture.svelte:35
@@ -2709,7 +2770,7 @@ msgstr "U 盘顶层文件夹或其中文件夹里的 JPEG 或 PNG 图片。不�
 
 #: tools/AddPicture.svelte:62 tools/Backups.svelte:186 tools/RestoreBackup.svelte:113
 #, fuzzy
-msgid "Look again"
+msgid "Search again"
 msgstr "重新查找"
 
 #: tools/Appearance.svelte:18
@@ -2772,81 +2833,81 @@ msgstr ""
 msgid "Choose a file"
 msgstr ""
 
-#: tools/AppsInstalled.svelte:47
-#, fuzzy
-msgid "Go back to {app} {version}?"
-msgstr "回到 {app} {version}？"
-
 #: tools/AppsInstalled.svelte:48
 #, fuzzy
-msgid "{app} restarts on the version before."
+msgid "Restore {app} {version}?"
+msgstr "回到 {app} {version}？"
+
+#: tools/AppsInstalled.svelte:49
+#, fuzzy
+msgid "{app} restarts with the earlier version."
 msgstr "{app} 将以之前的版本重新启动。"
 
-#: tools/AppsInstalled.svelte:49 tools/Restore.svelte:21 tools/Restore.svelte:32 tools/Restore.svelte:77
+#: tools/AppsInstalled.svelte:50 tools/Backups.svelte:169 tools/Restore.svelte:21 tools/Restore.svelte:32 tools/Restore.svelte:77 tools/RestoreBackup.svelte:97 tools/RestoreBackup.svelte:159
 #, fuzzy
 msgid "Restore"
 msgstr "还原"
 
-#: tools/AppsInstalled.svelte:63
+#: tools/AppsInstalled.svelte:64
 #, fuzzy
 msgid "Installing {app}"
 msgstr "正在安装 {app}"
 
-#: tools/AppsInstalled.svelte:67
+#: tools/AppsInstalled.svelte:68
 #, fuzzy
 msgid "{app} {version} is installed"
 msgstr "{app} {version} 已安装"
 
-#: tools/AppsInstalled.svelte:67
+#: tools/AppsInstalled.svelte:68
 #, fuzzy
 msgid "It's running."
 msgstr "正在运行。"
 
-#: tools/AppsInstalled.svelte:69
+#: tools/AppsInstalled.svelte:70
 #, fuzzy
 msgid "{app} wasn't installed"
 msgstr "{app} 未能安装"
 
-#: tools/AppsInstalled.svelte:73
+#: tools/AppsInstalled.svelte:74
 #, fuzzy
 msgid "Installed apps"
 msgstr "已安装的应用"
 
-#: tools/AppsInstalled.svelte:76
+#: tools/AppsInstalled.svelte:77
 #, fuzzy
 msgid "Version {version}"
 msgstr "版本 {version}"
 
-#: tools/AppsInstalled.svelte:76
+#: tools/AppsInstalled.svelte:77
 #, fuzzy
 msgid "Installed {date}"
 msgstr "安装于 {date}"
 
-#: tools/AppsInstalled.svelte:76
-msgid "Installed by hand"
+#: tools/AppsInstalled.svelte:77
+msgid "Installed manually"
 msgstr ""
 
-#: tools/AppsInstalled.svelte:85
+#: tools/AppsInstalled.svelte:87
 #, fuzzy
 msgid "Restore {version}"
 msgstr "还原到 {version}"
 
-#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:97 tools/AppsInstalled.svelte:97
 #, fuzzy
 msgid "In dock"
 msgstr "已在程序坞"
 
-#: tools/AppsInstalled.svelte:95 tools/AppsInstalled.svelte:95
+#: tools/AppsInstalled.svelte:97 tools/AppsInstalled.svelte:97
 #, fuzzy
 msgid "Add to dock"
 msgstr "添加到程序坞"
 
-#: tools/AppsInstalled.svelte:104
+#: tools/AppsInstalled.svelte:106
 #, fuzzy
 msgid "No apps yet"
 msgstr "还没有应用"
 
-#: tools/AppsInstalled.svelte:104
+#: tools/AppsInstalled.svelte:106
 #, fuzzy
 msgid "Add apps from App Center."
 msgstr "从 U 盘添加 ZOOMRIYA 应用。"
@@ -2857,7 +2918,7 @@ msgstr ""
 
 #: tools/BackupKey.svelte:13
 #, fuzzy
-msgid "Keep it with your papers, away from the backup drive. A new box needs it to bring everything back."
+msgid "Keep it with your documents, away from the backup drive. A new box needs it to restore everything."
 msgstr ""
 
 #: tools/BackupKey.svelte:34
@@ -2871,10 +2932,6 @@ msgstr ""
 
 #: tools/BackupKey.svelte:38
 msgid "Print"
-msgstr ""
-
-#: tools/BackupKey.svelte:39
-msgid "I've kept it"
 msgstr ""
 
 #: tools/Backups.svelte:67 tools/Backups.svelte:143 tools/RestoreBackup.svelte:109
@@ -2913,7 +2970,7 @@ msgid "Show key"
 msgstr ""
 
 #: tools/Backups.svelte:96 tools/Backups.svelte:109
-msgid "Bringing a backup back"
+msgid "Restoring backup"
 msgstr ""
 
 #: tools/Backups.svelte:96
@@ -2947,7 +3004,7 @@ msgid "The last backup failed"
 msgstr "上次备份失败"
 
 #: tools/Backups.svelte:111
-msgid "The backup of {date} is back"
+msgid "The backup of {date} is restored"
 msgstr ""
 
 #: tools/Backups.svelte:112
@@ -2960,11 +3017,11 @@ msgid "Its apps are running again."
 msgstr ""
 
 #: tools/Backups.svelte:114
-msgid "Not everything came back"
+msgid "Not everything was restored"
 msgstr ""
 
 #: tools/Backups.svelte:114
-msgid "Each app that didn't is below."
+msgid "The apps that weren't restored are below."
 msgstr ""
 
 #: tools/Backups.svelte:118
@@ -3015,18 +3072,14 @@ msgstr ""
 msgid "Not plugged in"
 msgstr ""
 
-#: tools/Backups.svelte:144 tools/ConsolePassword.svelte:34 tools/Restarts.svelte:63 tools/SignInCodes.svelte:94
-msgid "Change"
-msgstr ""
-
 #: tools/Backups.svelte:146
 #, fuzzy
-msgid "Needed to bring a backup back. Keep it away from the drive."
+msgid "Needed to restore a backup. Keep it away from the drive."
 msgstr ""
 
 #: tools/Backups.svelte:151
 #, fuzzy
-msgid "What went wrong last time"
+msgid "Problems in the last backup"
 msgstr "上次出了什么问题"
 
 #: tools/Backups.svelte:151
@@ -3050,15 +3103,11 @@ msgstr ""
 
 #: tools/Backups.svelte:167
 #, fuzzy
-msgid "On a new box: set it up, install the apps, then bring their data back here."
+msgid "On a new box: set it up, install the apps, then restore their data here."
 msgstr ""
 
 #: tools/Backups.svelte:168
-msgid "Choose the drive and the backup, then type the backup key."
-msgstr ""
-
-#: tools/Backups.svelte:169 tools/RestoreBackup.svelte:97 tools/RestoreBackup.svelte:159
-msgid "Bring back"
+msgid "Choose the drive and the backup, then enter the backup key."
 msgstr ""
 
 #: tools/Backups.svelte:178
@@ -3071,7 +3120,7 @@ msgid "No drive found"
 msgstr ""
 
 #: tools/Backups.svelte:180
-msgid "Plug one in, then look again."
+msgid "Plug one in, then search again."
 msgstr ""
 
 #: tools/Backups.svelte:182
@@ -3207,7 +3256,7 @@ msgid "Remove {name}?"
 msgstr ""
 
 #: tools/Devices.svelte:32
-msgid "It stops reaching the box at once. Pair it again to bring it back."
+msgid "It can't reach the box any more. Pair it again to use it."
 msgstr ""
 
 #: tools/Devices.svelte:51
@@ -3223,7 +3272,7 @@ msgid "Not connected yet"
 msgstr ""
 
 #: tools/Devices.svelte:59
-msgid "Each one is paired at home, once. Removing one stops it at once."
+msgid "Pair each device once, at home. A removed device can't reach the box any more."
 msgstr ""
 
 #: tools/Devices.svelte:65 tools/Diagnostics.svelte:74 tools/Security.svelte:149
@@ -3244,7 +3293,7 @@ msgid "Shows a code to scan with the ZOOMRIYA app."
 msgstr ""
 
 #: tools/Devices.svelte:72
-msgid "Shows a code to type into the ZOOMRIYA app on the laptop."
+msgid "Shows a code to enter in the ZOOMRIYA app on the laptop."
 msgstr ""
 
 #: tools/Diagnostics.svelte:48
@@ -3347,14 +3396,9 @@ msgstr "在 {url} 上传。"
 msgid "Give support the code you get."
 msgstr "把得到的代码告诉支持人员。"
 
-#: tools/Display.svelte:31
-#, fuzzy
-msgid "1 minute"
-msgstr "1 分钟"
-
 #: tools/Display.svelte:86 tools/Display.svelte:90
 #, fuzzy
-msgid "Keep these settings? Reverting in {n} s."
+msgid "Keep these settings? The previous settings return in {n} seconds."
 msgstr "保留这些设置吗？{n} 秒后恢复。"
 
 #: tools/Display.svelte:116
@@ -3374,7 +3418,7 @@ msgstr "适用于此屏幕前的所有人。盒子会继续运行。"
 
 #: tools/Display.svelte:130
 #, fuzzy
-msgid "An admin's password brings the desktop back."
+msgid "An admin's password unlocks it."
 msgstr "管理员的密码可以回到桌面。"
 
 #: tools/Display.svelte:131
@@ -3397,9 +3441,9 @@ msgstr "用于接在盒子上的屏幕。"
 msgid "Go back"
 msgstr "恢复"
 
-#: tools/Display.svelte:151
+#: tools/Display.svelte:151 tools/Network.svelte:164
 #, fuzzy
-msgid "Keep"
+msgid "Keep settings"
 msgstr "保留"
 
 #: tools/Display.svelte:158
@@ -3429,7 +3473,7 @@ msgstr "大小"
 
 #: tools/Drives.svelte:14
 #, fuzzy
-msgid "Place"
+msgid "Location"
 msgstr "位置"
 
 #: tools/Drives.svelte:14
@@ -3454,7 +3498,7 @@ msgstr "修改您的密码。"
 
 #: tools/EditPerson.svelte:85
 #, fuzzy
-msgid "Forgotten? {name} types a new one here."
+msgid "Forgotten? {name} enters a new one here."
 msgstr "忘记了？请 {name} 在这里输入新密码。"
 
 #: tools/EditPerson.svelte:90
@@ -3513,15 +3557,15 @@ msgid "Off. They can't sign in."
 msgstr "已停用，无法登录。"
 
 #: tools/FamilyEmail.svelte:35 tools/MyCodes.svelte:23
-msgid "That doesn't look like an email address."
+msgid "Enter a valid email address."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:39
-msgid "Type the email account's password."
+msgid "Enter the email account's password."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:44
-msgid "Type the server and port your email provider gives."
+msgid "Enter the server and port your email provider gives."
 msgstr ""
 
 #: tools/FamilyEmail.svelte:70
@@ -3575,7 +3619,7 @@ msgstr "互联网访问"
 
 #: tools/Internet.svelte:38
 #, fuzzy
-msgid "What may leave the box. Apps are blocked unless they say why."
+msgid "What the box may send to the internet. An app that doesn't say why is blocked."
 msgstr "可以离开盒子的内容。应用若不说明发送什么、为什么发送，就会被阻止。"
 
 #: tools/Internet.svelte:39 tools/Internet.svelte:41
@@ -3585,7 +3629,7 @@ msgstr "应用离线"
 
 #: tools/Internet.svelte:40
 #, fuzzy
-msgid "No app reaches the internet. Security fixes and the time still come in."
+msgid "No app reaches the internet. Security fixes and the clock still work."
 msgstr "所有应用都断开互联网。盒子仍会获取安全更新和时间。"
 
 #: tools/Internet.svelte:43 tools/Internet.svelte:45
@@ -3595,7 +3639,7 @@ msgstr "全部离线"
 
 #: tools/Internet.svelte:44
 #, fuzzy
-msgid "Nothing leaves home, not even security fixes. Turn it off again soon."
+msgid "No internet at all, not even for security fixes. Turn it off again soon."
 msgstr "任何内容都不会离开你的家庭网络，包括安全更新。请尽快关闭，让盒子跟上更新。"
 
 #: tools/Internet.svelte:49
@@ -3605,7 +3649,7 @@ msgstr "用于：{feature}"
 
 #: tools/Internet.svelte:49
 #, fuzzy
-msgid "What leaves: {what}"
+msgid "What is sent: {what}"
 msgstr "发送的内容：{what}"
 
 #: tools/Internet.svelte:50
@@ -3645,7 +3689,7 @@ msgstr "过去 {days} 天被阻止的"
 
 #: tools/Internet.svelte:63
 #, fuzzy
-msgid "What the box stopped from leaving, by the app that tried."
+msgid "What the box blocked, by app."
 msgstr "盒子阻止外发的内容，按尝试的应用列出。"
 
 #: tools/Internet.svelte:67 tools/Security.svelte:96
@@ -3665,7 +3709,7 @@ msgstr "无"
 
 #: tools/Internet.svelte:69
 #, fuzzy
-msgid "Nothing was stopped."
+msgid "Nothing was blocked."
 msgstr "没有任何内容被阻止。"
 
 #: tools/Keyboard.svelte:53
@@ -3688,35 +3732,15 @@ msgstr "左"
 msgid "Right"
 msgstr "右"
 
-#: tools/Keyboard.svelte:62
-#, fuzzy
-msgid "Slow"
-msgstr "慢"
-
-#: tools/Keyboard.svelte:62
-#, fuzzy
-msgid "Fast"
-msgstr "快"
-
 #: tools/Keyboard.svelte:66
 #, fuzzy
 msgid "Moves further when the mouse moves fast."
 msgstr "鼠标移动越快，指针移得越远。"
 
-#: tools/Keyboard.svelte:71 tools/Keyboard.svelte:72
-#, fuzzy
-msgid "Screen moves (view)"
-msgstr "画面移动（视图）"
-
 #: tools/Keyboard.svelte:71
 #, fuzzy
 msgid "Scrolling moves the visible part of the page."
 msgstr "滚动时移动页面的可见部分。"
-
-#: tools/Keyboard.svelte:74 tools/Keyboard.svelte:75
-#, fuzzy
-msgid "Content moves (finger)"
-msgstr "内容移动（手指）"
 
 #: tools/Keyboard.svelte:74
 #, fuzzy
@@ -3798,12 +3822,12 @@ msgstr "上次检查：发现 {n} 个问题，并已尽可能修复。"
 
 #: tools/LibraryCheck.svelte:26
 #, fuzzy
-msgid "Last check found {n} damaged files. Bring them back from a backup."
+msgid "Last check found {n} damaged files. Restore them from a backup."
 msgstr "上次检查：{n} 个损坏的文件。只有一个磁盘，无法修复：请从备份中恢复。"
 
 #: tools/LibraryCheck.svelte:27
 #, fuzzy
-msgid "The last check found nothing needing repair."
+msgid "The last check found no problems."
 msgstr "上次检查没有发现需要修复的内容。"
 
 #: tools/LibraryCheck.svelte:58
@@ -3818,23 +3842,13 @@ msgstr "检查已暂停于 {percent}%"
 
 #: tools/LibraryCheck.svelte:62
 #, fuzzy
-msgid "It carries on from there when you resume it."
+msgid "Resume continues from there."
 msgstr "继续后会从那里接着进行。"
 
 #: tools/LibraryCheck.svelte:65
 #, fuzzy
-msgid "The box also checks once a month by itself."
+msgid "The box also checks every month."
 msgstr "盒子每月也会自动检查一次。"
-
-#: tools/LibraryCheck.svelte:69
-#, fuzzy
-msgid "Pause"
-msgstr "暂停"
-
-#: tools/LibraryCheck.svelte:69
-#, fuzzy
-msgid "Resume"
-msgstr "继续"
 
 #: tools/LibraryCheck.svelte:69 tools/Security.svelte:120
 #, fuzzy
@@ -3848,16 +3862,16 @@ msgstr "盒子在过去一个月报告的内容。可在控制面板 › 通知�
 
 #: tools/LogNotifications.svelte:22
 #, fuzzy
-msgid "Nothing in the last month."
+msgid "No notifications in the last month"
 msgstr "过去一个月没有内容。"
 
 #: tools/Logs.svelte:60
 #, fuzzy
-msgid "Nothing here."
+msgid "No entries"
 msgstr "这里什么也没有。"
 
 #: tools/MyCodes.svelte:27
-msgid "Type your password."
+msgid "Enter your password."
 msgstr ""
 
 #: tools/MyCodes.svelte:61
@@ -3866,7 +3880,7 @@ msgstr ""
 
 #: tools/MyCodes.svelte:63
 #, fuzzy
-msgid "After your password, enter a code we email you. Each device is remembered 30 days."
+msgid "After your password, enter a code sent by email. Each device is remembered for 30 days."
 msgstr ""
 
 #: tools/MyCodes.svelte:65 tools/MyCodes.svelte:65
@@ -3878,7 +3892,7 @@ msgid "Send a code"
 msgstr ""
 
 #: tools/MyCodes.svelte:74
-msgid "We sent a 6-digit code to {address}. Enter it to turn sign-in codes on."
+msgid "To turn on sign-in codes, enter the 6-digit code sent to {address}."
 msgstr ""
 
 #: tools/Network.svelte:102
@@ -3933,7 +3947,7 @@ msgstr "盒子通过网线连接路由器。"
 
 #: tools/Network.svelte:140
 #, fuzzy
-msgid "New settings undo themselves after a few minutes unless you keep them."
+msgid "New settings are undone after a few minutes unless you keep them."
 msgstr "新设置会先试用几分钟，如未保留则自动恢复。"
 
 #: tools/Network.svelte:141
@@ -3956,11 +3970,6 @@ msgstr "当前地址：{address}。"
 msgid "Undone at {time} unless kept."
 msgstr "如未保留，将在 {time} 恢复。"
 
-#: tools/Network.svelte:164
-#, fuzzy
-msgid "Keep them"
-msgstr "保留"
-
 #: tools/NewPassword.svelte:41
 #, fuzzy
 msgid "New password for {name}"
@@ -3968,12 +3977,12 @@ msgstr "{name} 的新密码"
 
 #: tools/NewPassword.svelte:42
 #, fuzzy
-msgid "Type a new password. At least 8 characters."
+msgid "Enter a new password. At least 8 characters."
 msgstr "输入新密码，至少 8 个字符。"
 
 #: tools/NewPassword.svelte:43
 #, fuzzy
-msgid "Let {name} type a new one, at least 8 characters. They are signed out everywhere."
+msgid "Let {name} enter a new one, at least 8 characters. They are signed out everywhere."
 msgstr "请 {name} 输入新密码，至少 8 个字符。所有设备都会退出登录。"
 
 #: tools/NewPassword.svelte:44
@@ -4009,7 +4018,7 @@ msgstr ""
 
 #: tools/OwnName.svelte:59
 #, fuzzy
-msgid "With your own domain, the box answers at home.your-domain with a real padlock. Your DNS provider gives the key."
+msgid "With your own domain, the box opens at home.your-domain with no browser warning. Your DNS provider gives the key."
 msgstr ""
 
 #: tools/OwnName.svelte:60
@@ -4058,7 +4067,7 @@ msgstr ""
 
 #: tools/PairLaptop.svelte:70
 #, fuzzy
-msgid "In the ZOOMRIYA app on the laptop, choose Pair with a box and type this code."
+msgid "In the ZOOMRIYA app on the laptop, choose Pair with a box and enter this code."
 msgstr ""
 
 #: tools/PairLaptop.svelte:72 tools/PairPhone.svelte:71
@@ -4071,7 +4080,7 @@ msgid "Pair each laptop once, at home. It needs the ZOOMRIYA app."
 msgstr ""
 
 #: tools/PairLaptop.svelte:77 tools/PairLaptop.svelte:77
-msgid "Whose laptop, like Anna's laptop"
+msgid "Laptop's name, like Anna's laptop"
 msgstr ""
 
 #: tools/PairLaptop.svelte:79 tools/PairPhone.svelte:78
@@ -4092,7 +4101,7 @@ msgid "Pair each phone once, here at home."
 msgstr ""
 
 #: tools/PairPhone.svelte:76 tools/PairPhone.svelte:76
-msgid "Whose phone, like Anna's phone"
+msgid "Phone's name, like Anna's phone"
 msgstr ""
 
 #: tools/PasteKey.svelte:20 tools/PasteKey.svelte:20
@@ -4145,6 +4154,11 @@ msgstr "编辑"
 msgid "They choose their own password, here at the box."
 msgstr "密码由本人在盒子上设置。"
 
+#: tools/People.svelte:63
+#, fuzzy
+msgid "Good to know"
+msgstr "须知"
+
 #: tools/People.svelte:64
 #, fuzzy
 msgid "Same in Family Hub"
@@ -4172,7 +4186,7 @@ msgstr "始终保留管理员"
 
 #: tools/People.svelte:66
 #, fuzzy
-msgid "You can't turn off or demote yourself."
+msgid "You can't turn off your own account or remove yourself as admin."
 msgstr "不能停用自己的账户，也不能取消自己的管理员身份。"
 
 #: tools/RemoteAccess.svelte:56
@@ -4216,7 +4230,7 @@ msgstr ""
 
 #: tools/RemoteAccess.svelte:74
 #, fuzzy
-msgid "You have two routers in a row. Bridge mode lets yours open a port."
+msgid "You have two routers. Bridge mode lets yours open a port."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:75
@@ -4284,7 +4298,7 @@ msgid "Port on the router"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:129
-msgid "Opened, but on the inner of two routers"
+msgid "Opened, but only on the second router"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:129
@@ -4308,7 +4322,7 @@ msgid "Not available"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:133
-msgid "When nothing direct works"
+msgid "Without a direct connection"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:134
@@ -4321,7 +4335,7 @@ msgstr ""
 
 #: tools/RemoteAccess.svelte:141
 #, fuzzy
-msgid "Optional: your own domain gives a real padlock and a name for guests."
+msgid "Optional: your own domain removes the browser warning and gives guests a name to open."
 msgstr ""
 
 #: tools/RemoteAccess.svelte:144
@@ -4333,7 +4347,7 @@ msgid "Stop using it"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:149
-msgid "Valid for {n} more days; renewed by itself"
+msgid "Valid for {n} more days; renews automatically"
 msgstr ""
 
 #: tools/RemoteAccess.svelte:150
@@ -4537,7 +4551,7 @@ msgstr "盒子 24/7 运行，已关闭省电模式。"
 
 #: tools/Restarts.svelte:72
 #, fuzzy
-msgid "If shut down, someone must press its power button."
+msgid "After shutdown, press the power button to start it."
 msgstr "如果关机，需要到现场重新开机。"
 
 #: tools/Restore.svelte:20
@@ -4577,7 +4591,7 @@ msgstr "还原系统吗？"
 
 #: tools/Restore.svelte:30
 #, fuzzy
-msgid "On the next restart, the OS goes back to {time} ({what}). Family files stay."
+msgid "The next restart restores the OS to {time} ({what}). Family files stay."
 msgstr "下次重启时，系统会回到 {time}（{what}）。家人的文件和应用数据保持不变。"
 
 #: tools/Restore.svelte:40
@@ -4602,7 +4616,7 @@ msgstr "重置系统吗？"
 
 #: tools/Restore.svelte:56
 #, fuzzy
-msgid "On restart, the system goes back to as new. Apps and data stay."
+msgid "On restart, the system is like new. Apps and data stay."
 msgstr "重启时系统会恢复到出厂状态。家人的应用和数据会保留。"
 
 #: tools/Restore.svelte:57 tools/Restore.svelte:92
@@ -4617,7 +4631,7 @@ msgstr "清除全部吗？"
 
 #: tools/Restore.svelte:64
 #, fuzzy
-msgid "On restart, every app, account, photo and message is deleted for good. Type the setup code and your password."
+msgid "On restart, every app, account, photo and message is deleted for good. Enter the setup code and your password."
 msgstr "重启时会删除每个应用、账户、照片和消息。此操作无法撤销。请输入贴纸上的设置码和您的密码。"
 
 #: tools/Restore.svelte:65
@@ -4627,7 +4641,7 @@ msgstr "设置码，例如 ABCD-EFGH"
 
 #: tools/Restore.svelte:73
 #, fuzzy
-msgid "Takes the OS back to an earlier point. Your files stay. Try this first."
+msgid "Restores the OS to an earlier point. Your files stay. Try this first."
 msgstr "将系统还原到之前的状态。家人的文件和应用数据保持不变。请先试试这个。"
 
 #: tools/Restore.svelte:83
@@ -4642,7 +4656,7 @@ msgstr "当前为 {version}。跳过 {taken}。"
 
 #: tools/Restore.svelte:94
 #, fuzzy
-msgid "Takes the OS back to as new, then updates it. Your data stays."
+msgid "Makes the OS like new, then updates it. Your data stays."
 msgstr "将系统恢复到出厂状态并更新。您的数据保留。还原无效时使用。"
 
 #: tools/Restore.svelte:95
@@ -4677,16 +4691,16 @@ msgid "{n} files from the drive"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:84
-msgid "Choose what to bring back."
+msgid "Choose what to restore."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:94
-msgid "Bring this backup back?"
+msgid "Restore this backup?"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:95
 #, fuzzy
-msgid "The apps you chose go back to {date}. They stop while it happens."
+msgid "The apps you chose are restored to {date}. They stop during the restore."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:106
@@ -4698,12 +4712,12 @@ msgid "No backup drive found"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:107
-msgid "Plug in the drive with the ZOOMRIYA Backup folder, then look again."
+msgid "Plug in the drive with the ZOOMRIYA Backup folder, then search again."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:115
 #, fuzzy
-msgid "Choose a backup, then type the backup key."
+msgid "Choose a backup, then enter the backup key."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:116
@@ -4719,7 +4733,7 @@ msgid "Open backup"
 msgstr ""
 
 #: tools/RestoreBackup.svelte:131
-msgid "The backup of {date}. Choose what comes back."
+msgid "The backup of {date}. Choose what to restore."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:146
@@ -4728,7 +4742,7 @@ msgstr ""
 
 #: tools/RestoreBackup.svelte:149
 #, fuzzy
-msgid "Your account comes back with a new password. The backup key proves it is yours."
+msgid "Your account is restored with a new password. The backup key proves it is yours."
 msgstr ""
 
 #: tools/RestoreBackup.svelte:150
@@ -4855,14 +4869,14 @@ msgstr "暂无更新。"
 msgid "Installing security fixes now."
 msgstr "正在安装安全更新。"
 
-#: tools/Security.svelte:108
+#: tools/Security.svelte:108 tools/Security.svelte:134
 #, fuzzy
 msgid "Protected"
 msgstr "已受保护"
 
 #: tools/Security.svelte:108
 #, fuzzy
-msgid "Security fixes install by themselves, and the firewall is always on."
+msgid "Security fixes install automatically, and the firewall is always on."
 msgstr "安全更新会自动安装，防火墙始终开启。"
 
 #: tools/Security.svelte:111
@@ -4902,7 +4916,7 @@ msgstr "正在检查…"
 
 #: tools/Security.svelte:123
 #, fuzzy
-msgid "{n} programs confined"
+msgid "{n} programs protected"
 msgstr "已限制 {n} 个程序"
 
 #: tools/Security.svelte:128
@@ -4912,12 +4926,7 @@ msgstr "程序（{n}）"
 
 #: tools/Security.svelte:134
 #, fuzzy
-msgid "Confined"
-msgstr "已限制"
-
-#: tools/Security.svelte:134
-#, fuzzy
-msgid "Watched only"
+msgid "Only watched"
 msgstr "仅监视"
 
 #: tools/Security.svelte:145
@@ -4982,7 +4991,7 @@ msgstr "盒子连到互联网的每一次连接，以及发起它的应用。"
 
 #: tools/Security.svelte:192
 #, fuzzy
-msgid "Nothing left the box for the internet."
+msgid "Nothing was sent to the internet."
 msgstr "没有任何内容从盒子发往互联网。"
 
 #: tools/SignInCodes.svelte:35
@@ -5064,11 +5073,6 @@ msgstr ""
 #, fuzzy
 msgid "None found"
 msgstr "未找到"
-
-#: tools/Sound.svelte:62 tools/Sound.svelte:62
-#, fuzzy
-msgid "Mute"
-msgstr "静音"
 
 #: tools/Sound.svelte:70
 #, fuzzy
@@ -5175,7 +5179,7 @@ msgstr "盒子的日期和时间以它为准。"
 
 #: tools/Time.svelte:52
 #, fuzzy
-msgid "Set by itself from the internet."
+msgid "From the internet."
 msgstr "已通过互联网自动设置。"
 
 #: tools/Time.svelte:52

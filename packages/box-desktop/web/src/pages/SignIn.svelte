@@ -37,7 +37,7 @@
 	});
 
 	const buttonWords = $derived(
-		({ password: _('Sign in'), new: _('Sign in'), code: _('Sign in'), recover: _('Let them back in') } as Record<Step, string>)[step]
+		({ password: _('Sign in'), new: _('Sign in'), code: _('Sign in'), recover: _('Reset password') } as Record<Step, string>)[step]
 	);
 
 	function back(): void {
@@ -142,7 +142,7 @@
 	async function recover(): Promise<void> {
 		const name = recoverUser.trim();
 		const words = !recoverCode.trim() || !name
-			? _("Type the setup code and the admin's username.")
+			? _("Enter the setup code and the admin's username.")
 			: passwordProblem(newPassword, newAgain);
 		if (words) {
 			problem = words;
@@ -182,7 +182,7 @@
 			<Password bind:value={newAgain} placeholder={_('New password again')} enter={go} autocomplete="new-password" />
 			<div><button type="button" class="flat" onclick={() => { step = 'password'; newPassword = newAgain = password = ''; }}>{_('Not now')}</button></div>
 		{:else if step === 'code'}
-			<p class="lead">{sentTo ? fill(_('We sent a 6-digit code to {address}. Enter it to sign in.'), { address: sentTo }) : _('Enter the code we sent to your email.')}</p>
+			<p class="lead">{sentTo ? fill(_('Enter the 6-digit code sent to {address}.'), { address: sentTo }) : _('Enter the code sent to your email.')}</p>
 			<input bind:this={codeField} type="text" inputmode="numeric" bind:value={code} placeholder={_('6-digit code')}
 				aria-label={_('6-digit code')} autocomplete="one-time-code" onkeydown={enter} />
 			<label class="check"><input type="checkbox" bind:checked={remember} />{_("Don't ask again on this device for 30 days")}</label>
@@ -191,7 +191,7 @@
 				<button type="button" class="flat" onclick={sendAgain} disabled={busy}>{_('Send a new code')}</button>
 			</div>
 		{:else if step === 'recover'}
-			<p class="lead">{_("Forgot the password or lost your email? Type the box's setup code from the sticker. The admin gets a new password.")}</p>
+			<p class="lead">{_("Forgot the password or lost your email? Enter the box's setup code from the sticker. The admin gets a new password.")}</p>
 			{#if desk.side !== 'screen'}
 				<p class="error">{_("This works at the box's own screen only.")}</p>
 			{/if}

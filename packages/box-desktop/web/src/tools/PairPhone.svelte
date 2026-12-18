@@ -3,7 +3,7 @@
 	// the ZOOMRIYA app scans, here at home. It works once, for ten
 	// minutes; the sheet closes by itself when the phone is paired.
 	import { onDestroy } from 'svelte';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import QR from '../components/QR.svelte';
 	import Sheet from '../components/Sheet.svelte';
 	import { deviceWords, devices, pairing, stopPairing } from './devices';
@@ -68,12 +68,12 @@
 	{:else if url}
 		<p class="lead">{_('In the ZOOMRIYA app on the phone, choose Pair with a box and scan this code.')}</p>
 		<div class="center"><QR text={url} size={260} /></div>
-		<p class="row-sub center">{fill(_('This code works once, for {n} more minutes.'), { n: minutes })}</p>
+		<p class="row-sub center">{_n(minutes, 'This code works once, for {n} more minute.', 'This code works once, for {n} more minutes.')}</p>
 		<div class="row-end"><button onclick={finish}>{_('Cancel')}</button></div>
 	{:else}
 		<p class="lead">{_('Pair each phone once, here at home.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
-		<input type="text" bind:value={name} placeholder={_("Whose phone, like Anna's phone")} aria-label={_("Whose phone, like Anna's phone")} autofocus />
+		<input type="text" bind:value={name} placeholder={_("Phone's name, like Anna's phone")} aria-label={_("Phone's name, like Anna's phone")} autofocus />
 		{#if problem}<p class="error" role="alert">{problem}</p>{/if}
 		<div class="row-end"><button class="primary" onclick={show}>{_('Show the code')}</button></div>
 	{/if}

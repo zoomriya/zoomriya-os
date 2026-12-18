@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -37,7 +38,7 @@ func TestTheModelIsFetchedAsItsOwnAccount(t *testing.T) {
 			ran = strings.Join(r, " ")
 		}
 	}
-	for _, want := range []string{"--unit=zoomriya-model-fetch", "--property=User=zoomriya-model-fetch",
+	for _, want := range []string{"--no-block", "--unit=zoomriya-model-fetch", "--property=User=zoomriya-model-fetch",
 		"--property=ReadWritePaths=/data/models/llms", agentPath + " model-fetch e2b-backup"} {
 		if !strings.Contains(ran, want) {
 			t.Errorf("%q not in %q", want, ran)
@@ -45,6 +46,34 @@ func TestTheModelIsFetchedAsItsOwnAccount(t *testing.T) {
 	}
 	if _, err := agent.Handle(Request{Op: "model", Action: str("download"), Name: str("big"), By: "ada"}); err == nil {
 		t.Error("an unknown model was fetched")
+	}
+}
+
+// The download's unit runs the agent as zoomriya-model-fetch: the program
+// itself must let that job through without root, and nothing else. An unknown
+// model ends the job (2) before it touches the disk or the internet.
+func TestTheDownloadJobRunsWithoutRoot(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("running as root")
+	}
+	program := filepath.Join(t.TempDir(), "zoomriya-agent")
+	if out, err := exec.Command("go", "build", "-o", program, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build: %v\n%s", err, out)
+	}
+	fetch := exec.Command(program, "model-fetch", "unknown")
+	if out, _ := fetch.CombinedOutput(); fetch.ProcessState.ExitCode() != 2 || strings.Contains(string(out), "root") {
+		t.Errorf("model-fetch: exit %d, %s", fetch.ProcessState.ExitCode(), out)
+	}
+	// The factory build's list: the same files the box checks for.
+	out, err := exec.Command(program, "model-files", "e2b").Output()
+	if lines := strings.Split(strings.TrimSpace(string(out)), "\n"); err != nil || len(lines) != len(modelFiles["e2b"]) ||
+		!strings.HasPrefix(lines[0], "gemma-4-E2B-it-QAT-Q4_0.gguf 3349516256 fa401b55") {
+		t.Errorf("model-files: %v\n%s", err, out)
+	}
+	for _, args := range [][]string{{"model-copy", "sdb1", "unknown", "ada"}, {"maintenance"}} {
+		if out, err := exec.Command(program, args...).CombinedOutput(); err == nil || !strings.Contains(string(out), "must run as root") {
+			t.Errorf("%v ran without root: %s", args, out)
+		}
 	}
 }
 

@@ -4,7 +4,7 @@
 	// feature) allowed or blocked, and what the firewall stopped lately.
 	import { ask, type Answer } from '../lib/api';
 	import { when } from '../lib/format';
-	import { _, fill } from '../lib/i18n.svelte';
+	import { _, _n, fill } from '../lib/i18n.svelte';
 	import Group from '../components/Group.svelte';
 	import Row from '../components/Row.svelte';
 	import Switch from '../components/Switch.svelte';
@@ -35,18 +35,18 @@
 
 {#if problem}<p class="error">{problem}</p>{/if}
 {#if answer}
-	<Group title={_('Internet access')} lead={_('What may leave the box. Apps are blocked unless they say why.')} icon="globe">
+	<Group title={_('Internet access')} lead={_('What the box may send to the internet. An app that doesn\'t say why is blocked.')} icon="globe">
 		<Row big icon="app" title={_('Apps offline')}
-			sub={_('No app reaches the internet. Security fixes and the time still come in.')}>
+			sub={_('No app reaches the internet. Security fixes and the clock still work.')}>
 			{#snippet ends()}<Switch on={appsOff} disabled={allOff} changed={(on) => change({ action: 'apps-offline', on })} label={_('Apps offline')} />{/snippet}
 		</Row>
 		<Row big icon="globe" title={_('Everything offline')}
-			sub={_('Nothing leaves home, not even security fixes. Turn it off again soon.')}>
+			sub={_('No internet at all, not even for security fixes. Turn it off again soon.')}>
 			{#snippet ends()}<Switch on={allOff} changed={(on) => change({ action: 'all-offline', on })} label={_('Everything offline')} />{/snippet}
 		</Row>
 		{#each answer.declared ?? [] as d (d.id)}
 			<Row icon="globe" iconPx={26} title={d.name ?? ''}
-				sub={[d.feature ? fill(_('For: {feature}'), { feature: d.feature }) : '', fill(_('What leaves: {what}'), { what: d.what ?? '' }),
+				sub={[d.feature ? fill(_('For: {feature}'), { feature: d.feature }) : '', fill(_('What is sent: {what}'), { what: d.what ?? '' }),
 					d.why ? fill(_('Why: {why}'), { why: d.why }) : '', d.when ? fill(_('When: {when}'), { when: d.when }) : ''].filter(Boolean).join('\n')}>
 				{#snippet ends()}
 					<span class="row-value">{d.allowed ? _('Allowed') : fill(_('Blocked: {why}'), { why: _(d.blocked ?? '') })}</span>
@@ -60,12 +60,12 @@
 			<Row title={_('No app reaches the internet')} sub={_('No app has asked to send anything.')} />
 		{/if}
 	</Group>
-	<Group title={fill(_('Blocked in the last {days} days'), { days: answer.days ?? 7 })} lead={_('What the box stopped from leaving, by the app that tried.')} icon="globe">
+	<Group title={fill(_('Blocked in the last {days} days'), { days: answer.days ?? 7 })} lead={_('What the box blocked, by app.')} icon="globe">
 		{#each answer.blocked ?? [] as c, i (i)}
 			{@const times = c.count ?? 0}
 			<Row icon="globe" iconPx={26} title={c.who || c.account || ''}
-				sub={`${c.destination ?? ''} · ${String(c.protocol ?? '').toUpperCase()} ${c.port ?? ''}\n${times === 1 ? _('Once') : fill(_('{count} times'), { count: times })} · ${c.last ? when(c.last) : ''}`} />
+				sub={`${c.destination ?? ''} · ${String(c.protocol ?? '').toUpperCase()} ${c.port ?? ''}\n${_n(times, '{n} time', '{n} times')} · ${c.last ? when(c.last) : ''}`} />
 		{/each}
-		{#if !(answer.blocked ?? []).length}<Row title={_('Nothing')} sub={_('Nothing was stopped.')} />{/if}
+		{#if !(answer.blocked ?? []).length}<Row title={_('Nothing')} sub={_('Nothing was blocked.')} />{/if}
 	</Group>
 {/if}

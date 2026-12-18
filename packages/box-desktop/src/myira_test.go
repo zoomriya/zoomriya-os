@@ -45,7 +45,7 @@ func (f *fakeModel) server(t *testing.T) *httptest.Server {
 		case strings.Contains(question, "full"):
 			pick = `{"pick":"box.storage"}`
 		case strings.Contains(question, "Erase"):
-			pick = `{"pick":"open:0"}`
+			pick = `{"pick":"box.open_page","arguments":{"page":"control/restore"}}`
 		case strings.Contains(question, "hour"):
 			pick = `{"pick":"box.set_maintenance_hour","arguments":{"hour":"04:30","extra":"dropped"}}`
 		}
@@ -323,10 +323,9 @@ func TestSomeoneHurtGetsTheEmergencyNumberFirst(t *testing.T) {
 func TestWhatNeedsThePasswordOpensItsPlace(t *testing.T) {
 	b := myiraBox(t, &fakeModel{loaded: true}, &fakeApp{})
 	w, _ := b.do("POST", "/api/myira/ask", map[string]any{"question": "Erase everything on the box", "help": help})
-	done := last(events(t, w))
-	open, _ := done["open"].(map[string]any)
-	if done["say"] != "needs_password" || open["tool"] != "control" || open["section"] != "restore" {
-		t.Errorf("erase: %v", done)
+	tool := events(t, w)[1]
+	if tool["name"] != "open_page" || tool["writes"] != false || fmt.Sprint(tool["arguments"]) != "map[page:control/restore]" {
+		t.Errorf("erase: %v", tool)
 	}
 	if len(b.agent.seen) != 0 {
 		t.Errorf("the agent was asked %v", b.agent.seen)

@@ -73,7 +73,7 @@
 					</div>
 				{:else if NOT_FRAMED.has(win.kind.slice(4))}
 					<div class="unavailable">
-						<p class="lead">{fill(_('{app} opens on its own, for its safety.'), { app: app?.name ?? '' })}</p>
+						<p class="lead">{fill(_('{app} opens in its own window, for security.'), { app: app?.name ?? '' })}</p>
 						<!-- The box's own screen has no tabs: there, a phone or computer opens it. -->
 						{#if desk.side === 'screen'}
 							<button class="primary" onclick={() => openElsewhere(app?.name ?? '', desk.appAddress(win.kind.slice(4)))}>
@@ -107,7 +107,7 @@
 					{#if built.includes(id)}
 						{@const Section = SECTIONS[`${win.kind} ${id}`]}
 						<div class="window-page" hidden={win.section !== id} class:settings-page={win.kind === 'control' || win.kind === 'storage' || win.kind === 'apps' || win.kind === 'support'}>
-							<div class="page-body">{#if Section}<Section shown={win.section === id && !win.minimised} />{/if}</div>
+							<div class="page-body">{#if Section}{#key desk.changed[`${win.kind} ${id}`]}<Section shown={win.section === id && !win.minimised} />{/key}{/if}</div>
 						</div>
 					{/if}
 				{/each}

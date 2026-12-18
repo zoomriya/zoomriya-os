@@ -39,8 +39,8 @@
 </script>
 
 <Sheet title={fill(_('New password for {name}'), { name: who })} {close}>
-	<p class="lead">{isMe ? _('Type a new password. At least 8 characters.')
-		: fill(_("Let {name} type a new one, at least 8 characters. They are signed out everywhere."), { name: who })}</p>
+	<p class="lead">{isMe ? _('Enter a new password. At least 8 characters.')
+		: fill(_("Let {name} enter a new one, at least 8 characters. They are signed out everywhere."), { name: who })}</p>
 	{#if isMe}<Password bind:value={current} placeholder={_('Your current password')} autofocus />{/if}
 	<Password bind:value={first} placeholder={_('Password')} autofocus={!isMe} autocomplete="new-password" />
 	<Password bind:value={again} placeholder={_('Password again')} enter={go} autocomplete="new-password" />
