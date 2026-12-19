@@ -5,6 +5,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
@@ -239,7 +240,9 @@ func askOverSocket(t *testing.T, agent *Agent, audit Auditor, allowed func(*sysc
 		t.Fatal(err)
 	}
 	defer client.Close()
-	if _, err := client.Write([]byte(line)); err != nil {
+	// A stranger is answered and hung up on before the request is read, so
+	// the write may find the socket closed; the reply is still there to read.
+	if _, err := client.Write([]byte(line)); err != nil && !errors.Is(err, syscall.EPIPE) {
 		t.Fatal(err)
 	}
 	reply, err := bufio.NewReader(client).ReadBytes('\n')
