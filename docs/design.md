@@ -1507,7 +1507,7 @@ tests/             VM tests: first boot, updates, rollback, fallback
    maintenance-hour, disk-health, reset, storage, network and resource
    requests. The maintenance-hour restart is implemented and tested in a VM.
    Then add OS updates, app listing and app updates and restores, and finish
-   Box Desktop's first tools ([Box Desktop §11](box-desktop.md#11-plan)).
+   Box Desktop's first tools ([Box Desktop §11](box-desktop.md#11-development-plan)).
 4. **Complete security updates.** Automatic updates, snapper, restore points,
    boot counting, kernel health checks and the maintenance-hour restart have
    been tested in a VM, including a failed kernel boot. Restores now hold

@@ -35,4 +35,4 @@ families quickly.
 
 Please don't test against other people's boxes or accounts, or access data
 that isn't yours. Use your own box, or an image you build yourself
-([README](README.md#building)).
+([README](README.md#build-and-test)).

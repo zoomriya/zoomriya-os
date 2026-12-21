@@ -31,7 +31,7 @@ ID for sign-in ([§7](#7-signing-in)). It contains no code from
 8. [Security](#8-security)
 9. [What it doesn't do](#9-what-it-doesnt-do)
 10. [Open decisions](#10-open-decisions)
-11. [Plan](#11-plan)
+11. [Development plan](#11-development-plan)
 
 ## 1. Decisions
 
