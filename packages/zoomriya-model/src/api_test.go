@@ -25,6 +25,7 @@ type fakeLlama struct {
 	started []string
 	stopped int
 	lost    bool
+	broken  bool // answers in <unused49> only, with no error
 }
 
 func (f *fakeLlama) starter(t *testing.T) Starter {
@@ -44,7 +45,11 @@ func (f *fakeLlama) starter(t *testing.T) Starter {
 			_ = json.NewDecoder(r.Body).Decode(&body)
 			f.mu.Lock()
 			f.last = body
-			lost := f.lost
+			lost, words := f.lost, []string{"Hello", " there."}
+			whole, word := "  An answer. \n", "box"
+			if f.broken {
+				words, whole, word = []string{"<unused49>", "<unused49>"}, strings.Repeat("<unused49>", 40), "<unused49>"
+			}
 			f.mu.Unlock()
 			if lost {
 				w.WriteHeader(http.StatusInternalServerError)
@@ -53,18 +58,18 @@ func (f *fakeLlama) starter(t *testing.T) Starter {
 			}
 			if body["stream"] == true {
 				w.Header().Set("Content-Type", "text/event-stream")
-				for _, piece := range []string{"Hello", " there."} {
+				for _, piece := range words {
 					fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":%q}}]}\n\n", piece)
 				}
 				fmt.Fprint(w, "data: [DONE]\n\n")
 				return
 			}
 			if body["logprobs"] == true {
-				fmt.Fprint(w, `{"choices":[{"logprobs":{"content":[{"top_logprobs":[{"token":"box","logprob":-0.1054},{"token":" Chat","logprob":-2.9957},{"token":"hm","logprob":-3.0},{"token":"","logprob":-4}]}]}}]}`)
+				fmt.Fprintf(w, `{"choices":[{"logprobs":{"content":[{"top_logprobs":[{"token":%q,"logprob":-0.1054},{"token":" Chat","logprob":-2.9957},{"token":"hm","logprob":-3.0},{"token":"","logprob":-4}]}]}}]}`, word)
 				return
 			}
 			_ = json.NewEncoder(w).Encode(map[string]any{
-				"choices": []any{map[string]any{"message": map[string]any{"content": "  An answer. \n"}}},
+				"choices": []any{map[string]any{"message": map[string]any{"content": whole}}},
 			})
 		}))
 		done := make(chan struct{})
@@ -467,5 +472,60 @@ func TestALostChipStartsTheModelAgain(t *testing.T) {
 	defer h.llama.mu.Unlock()
 	if len(h.llama.started) != 2 || h.llama.stopped != 1 {
 		t.Errorf("started %d and stopped %d, not 2 and 1", len(h.llama.started), h.llama.stopped)
+	}
+}
+
+// A model that writes only unused tokens, with no error: nobody reads them,
+// and it is started again, whichever way it was asked.
+func TestAModelWritingUnusedTokensStartsAgain(t *testing.T) {
+	const gemma = "gemma-4-E2B-it-Q4_K_M.gguf"
+	question := []Message{{"user", "Hi"}}
+	for way, ask := range map[string]func(e *Engine) error{
+		"complete": func(e *Engine) error {
+			said, err := e.Complete(context.Background(), question, Options{MaxTokens: 5, Priority: Background})
+			if strings.Contains(said, "unused") {
+				t.Errorf("a member would read %q", said)
+			}
+			return err
+		},
+		"stream": func(e *Engine) error {
+			return e.Stream(context.Background(), question, Options{MaxTokens: 5, Priority: Background}, func(piece string) error {
+				t.Errorf("a member would read %q", piece)
+				return nil
+			})
+		},
+		"one word": func(e *Engine) error {
+			_, err := e.OneWord(context.Background(), question, []string{"box", "chat"}, Options{Priority: Background})
+			return err
+		},
+	} {
+		h := newHarness(t, gemma)
+		h.load(gemma)
+		broken := func(is bool) { h.llama.mu.Lock(); h.llama.broken = is; h.llama.mu.Unlock() }
+		broken(true)
+		if err := ask(h.engine); err != errLoading {
+			t.Fatalf("%s: a broken model said %v, not that it is loading", way, err)
+		}
+		broken(false)
+		deadline := time.Now().Add(10 * time.Second)
+		for ask2 := errLoading; ask2 != nil; {
+			_, ask2 = h.engine.Complete(context.Background(), question, Options{MaxTokens: 5, Priority: Background})
+			if ask2 != nil && time.Now().After(deadline) {
+				t.Fatalf("%s: not answering again: %v", way, ask2)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+}
+
+// Someone asking about the token itself reads an answer about it.
+func TestTheWordUnusedIsNotABrokenModel(t *testing.T) {
+	for _, answer := range []string{"<unused49> is a reserved token.", "Two of them: <unused1><unused2>.", "Unused."} {
+		if broken.MatchString(answer) || brokenAnswer.MatchString(answer) {
+			t.Errorf("%q was taken for a broken model", answer)
+		}
+	}
+	if !lost.MatchString("got exception: Unexpected empty grammar stack after accepting piece: <unused32> (38)") {
+		t.Error("the grammar's own error isn't seen as a broken model")
 	}
 }

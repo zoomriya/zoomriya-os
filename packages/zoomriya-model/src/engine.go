@@ -315,21 +315,50 @@ func (e *Engine) use(running *Running) {
 // lost: llama-server still runs but can't answer any more. Its graphics chip
 // was lost or reset (Vulkan's DeviceLost), and every answer after that fails
 // until it is started again; its own /health says ok all the while.
-var lost = regexp.MustCompile(`(?i)device ?lost`)
+//
+// It can also go on answering, only in tokens Gemma never writes
+// ("<unused49><unused49>…"), with no error at all (the dev computer,
+// 21 December 2026). With a schema, llama-server names the token instead:
+// "Unexpected empty grammar stack after accepting piece: <unused32>".
+var lost = regexp.MustCompile(`(?i)device ?lost|accepting piece: <unused\d+>`)
+
+// broken: a piece of an answer that is nothing but those tokens. Someone's
+// own "<unused49>" in a question comes back in ordinary pieces.
+var broken = regexp.MustCompile(`^\s*(?:<unused\d+>\s*)+$`)
+
+// brokenAnswer: a whole answer with a run of them in it, wherever it begins.
+var brokenAnswer = regexp.MustCompile(`(?:<unused\d+>\s*){3}`)
 
 // failed is an answer llama-server failed with these words. When it can't
 // answer any more it is stopped, and started again by itself (“use“): until
 // then members read that Myira is loading, for seconds and not for good.
 func (e *Engine) failed(running *Running, detail string) error {
 	if lost.MatchString(detail) {
-		running.restart.Do(func() {
-			log.Print("the graphics chip was lost; starting the model again")
-			go running.Stop()
-		})
-		return errLoading
+		return e.restart(running, "the graphics chip was lost; starting the model again")
 	}
 	return errors.New(detail)
 }
+
+// restart stops a model that can't answer any more, once: it is started
+// again by itself (“use“).
+func (e *Engine) restart(running *Running, why string) error {
+	running.restart.Do(func() {
+		log.Print(why)
+		go running.Stop()
+	})
+	return errLoading
+}
+
+// checked: the whole answer, or errLoading when it isn't one (“broken“).
+func (e *Engine) checked(running *Running, answer string) (string, error) {
+	answer = strings.TrimSpace(answer)
+	if broken.MatchString(answer) || brokenAnswer.MatchString(answer) {
+		return "", e.restart(running, brokenWords)
+	}
+	return answer, nil
+}
+
+const brokenWords = "the model wrote only unused tokens; starting it again"
 
 // warmUp asks the model one tiny question as soon as it is loaded (W-4), so
 // the graphics chip's shaders and the model's pages are ready before the
@@ -753,7 +782,7 @@ func (e *Engine) Complete(ctx context.Context, messages []Message, o Options) (s
 	if len(answer.Choices) == 0 {
 		return "", nil
 	}
-	return strings.TrimSpace(answer.Choices[0].Message.Content), nil
+	return e.checked(running, answer.Choices[0].Message.Content)
 }
 
 // OneWord: one word of choices for the messages, as how sure the model is of
@@ -791,6 +820,9 @@ func (e *Engine) OneWord(ctx context.Context, messages []Message, choices []stri
 	sure := map[string]float64{}
 	if len(answer.Choices) == 0 || len(answer.Choices[0].Logprobs.Content) == 0 {
 		return sure, nil
+	}
+	if top := answer.Choices[0].Logprobs.Content[0].Top; len(top) > 0 && broken.MatchString(top[0].Token) {
+		return nil, e.restart(running, brokenWords)
 	}
 	total := 0.0
 	for _, top := range answer.Choices[0].Logprobs.Content[0].Top {
@@ -856,6 +888,9 @@ func (e *Engine) Stream(ctx context.Context, messages []Message, o Options, emit
 					return e.failed(running, chunk.Error.Message)
 				}
 				if len(chunk.Choices) > 0 && chunk.Choices[0].Delta.Content != "" {
+					if broken.MatchString(chunk.Choices[0].Delta.Content) {
+						return e.restart(running, brokenWords)
+					}
 					if err := emit(chunk.Choices[0].Delta.Content); err != nil {
 						return err
 					}
@@ -910,7 +945,11 @@ func (e *Engine) Describe(ctx context.Context, jpegDataURI, prompt string, maxTo
 	if len(answer.Choices) == 0 {
 		return "", running.File, nil
 	}
-	return strings.TrimSpace(answer.Choices[0].Message.Content), running.File, nil
+	said, err := e.checked(running, answer.Choices[0].Message.Content)
+	if err != nil {
+		return "", "", err
+	}
+	return said, running.File, nil
 }
 
 // WatchForModel loads the chosen model once its file is there, on a box that
