@@ -27,7 +27,7 @@ flowchart LR
   memory**.
 - **A drive of 64 GB or more** for ZOOMRIYA OS. **Everything on it is
   erased.**
-- **A USB stick of 2 GB or more** for the installer. It's erased too.
+- **A USB stick of 4 GB or more** for the installer. It's erased too.
 - **A keyboard, a mouse and a screen** plugged into the computer, for
   installing and the first setup.
 - **An Ethernet cable to your router.** First setup waits for the cable, but
