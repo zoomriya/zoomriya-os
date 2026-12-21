@@ -1,0 +1,4 @@
+// After every apt run, refresh AIDE's baseline of the OS's files (design §8),
+// in the background, so the nightly check reports only what an update didn't do.
+// Restart, not start: one still running may have read a file before this run changed it.
+DPkg::Post-Invoke { "if [ -d /run/systemd/system ]; then systemctl restart --no-block zoomriya-aide-update.service 2>/dev/null || true; fi"; };

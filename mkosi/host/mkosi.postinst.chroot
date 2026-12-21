@@ -1,0 +1,63 @@
+#!/bin/sh
+# Install our own packages (scripts/build-packages.sh) after Debian's. Their
+# dependencies are all in mkosi.conf's Packages=, so dpkg needs no network.
+# (mkosi's PackageDirectories= would do this, but mkosi 25 sometimes skips
+# indexing the local repository when the copy lands in the same clock tick.)
+# The installer's package goes on the USB stick only (mkosi/installer), and
+# the bench into test images only (below).
+set -e
+dpkg -i $(ls "$SRCDIR"/packages/*.deb | grep -v /zoomriya-installer_ | grep -v /zoomriya-bench_)
+
+# A prototype's test image (scripts/build-image.sh --test, model-faster.md
+# §8.3), never a family's: the bench, a tester account with sudo for its
+# terminal window (Ctrl+Alt+T, zoomriya-bench's sway.d), and the mark every
+# Box Desktop screen shows. No text console: Ctrl+Alt+F1 and F2 do nothing
+# (design §7.1). A normal build fails if any of it is there.
+if [ "${ZOOMRIYA_TEST_BUILD:-}" = 1 ]; then
+    dpkg -i "$SRCDIR"/packages/zoomriya-bench_*.deb
+    useradd --create-home --shell /bin/bash --groups sudo tester
+    echo "tester:${ZOOMRIYA_TEST_PASSWORD:?the tester password}" | chpasswd
+    install -d -m 0700 /etc/zoomriya-bench
+    cat > /etc/zoomriya-bench/members <<'MEMBERS'
+# The test members zoomriya-bench asks as: one "username password" a line.
+# scripts/box-members.sh makes them after the first setup (10, for "load
+# 10"), without a second step, each with a password of their own.
+MEMBERS
+    chmod 0600 /etc/zoomriya-bench/members
+    mkdir -p /etc/zoomriya
+    echo "Test build, not for families. Built $(date -u +%Y-%m-%d)." > /etc/zoomriya/test-build
+fi
+
+# OS updates over HTTPS, so nothing the box fetches travels in the clear.
+# mkosi writes Debian's sources with http://; apt has HTTPS built in.
+for f in /etc/apt/sources.list.d/*.sources /etc/apt/sources.list; do
+    [ -f "$f" ] && sed -i 's#http://\(deb\|security\)\.debian\.org#https://\1.debian.org#g' "$f"
+done
+
+# AppArmor's profiles only for programs the box has: Debian's apparmor
+# package brings ~100 for desktop programs that are not in the image, and
+# Security in Box Desktop would list them all. Going: those marked
+# unconfined (they confine nothing; they only let a desktop program use user
+# namespaces) and those whose program's path is not here. One with a pattern
+# or no path stays. dpkg does not put a removed profile back at an update.
+for f in /etc/apparmor.d/*; do
+    [ -f "$f" ] || continue
+    line=$(grep -m1 -E '^[[:space:]]*profile[[:space:]]' "$f")
+    case "$line" in *flags=*unconfined*) rm -f "$f"; continue ;; esac
+    program=$(echo "$line" | awk '{print $3}')
+    case "$program" in
+        /*[*?{@]* | /*[*?{@]) ;;
+        /*) [ -e "$program" ] || rm -f "$f" ;;
+    esac
+done
+
+# No PostgreSQL cluster in the image: each box makes its own on @postgres at
+# first start (zoomriya-services-init), where this one would be hidden anyway.
+pg_lsclusters -h | while read -r version name _; do
+    pg_dropcluster "$version" "$name"
+done
+
+# sshd runs only while advanced access is on (the agent starts it), and every
+# box makes its own host key then: none from the image, shared by every box.
+systemctl disable ssh.service ssh.socket 2>/dev/null || true
+rm -f /etc/ssh/ssh_host_*

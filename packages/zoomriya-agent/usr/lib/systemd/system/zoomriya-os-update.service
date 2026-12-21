@@ -1,0 +1,17 @@
+# Control Panel › OS Update, Update now (design §6.8): installs the ZOOMRIYA
+# OS update the last check found, with a restore point before and after
+# (snapper's apt hook). A unit of its own, so it goes on while the update
+# replaces the agent and Box Desktop. Only ever started by an admin.
+[Unit]
+Description=Install the ZOOMRIYA OS update, as an admin asked
+Documentation=https://github.com/zoomriya/zoomriya-os/blob/main/docs/design.md#68-our-apt-repository
+After=network-online.target apt-daily.service apt-daily-upgrade.service zoomriya-security-now.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=zoomriya-os-update
+Environment=DEBIAN_FRONTEND=noninteractive
+ExecStart=/usr/lib/zoomriya-agent/zoomriya-agent os-update install
+ExecStartPost=-/usr/lib/zoomriya-agent/zoomriya-agent watch
+TimeoutStartSec=2h

@@ -1,0 +1,13 @@
+# The monthly check for damage: everything on the box's own disk against its
+# checksums (a Btrfs scrub), then the library's check.
+[Unit]
+Description=ZOOMRIYA monthly check for damaged files
+Documentation=https://github.com/zoomriya/zoomriya-os/blob/main/docs/design.md#3-the-disk
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zoomriya-agent/zoomriya-agent disk-check
+# Only when the box has nothing better to do.
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=24h

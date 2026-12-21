@@ -1,0 +1,12 @@
+# On the first of the month at 05:30, after the maintenance hour and the nightly
+# backup. Persistent: a box that was off then checks at its next start.
+[Unit]
+Description=ZOOMRIYA check for damaged files, once a month
+
+[Timer]
+OnCalendar=*-*-01 05:30:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

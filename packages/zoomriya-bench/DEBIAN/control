@@ -1,0 +1,17 @@
+Package: zoomriya-bench
+Version: 13.0.0
+Architecture: amd64
+Maintainer: ZOOMRIYA <os@zoomriya.com>
+Depends: systemd, zoomriya-model
+Section: admin
+Priority: optional
+Description: Speed, memory and heat tests for prototypes (test builds only)
+ zoomriya-bench measures the box's model service (docs/model-faster.md §8):
+ several test members asking at once, settings compared, the first answer
+ after a restart, and 30 minutes of load with temperatures and clock speed.
+ Results go to /data/bench/<date>/. Only in test images, never in an image
+ for families: a normal build fails if this package is in it.
+ .
+ Also a terminal window on the box's own screen (Ctrl+Alt+T, as tester)
+ and box-screenshot, which captures that screen (with foot and grim, which
+ the test build adds).

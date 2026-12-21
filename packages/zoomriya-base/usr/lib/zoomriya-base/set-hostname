@@ -1,0 +1,71 @@
+#!/bin/sh
+# Name the box zoomriya-<4 characters> (design §5): the router's device list
+# and mDNS show it. The characters come from the hardware, so a box gets the
+# same name every time ZOOMRIYA OS is installed on it: from the first real one
+# of the product serial, the board serial, the firmware's UUID and the
+# built-in wired network card's address. Board makers' placeholders ("Default
+# string", "To be filled by O.E.M.", all zeros) don't count. Only a machine
+# with none of them (a VM without a network card) uses its machine ID, new with
+# each install. Runs once: after it, /etc/hostname exists.
+#
+#   set-hostname           name the box
+#   set-hostname --print   only print the name it would get (tests)
+#
+# ZOOMRIYA_SYS replaces /sys, for tests (tests/packages/test_set_hostname.py).
+set -eu
+
+sys=${ZOOMRIYA_SYS:-/sys}
+
+# Prints the value if it is a real identifier; nothing for a placeholder.
+real() {
+    v=$(printf '%s' "$1" | tr -d '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+    low=$(printf '%s' "$v" | tr '[:upper:]' '[:lower:]')
+    case "$low" in
+        *default*|*filled*|*o.e.m*|*oem*|*serial*|*"not "*|*unknown*|*none*|*empty*|\
+        *system*|*chassis*|*product*|*base\ board*|*baseboard*|*123456789*) return 0 ;;
+    esac
+    # Fewer than 5 letters or digits, or one character over and over
+    # (0000…, ffff…, xxxx…), separators aside.
+    plain=$(printf '%s' "$low" | tr -cd '[:alnum:]')
+    [ "${#plain}" -ge 5 ] || return 0
+    [ -n "$(printf '%s' "$plain" | tr -d "$(printf '%s' "$plain" | cut -c1)")" ] || return 0
+    # A firmware UUID some boards share: 03000200-0400-0500-0006-000700080009.
+    [ "$plain" != 03000200040005000006000700080009 ] || return 0
+    printf '%s' "$v"
+}
+
+# The address of the built-in wired network card: the first by its place on the
+# board (not by name, which may still be eth0 this early), not USB or Wi-Fi, and
+# only an address the card came with (addr_assign_type 0).
+wired() {
+    for nic in "$sys"/class/net/*; do
+        [ -e "$nic/device" ] && [ ! -e "$nic/wireless" ] && [ ! -e "$nic/phy80211" ] || continue
+        [ "$(cat "$nic/addr_assign_type" 2>/dev/null || echo 0)" = 0 ] || continue
+        place=$(readlink -f "$nic/device")
+        case "$place" in */usb*) continue ;; esac
+        echo "$place $(cat "$nic/address" 2>/dev/null)"
+    done | sort | head -n1 | cut -d' ' -f2
+}
+
+id=""
+for source in product_serial board_serial product_uuid; do
+    id=$(real "$(cat "$sys/class/dmi/id/$source" 2>/dev/null || true)")
+    [ -n "$id" ] && break
+done
+if [ -z "$id" ]; then
+    # Network cards appear once their drivers load: wait for that, briefly.
+    [ -n "${ZOOMRIYA_SYS:-}" ] || udevadm settle --timeout=10 2>/dev/null || true
+    id=$(real "$(wired)")
+fi
+[ -n "$id" ] || id=$(cat /etc/machine-id)
+
+name="zoomriya-$(printf '%s' "$id" | sha256sum | cut -c1-4)"
+if [ "${1:-}" = --print ]; then
+    echo "$name"
+    exit 0
+fi
+printf '%s\n' "$name" > /etc/hostname
+printf '%s' "$name" > /proc/sys/kernel/hostname
+# Its own name for its own screen: Box Desktop opens https://<name>.local:7444
+# there (box-desktop-screen), which listens on 127.0.0.1 only.
+printf '127.0.0.1\t%s.local\t# the box'"'"'s own screen (Box Desktop)\n' "$name" >> /etc/hosts

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Build zoomriya-bench into the package tree given as $1
+# (scripts/build-packages.sh). Installed only in test images
+# (scripts/build-image.sh --test).
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$1"
+set -- "$(cd "$1" && pwd)"
+lib="$1/usr/bin"
+mkdir -p "$lib"
+cd "$here/src"
+CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off go test ./...
+CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off \
+    go build -trimpath -ldflags='-s -w' -o "$lib/zoomriya-bench" .

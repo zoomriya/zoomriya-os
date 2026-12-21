@@ -1,0 +1,14 @@
+# Control Panel › OS Update, Check for updates (design §6.8): asks
+# apt.zoomriya.com for ZOOMRIYA OS's own update. Only ever started by an
+# admin: no timer, no [Install].
+[Unit]
+Description=Look for a ZOOMRIYA OS update, as an admin asked
+Documentation=https://github.com/zoomriya/zoomriya-os/blob/main/docs/design.md#68-our-apt-repository
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=zoomriya-os-update
+ExecStart=/usr/lib/zoomriya-agent/zoomriya-agent os-update check
+TimeoutStartSec=5min

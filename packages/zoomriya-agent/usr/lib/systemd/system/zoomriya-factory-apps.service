@@ -1,0 +1,21 @@
+# The factory's apps (design §6.9): at the box's first start, App Center
+# installs the signed packages a factory image carries in /data/zoomriya-factory,
+# each through the same checks as any install, then deletes it. Nothing to do
+# on a box without them (every image but a factory one), or once they are in.
+[Unit]
+Description=ZOOMRIYA: install the factory's apps
+ConditionDirectoryNotEmpty=/data/zoomriya-factory
+After=zoomriya-agent.socket postgresql.service valkey-server.service zoomriya-id.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zoomriya-agent/zoomriya-agent factory-apps
+# An app's image is gigabytes: as long as it takes.
+# The apps' files are the box's own now: the nightly check expects them.
+ExecStartPost=-/usr/bin/systemctl restart --no-block zoomriya-aide-update.service
+TimeoutStartSec=infinity
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

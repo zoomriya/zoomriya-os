@@ -1,0 +1,51 @@
+/* Generated from zoomriya-apps' packages/ui/src/styles/tokens.css by
+   packages/ui/scripts/export-tokens.mjs: don't edit here, change the apps'
+   tokens and run it again. The apps' Daylight and Midnight colours and
+   text weights, for desktop.css to use by name (var(--zr-primary)). */
+:root {
+  --zr-background: #f2f2f7;
+  --zr-surface: #f7f7f9;
+  --zr-surface-chrome: #efeff4;
+  --zr-surface-raised: #ffffff;
+  --zr-surface-nested: #f2f2f7;
+  --zr-text-primary: #1b2733;
+  --zr-text-secondary: #3a4754;
+  --zr-text-muted: #56636f;
+  --zr-border-subtle: #e5e5ea;
+  --zr-border: #c6c6c8;
+  --zr-border-strong: #8e8e93;
+  --zr-primary: #1765c1;
+  --zr-primary-hover: #0f4c95;
+  --zr-primary-muted: rgba(23, 101, 193, 0.12);
+  --zr-text-on-accent: #ffffff;
+  --zr-success: #1f7a35;
+  --zr-warning: #c93400;
+  --zr-danger: #d70015;
+  --zr-ai: #8944ab;
+  --zr-font-weight-regular: 400;
+  --zr-font-weight-medium: 500;
+  --zr-font-weight-semibold: 600;
+  --zr-font-weight-bold: 700;
+  --zr-font-weight-control: 500;
+}
+:root.midnight {
+  --zr-background: #1b1c28;
+  --zr-surface: #1e1f2d;
+  --zr-surface-chrome: #262736;
+  --zr-surface-raised: #2e2f40;
+  --zr-surface-nested: #38394c;
+  --zr-text-primary: #f0f4fb;
+  --zr-text-secondary: #c8d2e6;
+  --zr-text-muted: #8fa0b8;
+  --zr-border-subtle: #ffffff14;
+  --zr-border: #ffffff1c;
+  --zr-border-strong: #ffffff30;
+  --zr-primary: #7b93ff;
+  --zr-primary-hover: #9aabff;
+  --zr-primary-muted: rgba(123, 147, 255, 0.14);
+  --zr-text-on-accent: #05070a;
+  --zr-success: #3ecf8e;
+  --zr-warning: #f2c14e;
+  --zr-danger: #f87171;
+  --zr-ai: #a98bfa;
+}
