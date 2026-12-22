@@ -9,8 +9,8 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 src=$(cd "${ZOOMRIYA_ID_SRC:-$here/../../../zoomriya-id}" && pwd)
-[ -f "$src/backend/requirements.txt" ] || {
-    echo "ZOOMRIYA ID's repository isn't at $src (set ZOOMRIYA_ID_SRC)" >&2
+[ -f "$src/backend/requirements.lock" ] || {
+    echo "ZOOMRIYA ID's repository isn't at $src (set ZOOMRIYA_ID_SRC), or has no backend/requirements.lock (its scripts/lock.sh)" >&2
     exit 1
 }
 app=/opt/zoomriya/id
@@ -18,14 +18,18 @@ tree="$1$app"
 
 mkdir -p "$tree/backend" "$tree/deploy"
 cp -a "$src/backend/app" "$src/backend/migrations" "$src/backend/alembic.ini" \
-    "$src/backend/requirements.txt" "$tree/backend/"
+    "$src/backend/requirements.txt" "$src/backend/requirements.lock" "$tree/backend/"
 cp -a "$src/deploy/setup.sh" "$src/deploy/id.env.example" "$src/deploy/backup.conf" "$tree/deploy/"
 cp -a "$src/LICENSE-AGPL-3.0" "$tree/"
 find "$tree" -name __pycache__ -prune -exec rm -rf {} +
 
 python3 -m venv "$tree/venv"
-"$tree/venv/bin/pip" install -q --no-cache-dir -r "$tree/backend/requirements.txt"
+# Exactly ZOOMRIYA ID's lock (its scripts/lock.sh): every package at its
+# tested version, each file checked against its hash; then nothing may be
+# missing, or the build stops here and not on a family's box.
+"$tree/venv/bin/pip" install -q --no-cache-dir --require-hashes --no-deps -r "$tree/backend/requirements.lock"
 "$tree/venv/bin/pip" install -q --no-cache-dir --no-deps "$src/identity-py"
+"$tree/venv/bin/pip" check
 rm -rf "$src/identity-py/build" "$src/identity-py"/*.egg-info
 # The venv was made at the build's path: its scripts point at the box's.
 grep -rlI --null "$1" "$tree/venv/bin" | xargs -0 -r sed -i "s|$1||g"

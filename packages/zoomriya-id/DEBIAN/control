@@ -2,7 +2,7 @@ Package: zoomriya-id
 Version: 13.0.0
 Architecture: amd64
 Maintainer: ZOOMRIYA <os@zoomriya.com>
-Depends: python3 (>= 3.13), python3 (<< 3.14), postgresql, postgresql-client, valkey-server, systemd, util-linux
+Depends: python3 (>= 3.13), python3 (<< 3.14), postgresql, postgresql-client, valkey-server, systemd, util-linux, libc6, libgcc-s1, libstdc++6, zlib1g
 Section: admin
 Priority: optional
 Description: ZOOMRIYA ID, the sign-in every ZOOMRIYA app shares

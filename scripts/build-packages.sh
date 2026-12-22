@@ -56,4 +56,8 @@ for dir in "$root"/packages/*/; do
     dpkg-deb --root-owner-group -Zxz --build "$work/$name" "$out" >/dev/null
 done
 
+# Each package names, in its Depends, the Debian package of every system
+# library its programs link to, so the box installs them every time.
+"$root/scripts/check-package-libraries.sh" "$out"/*.deb
+
 ls -1 "$out"

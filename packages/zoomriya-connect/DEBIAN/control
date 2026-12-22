@@ -2,7 +2,7 @@ Package: zoomriya-connect
 Version: 13.0.0
 Architecture: amd64
 Maintainer: ZOOMRIYA <os@zoomriya.com>
-Depends: systemd
+Depends: systemd, libc6, libgcc-s1, liblzma5
 Section: admin
 Priority: optional
 Description: Remote access on the box, with no ZOOMRIYA server
