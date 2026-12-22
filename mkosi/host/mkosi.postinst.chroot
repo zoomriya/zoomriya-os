@@ -61,3 +61,9 @@ done
 # box makes its own host key then: none from the image, shared by every box.
 systemctl disable ssh.service ssh.socket 2>/dev/null || true
 rm -f /etc/ssh/ssh_host_*
+
+# Caddy is here for the apps' gateway (zoomriya-gateway.service, its own
+# settings), which the apps' install sets up. Debian's own caddy.service, a
+# web server on port 80, never runs.
+systemctl disable caddy.service 2>/dev/null || true
+systemctl mask caddy.service
