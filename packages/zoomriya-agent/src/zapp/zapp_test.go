@@ -172,19 +172,19 @@ func TestPagesAndWith(t *testing.T) {
 		return p
 	}
 	pages, image, unit := write("pages.tar", "pages"), write("image.tar", "image"), write("zoomriya-notes-api@.service", "x")
-	hub := Manifest{ID: "hub", Name: "Family Hub", Version: "1.0.0", Pages: "pages.tar", Dock: true}
-	var hubPkg bytes.Buffer
-	if err := PackSources(&hubPkg, hub, priv, Sources{Pages: pages}); err != nil {
+	settings := Manifest{ID: "settings", Name: "General Settings", Version: "1.0.0", Pages: "pages.tar", Dock: true}
+	var settingsPkg bytes.Buffer
+	if err := PackSources(&settingsPkg, settings, priv, Sources{Pages: pages}); err != nil {
 		t.Fatal(err)
 	}
-	hubFile := write("hub-1.0.0.zapp", hubPkg.String())
+	settingsFile := write("settings-1.0.0.zapp", settingsPkg.String())
 	notes := Manifest{ID: "notes", Name: "Notes", Version: "1.2.0", Image: "image.tar", Start: []string{"zoomriya-notes-api@.service"}}
 	var buf bytes.Buffer
-	if err := PackSources(&buf, notes, priv, Sources{Image: image, Units: []string{unit}, With: []string{hubFile}}); err != nil {
+	if err := PackSources(&buf, notes, priv, Sources{Image: image, Units: []string{unit}, With: []string{settingsFile}}); err != nil {
 		t.Fatal(err)
 	}
 	m, err := Extract(&buf, keys, t.TempDir())
-	if err != nil || len(m.With) != 1 || m.With[0] != (With{ID: "hub", File: "with/hub-1.0.0.zapp"}) {
+	if err != nil || len(m.With) != 1 || m.With[0] != (With{ID: "settings", File: "with/settings-1.0.0.zapp"}) {
 		t.Fatalf("%+v %v", m.With, err)
 	}
 
@@ -197,7 +197,7 @@ func TestPagesAndWith(t *testing.T) {
 	if m, err := Extract(&buf, keys, t.TempDir()); err != nil || m.Image != "image.tar" || m.Pages != "pages.tar" {
 		t.Errorf("pages and an image: %+v %v", m, err)
 	}
-	front := hub
+	front := settings
 	front.Route = "/"
 	buf.Reset()
 	if err := PackSources(&buf, front, priv, Sources{Pages: pages}); err != nil {
@@ -209,24 +209,24 @@ func TestPagesAndWith(t *testing.T) {
 
 	for name, edit := range map[string]func(*Manifest){
 		"front page with an image": func(m *Manifest) {
-			m.Route, m.Image, m.Start = "/", "image.tar", []string{"zoomriya-hub-api@.service"}
-			m.Units = []string{"units/zoomriya-hub-api@.service"}
+			m.Route, m.Image, m.Start = "/", "image.tar", []string{"zoomriya-settings-api@.service"}
+			m.Units = []string{"units/zoomriya-settings-api@.service"}
 		},
 		"another app's route":  func(m *Manifest) { m.Route = "/photos/" },
-		"a route outside":      func(m *Manifest) { m.Route = "/hub/../" },
-		"pages with a start":   func(m *Manifest) { m.Start = []string{"zoomriya-hub-x@.service"} },
+		"a route outside":      func(m *Manifest) { m.Route = "/settings/../" },
+		"pages with a start":   func(m *Manifest) { m.Start = []string{"zoomriya-settings-x@.service"} },
 		"pages with data":      func(m *Manifest) { m.Data = true },
 		"pages with an app":    func(m *Manifest) { m.With = []With{{ID: "notes", File: "with/notes-1.0.zapp"}} },
 		"pages badly named":    func(m *Manifest) { m.Pages = "site.tar" },
-		"with itself":          func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "hub", File: "with/hub-1.0.zapp"}} },
-		"with a name mismatch": func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "photos", File: "with/hub-1.0.zapp"}} },
-		"with a path outside":  func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "hub", File: "../hub-1.0.zapp"}} },
+		"with itself":          func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "settings", File: "with/settings-1.0.zapp"}} },
+		"with a name mismatch": func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "photos", File: "with/settings-1.0.zapp"}} },
+		"with a path outside":  func(m *Manifest) { m.Pages, m.With = "", []With{{ID: "settings", File: "../settings-1.0.zapp"}} },
 	} {
-		m := hub
+		m := settings
 		edit(&m)
 		if m.Pages == "" {
-			m.Image, m.Start = "image.tar", []string{"zoomriya-hub-api@.service"}
-			m.Units = []string{"units/zoomriya-hub-api@.service"}
+			m.Image, m.Start = "image.tar", []string{"zoomriya-settings-api@.service"}
+			m.Units = []string{"units/zoomriya-settings-api@.service"}
 		}
 		m.Files = map[string]File{}
 		for _, f := range append(append([]string{m.Image, m.Pages}, m.Units...), func() (out []string) {

@@ -115,7 +115,7 @@
 				<Row icon="shield" title={_('Admin')} sub={_("Admins manage the box and everyone's accounts.")}>
 					{#snippet ends()}
 						<button onclick={() => risky(fill(_('Make {name} an admin?'), { name: who }),
-							_("They can manage the box and everyone's accounts, here and in Family Hub."),
+							_("They can manage the box and everyone's accounts, here and in General Settings."),
 							_('Make admin'), { role: 'admin' })}>{_('Make admin')}</button>
 					{/snippet}
 				</Row>

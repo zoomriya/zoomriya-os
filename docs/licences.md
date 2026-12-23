@@ -34,7 +34,7 @@ each package's `copyright` file.
 | Svelte (Box Desktop's page, built into `box-desktopd`) | MIT | Yes | Keep the notice |
 | foot (the terminal window on the box's screen, only while the admin turns it on; design §7.1) | MIT | Every image | Keep the notice |
 | grim, btop (prototypes' test images only, never shipped to families: screenshots of the box's screen, a process viewer; [model-faster.md §8.3](model-faster.md#83-test-image-prototypes-only-never-shipped)) | MIT (grim), Apache-2.0 (btop) | Test images only | Keep the notices |
-| qrcode-generator (the QR code that opens Family Hub or an app on a phone, in Box Desktop's page) | MIT | Yes | Keep the notice |
+| qrcode-generator (the QR code that opens General Settings or an app on a phone, in Box Desktop's page) | MIT | Yes | Keep the notice |
 | Inter, the web font (`@fontsource-variable/inter`, in Box Desktop's page, as in the apps) | OFL-1.1 | Yes, bundled with software | Keep the licence; don't sell the font on its own |
 | Adwaita icon theme (only the small icons GTK draws inside its own controls: a dropdown's arrow, a search field's magnifier, a password's eye; none of ours) | LGPL-3.0 or CC-BY-SA-3.0 | Yes | Source, or the attribution |
 | Our icons: Box Desktop's line icons (`web/src/lib/words.ts`, `icons.ts`) and tool tiles (`tiles.ts`) and the installer's (`zoomriya_installer/icons.py`), drawn for ZOOMRIYA OS, none taken from an icon set | AGPL-3.0-only, with this repository | Yes, ours | Nothing more |

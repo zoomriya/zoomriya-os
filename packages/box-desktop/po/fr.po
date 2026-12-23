@@ -11,12 +11,12 @@ msgstr ""
 msgid "Test build, not for families"
 msgstr "Version de test, pas pour les familles"
 
-#: components/Confirm.svelte:62 tools/MyCodes.svelte:67
+#: components/Confirm.svelte:65 tools/MyCodes.svelte:67
 #, fuzzy
 msgid "Your password"
 msgstr "Votre mot de passe"
 
-#: components/Confirm.svelte:66 pages/MyiraPanel.svelte:367 tools/OwnName.svelte:80 tools/PairLaptop.svelte:73 tools/PairPhone.svelte:72
+#: components/Confirm.svelte:69 pages/MyiraPanel.svelte:367 tools/OwnName.svelte:80 tools/PairLaptop.svelte:73 tools/PairPhone.svelte:72
 #, fuzzy
 msgid "Cancel"
 msgstr "Annuler"
@@ -56,7 +56,7 @@ msgstr "Masquer le mot de passe"
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:314 pages/MyiraPanel.svelte:314 pages/Window.svelte:84
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:314 pages/MyiraPanel.svelte:314 pages/Window.svelte:83
 #, fuzzy
 msgid "Close"
 msgstr "Fermer"
@@ -600,7 +600,7 @@ msgstr "Diagnostic"
 msgid "Contact us"
 msgstr "Nous contacter"
 
-#: lib/desk.svelte.ts:55 lib/search.ts:71 pages/Window.svelte:78 pages/Window.svelte:78
+#: lib/desk.svelte.ts:55 lib/search.ts:71 pages/Window.svelte:77 pages/Window.svelte:77
 #, fuzzy
 msgid "Help"
 msgstr "Aide"
@@ -1416,8 +1416,8 @@ msgstr "Tout effacer"
 
 #: lib/words.ts:254 pages/MainMenu.svelte:86 tools/About.svelte:57 tools/About.svelte:58
 #, fuzzy
-msgid "Family Hub"
-msgstr "Family Hub"
+msgid "General Settings"
+msgstr "Réglages généraux"
 
 #: lib/words.ts:255 tools/About.svelte:58
 #, fuzzy
@@ -1506,13 +1506,13 @@ msgstr "verrouiller absent écran de veille partir"
 
 #: lib/words.ts:279 pages/MainMenu.svelte:136
 #, fuzzy
-msgid "Open Family Hub on a phone"
-msgstr "Ouvrir Family Hub sur un téléphone"
+msgid "Open General Settings on a phone"
+msgstr "Ouvrir Réglages généraux sur un téléphone"
 
 #: lib/words.ts:279
 #, fuzzy
-msgid "qr code phone mobile address family hub"
-msgstr "code qr téléphone mobile adresse family hub"
+msgid "qr code phone mobile address general settings"
+msgstr "code qr téléphone mobile adresse réglages généraux"
 
 #: lib/words.ts:280 pages/MainMenu.svelte:137 tools/MyDevices.svelte:52
 #, fuzzy
@@ -1586,8 +1586,8 @@ msgstr "Les mises à jour se terminent à l'heure de maintenance. Vous pouvez la
 
 #: lib/words.ts:292
 #, fuzzy
-msgid "Family Hub doesn't open on the home network"
-msgstr "Family Hub ne s'ouvre pas à la maison"
+msgid "General Settings doesn't open on the home network"
+msgstr "Réglages généraux ne s'ouvre pas à la maison"
 
 #: lib/words.ts:292
 #, fuzzy
@@ -1971,7 +1971,7 @@ msgstr "Lanceur"
 msgid "Open"
 msgstr "Ouvrir"
 
-#: pages/Dock.svelte:75 pages/Window.svelte:100 tools/AppsFile.svelte:66
+#: pages/Dock.svelte:75 pages/Window.svelte:99 tools/AppsFile.svelte:66
 #, fuzzy
 msgid "Open on a phone or computer"
 msgstr "Ouvrir sur un téléphone ou un ordinateur"
@@ -2817,32 +2817,32 @@ msgid_plural "{n} need attention"
 msgstr[0] "{n} demande votre attention"
 msgstr[1] "{n} à vérifier"
 
-#: pages/Window.svelte:82
+#: pages/Window.svelte:81
 #, fuzzy
 msgid "Minimise"
 msgstr "Réduire"
 
-#: pages/Window.svelte:83
+#: pages/Window.svelte:82
 #, fuzzy
 msgid "Maximise"
 msgstr "Agrandir"
 
-#: pages/Window.svelte:91
+#: pages/Window.svelte:90
 #, fuzzy
 msgid "{app} isn't running. Start or restore it in App Center."
 msgstr "{app} ne fonctionne pas. Démarrez-la ou restaurez-la dans App Center."
 
-#: pages/Window.svelte:92 tools/RestoreBackup.svelte:141
+#: pages/Window.svelte:91 tools/RestoreBackup.svelte:141
 #, fuzzy
 msgid "Open App Center"
 msgstr "Ouvrir App Center"
 
-#: pages/Window.svelte:96
+#: pages/Window.svelte:95
 #, fuzzy
 msgid "{app} opens in its own window, for security."
 msgstr "{app} s'ouvre dans sa propre fenêtre, par sécurité."
 
-#: pages/Window.svelte:104
+#: pages/Window.svelte:103
 #, fuzzy
 msgid "Open {app}"
 msgstr "Ouvrir {app}"
@@ -3884,8 +3884,8 @@ msgstr "Rendre {name} admin ?"
 
 #: tools/EditPerson.svelte:118
 #, fuzzy
-msgid "They can manage the box and everyone's accounts, here and in Family Hub."
-msgstr "Pourra gérer la box et les comptes de tous, ici et dans Family Hub."
+msgid "They can manage the box and everyone's accounts, here and in General Settings."
+msgstr "Pourra gérer la box et les comptes de tous, ici et dans Réglages généraux."
 
 #: tools/EditPerson.svelte:126
 #, fuzzy
@@ -6147,18 +6147,18 @@ msgstr "navigateur adresse url bureau distance port"
 
 #: myira_guide.go:71
 #, fuzzy
-msgid "Family Hub doesn't open at home"
-msgstr "Family Hub ne s'ouvre pas à la maison"
+msgid "General Settings doesn't open at home"
+msgstr "Réglages généraux ne s'ouvre pas à la maison"
 
 #: myira_guide.go:71
 #, fuzzy
-msgid "Check the cable to the router, and that the box has an address. Open Family Hub by the box's name from System Info."
-msgstr "Vérifiez le câble jusqu'au routeur, et que la box a une adresse. Ouvrez Family Hub avec le nom de la box, indiqué dans Infos système."
+msgid "Check the cable to the router, and that the box has an address. Open General Settings by the box's name from System Info."
+msgstr "Vérifiez le câble jusqu'au routeur, et que la box a une adresse. Ouvrez Réglages généraux avec le nom de la box, indiqué dans Infos système."
 
 #: myira_guide.go:71
 #, fuzzy
-msgid "hub can't open reach page not loading"
-msgstr "hub ouvrir joindre page charge"
+msgid "general settings can't open reach page not loading"
+msgstr "réglages généraux ouvrir joindre page charge"
 
 #: myira_health.go:40
 #, fuzzy

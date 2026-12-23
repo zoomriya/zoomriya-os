@@ -20,8 +20,8 @@ func TestTheFactorysAppsInstallOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	place(appWith(t, box, key, "notes", "1.0.0", hubPackage(t, key, "1.0.0")))
-	place(appWith(t, box, key, "diary", "2.0.0", hubPackage(t, key, "1.0.0")))
+	place(appWith(t, box, key, "notes", "1.0.0", settingsPackage(t, key, "1.0.0")))
+	place(appWith(t, box, key, "diary", "2.0.0", settingsPackage(t, key, "1.0.0")))
 	_, stranger, _ := ed25519.GenerateKey(nil)
 	place(appWith(t, box, stranger, "other", "1.0.0"))
 
@@ -30,7 +30,7 @@ func TestTheFactorysAppsInstallOnce(t *testing.T) {
 		t.Errorf("a stranger's package: %v", err)
 	}
 	apps := listed(t, agent)
-	for _, id := range []string{"notes", "diary", "hub"} {
+	for _, id := range []string{"notes", "diary", "settings"} {
 		if apps[id].Health != "running" || apps[id].By != factoryBy {
 			t.Errorf("%s: %+v", id, apps[id])
 		}

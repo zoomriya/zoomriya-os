@@ -7,7 +7,7 @@ brought up to date (first written 1 November 2026).
 
 Built on 16 November 2026: the service, with alerts in Canada, the US,
 Norway and 37 more European countries; the town in the first setup and
-Control Panel; the weather in Box Desktop's top bar; Myira's answers; Family Hub's card and the
+Control Panel; the weather in Box Desktop's top bar; Myira's answers; General Settings' card and the
 notices to every member (§11). Not built yet: alerts in the rest of the
 world (W-4), and the phone app's notifications.
 
@@ -26,7 +26,7 @@ world (W-4), and the phone app's notifications.
 | Alerts are checked every 10 minutes, for the one town; never every country, never another town's | Decided (16 November 2026) |
 | Box Desktop's top bar shows the town's weather, so a box with no apps shows it too | Decided (16 November 2026); moved from a widget to the top bar 13 December 2026 |
 | Temperatures in Fahrenheit for a box in the US, in Celsius everywhere else (by the box's region) | Decided (16 November 2026) |
-| Alerts reach the family three ways: Myira's answers, a notification to every member when a warning starts, and a card on Family Hub's dashboard while it lasts | Decided (16 November 2026); the three are the apps', each from what the box kept |
+| Alerts reach the family three ways: Myira's answers, a notification to every member when a warning starts, and a card on General Settings' dashboard while it lasts | Decided (16 November 2026); the three are the apps', each from what the box kept |
 | Never a member's own location: not their phone's, not Family Tracker's | Decided (1 November 2026) |
 | Not an emergency service: the box passes on what the weather service said, and says where official warnings are | Decided (1 November 2026) |
 
@@ -74,7 +74,7 @@ Checked 16 November 2026; checked again before each release.
 | EUMETNET – MeteoAlarm | Its terms and conditions: the warnings may be used and passed on under terms equivalent to CC BY 4.0, commercial use included; each warning stays its national service's | Allowed, free, no account (the Atom feeds; its other APIs need a token) | "Weather warnings: EUMETNET – MeteoAlarm (meteoalarm.org), CC BY 4.0.", with a link to meteoalarm.org, as its terms ask for more than one country's warnings in an internet application |
 
 Credits are shown on the pages of data sources only (Control Panel › System Info, and
-Family Hub › Settings › Data sources), never beside the weather (decided 19 December 2026).
+General Settings › Data sources), never beside the weather (decided 19 December 2026).
 
 The credit and the licence's version are kept with each forecast, so whatever
 shows it can show where it came from.
@@ -91,7 +91,7 @@ zoomriya-weather (the OS's, its own account)
 /var/lib/zoomriya-weather/weather.json (0644)
         │  read by
         ▼
-Myira · Family Hub · notifications · Family Planner
+Myira · General Settings · notifications · Family Planner
 ```
 
 | Piece | Plan |
@@ -133,8 +133,8 @@ service's answer code: never the town or its coordinates.
 | --- | --- |
 | Box Desktop (the OS's own) | In the top bar: the weather icon and the temperature now; its dropdown shows the town, now, today and the next two days, and any active warning, and when it was fetched. On a box with no apps too |
 | Myira | "What's the weather tomorrow?", "Is there a warning?": the forecast and alerts as typed blocks, and when it was fetched. An active warning comes first in any weather answer. With weather off: what Myira says today, the usual weather from the climate normals |
-| Notifications | Every member, when a warning starts for the town, and when it ends (watches, advisories and yellow levels are on the card without one). Not for every update of the same warning. Built in Family Hub, shown until the member presses Got it; on phones with the ZOOMRIYA phone app, later |
-| Family Hub | A card at the top of the dashboard while a warning, watch or advisory lasts: what it is, its colour level where the source has one, until when, and where the official warnings are |
+| Notifications | Every member, when a warning starts for the town, and when it ends (watches, advisories and yellow levels are on the card without one). Not for every update of the same warning. Built in General Settings, shown until the member presses Got it; on phones with the ZOOMRIYA phone app, later |
+| General Settings | A card at the top of the dashboard while a warning, watch or advisory lasts: what it is, its colour level where the source has one, until when, and where the official warnings are |
 | Family Planner | Later: the forecast beside the day's events |
 
 Each app reads `weather.json` and decides by itself: the notifications are
@@ -162,7 +162,7 @@ Each says it is the weather service's word, with where official warnings are:
 | W-1 | The list of towns shipped with the OS | GeoNames `cities1000` (every place over 1,000 people, the same list the apps use for place names), with `admin1CodesASCII` for each town's province or state, cut down to the name, province or state, country, coordinates and population: a few megabytes in the image. Searched within the chosen country, bigger towns first. Never the street map (the apps', downloaded after setup, Canada and the US only, ODbL) and never the box's internet address (often the wrong town). Credit: "Place names from GeoNames (CC BY 4.0), shortened." under the list and in the top bar's weather dropdown ([Licences](licences.md)) | Decided (16 November 2026); built: 171,939 towns, 4 MB |
 | W-2 | A box with no apps | Box Desktop's top bar: the weather icon and temperature; the dropdown has the town, now, today and the next two days, any warning | Decided (16 November 2026) |
 | W-3 | More than one town | A family with a cottage or a child at university. One town now | Open |
-| W-4 | Alerts outside Canada and the US | Built 16 November 2026: Norway from MET Norway's MetAlerts, and MeteoAlarm's 37 other European countries (§2). The rest of the world: not available yet ("Weather alerts aren't available for your country yet."). Next: the IFRC Alert Hub once IFRC confirms its terms; or a country's own CAP feed from the WMO Register of Alerting Authorities, each checked for commercial use first. GDACS isn't used (§2). Proposed first, 16 November 2026: **MeteoAlarm** for Europe (EUMETNET, 38 national weather services' warnings, one RSS feed per country, today's and tomorrow's read separately; its terms allow redistribution, commercial included, on CC BY 4.0's terms, with the credit "EUMETNET – MeteoAlarm" and a link to meteoalarm.org), and the **IFRC Alert Hub** for the rest of the world (official alerting authorities' CAP alerts, GraphQL at `alerthub-api.ifrc.org`, its `Alerts` query; says it is for rebroadcasters such as weather apps, but publishes no data licence: ask IFRC before we ship it). Both in CAP, read the same way as ECCC's and the NWS's, the town matched against each alert's area on the box; a hub's alerts for Canada and the US left out, and duplicates removed by CAP `identifier` and `sender`. Backups: each country's own CAP feed from the WMO Register of Alerting Authorities | Norway and Europe built (16 November 2026); the rest of the world waits on the IFRC's terms |
+| W-4 | Alerts outside Canada and the US | Built 16 November 2026: Norway from MET Norway's MetAlerts, and MeteoAlarm's 37 other European countries (§2). The rest of the world: not available yet ("Weather alerts aren't available for your country yet."). Next: the IFRC Alert Hub once IFRC confirms its terms; or a country's own CAP feed from the WMO Register of Alerting Authorities, each checked for commercial use first. GDACS isn't used (§2). Proposed first, 16 November 2026: **MeteoAlarm** for Europe (EUMETNET, 38 national weather services' warnings, one RSS feed per country, today's and tomorrow's read separately; its terms allow redistribution, commercial included, on CC BY 4.0's terms, with the credit "EUMETNET – MeteoAlarm" and a link to meteoalarm.org), and the **IFRC Alert Hub** for the rest of the world (official alerting authorities' CAP alerts, GraphQL at `alerthub-api.ifrc.org`, its `Alerts` query; says it is for rebroadcasters such as weather apps, but publishes no data licence: ask IFRC before we ship it). Both in CAP, read the same way as ECCC's and the NWS's, the town matched against each alert's area on the box; a settings's alerts for Canada and the US left out, and duplicates removed by CAP `identifier` and `sender`. Backups: each country's own CAP feed from the WMO Register of Alerting Authorities | Norway and Europe built (16 November 2026); the rest of the world waits on the IFRC's terms |
 | W-5 | Celsius or Fahrenheit | Fahrenheit in the US; Celsius everywhere else | Decided (16 November 2026) |
 
 ## 10. Plan
@@ -172,7 +172,7 @@ Each says it is the weather service's word, with where official warnings are:
 2. The town in the first setup and in Control Panel. Built 16 November 2026.
 3. NWS, then MET Norway. Built 16 November 2026.
 4. Box Desktop's weather: built 16 November 2026 as a widget, moved to the top bar with a dropdown 13 December 2026.
-5. The apps: Myira's answers, Family Hub's card and the notices to every
+5. The apps: Myira's answers, General Settings' card and the notices to every
    member. Built 16 November 2026; the phone app's notifications come with
    the phone app.
 6. Alerts outside Canada and the US (W-4): Norway and MeteoAlarm's
@@ -187,7 +187,7 @@ Each says it is the weather service's word, with where official warnings are:
 | Its account, unit, declared connection (`weather`, optional) | `packages/zoomriya-weather/usr/lib/sysusers.d/`, `usr/lib/systemd/system/zoomriya-weather.service`, `etc/zoomriya/outbound.d/weather.json` |
 | The towns: GeoNames `cities1000` cut down to the id, name, province or state, country, coordinates, population and time zone, 171,939 towns in 4 MB, built into the package; and each European town's MeteoAlarm area codes (56,479 towns), worked out at build time from MeteoAlarm's newest published areas (`MeteoAlarm_Geocodes_<date>.json`); only the codes are shipped. Downloaded before each release by `scripts/download-towns.sh` (checked, then swapped in whole) into `build/geonames` and `build/meteoalarm`; the package's build reads those and never downloads | `scripts/download-towns.sh`, then `packages/zoomriya-weather/build` → `/usr/share/zoomriya/towns.tsv.gz` |
 | Alerts in Norway and Europe | `packages/zoomriya-weather/src/europe.go` (MetAlerts, MeteoAlarm) |
-| Family Hub's card and the notices: a warning starting and ending, kept for every member until they press Got it, never for each update of the same warning | zoomriya-apps: the box service's `app/weather.py` (`GET /box/api/v1/weather`, `POST /box/api/v1/weather/read`), Family Hub's `WeatherAlerts.svelte` |
+| General Settings' card and the notices: a warning starting and ending, kept for every member until they press Got it, never for each update of the same warning | zoomriya-apps: the box service's `app/weather.py` (`GET /box/api/v1/weather`, `POST /box/api/v1/weather/read`), General Settings' `WeatherAlerts.svelte` |
 | `town-set`, and the town in `setup-status`; another country forgets the town | The agent's `town.go` |
 | The town search, the Town step, Control Panel's Town row, the top bar's weather | Box Desktop's `towns.go` (`GET /api/places/towns`, `GET /api/weather`), `Setup.svelte`, `Language.svelte`, `WeatherMenu.svelte` |
 | Reading the file in the apps | zoomriya-apps: `zoomriya_common.box_weather`; Myira's `app/answers/weather.py` |

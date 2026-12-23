@@ -21,7 +21,7 @@ import (
 // and the agent's own exceptions while they're on): Box Desktop's words, the
 // protocol's name and the icon Box Desktop shows.
 var openPorts = map[string]struct{ What, Detail, Icon string }{
-	"tcp 443":  {"Local Web Access (e.g., Family Hub, apps)", "Secure Web", "web"},
+	"tcp 443":  {"Local Web Access (e.g., General Settings, apps)", "Secure Web", "web"},
 	"tcp 80":   {"Web, home network only (sends browsers to the secure address)", "Web", "web"},
 	"tcp 7443": {"Box Desktop, home network only", "Secure Web", "web"},
 	"udp 5353": {"Network Discovery (mDNS)", "Multicast DNS", "discovery"},

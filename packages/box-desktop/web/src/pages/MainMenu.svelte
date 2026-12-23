@@ -2,7 +2,7 @@
 	// The main menu (app.py's main_menu): each tool as a large icon, then each
 	// app on the box, with a search box; any of them can be dragged to the
 	// desktop as a shortcut, and an app opens in a window of its own. Its
-	// foot shows who's signed in and the box, with Open Family Hub on a phone,
+	// foot shows who's signed in and the box, with Open General Settings on a phone,
 	// Lock screen, Restart the box and Sign out.
 	import { desk, sections, TOOLS } from '../lib/desk.svelte';
 	import { initials } from '../lib/format';
@@ -25,7 +25,7 @@
 
 	const tools = $derived(Object.entries(TOOLS).filter(([, [english]]) => _(english).toLowerCase().includes(typed.toLowerCase())));
 	const apps = $derived(desk.shownApps.filter((a) => (a.name ?? a.id).toLowerCase().includes(typed.trim().toLowerCase()))
-		.sort((a, b) => Number(!!b.dock) - Number(!!a.dock) || (a.name ?? a.id).localeCompare(b.name ?? b.id)));
+		.sort((a, b) => Number(!!a.dock) - Number(!!b.dock) || (a.name ?? a.id).localeCompare(b.name ?? b.id)));
 	const results = $derived.by((): Found[] => {
 		const text = typed.trim();
 		if (!text) return [];
@@ -51,7 +51,7 @@
 		else if (found.action === 'shut-down') desk.shutDown();
 		else if (found.action === 'sign-out') void desk.signOut();
 		else if (found.action === 'lock') void desk.lock();
-		else if (found.action === 'hub-phone') hubElsewhere();
+		else if (found.action === 'settings-phone') settingsElsewhere();
 		else if (found.action === 'midnight' || found.action === 'daylight') desk.setTheme(found.action);
 		else if (found.action === 'widgets') desk.widgetsShown = !desk.widgetsShown;
 	}
@@ -82,8 +82,8 @@
 		e.preventDefault();
 	}
 
-	function hubElsewhere(): void {
-		openElsewhere(_('Family Hub'), `https://${desk.boxName || location.hostname}/`);
+	function settingsElsewhere(): void {
+		openElsewhere(_('General Settings'), `https://${desk.boxName || location.hostname}/`);
 	}
 
 	const footer = $derived(desk.boxName ? `${desk.boxName} · ${desk.osName}` : desk.osName);
@@ -133,7 +133,7 @@
 				<span class="menu-who">{desk.member?.name}</span>
 				<span class="menu-box">{footer}</span>
 			</span>
-			{#each [['phone', _('Open Family Hub on a phone'), hubElsewhere], ['lock-screen', _('Lock screen'), () => desk.lock()],
+			{#each [['phone', _('Open General Settings on a phone'), settingsElsewhere], ['lock-screen', _('Lock screen'), () => desk.lock()],
 				['restart', _('Restart the box'), () => desk.restart()], ['sign-out', _('Sign out'), () => desk.signOut()]] as [icon, tip, act] (icon)}
 				<button class="bar-button" title={tip as string} aria-label={tip as string}
 					onclick={() => { desk.menuOpen = false; (act as () => void)(); }}>

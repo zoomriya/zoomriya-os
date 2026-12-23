@@ -127,7 +127,7 @@ updates and nightly backups run at the wrong time.
 
 ### People
 
-Everyone who signs in to this box. Family Hub's Family page shows the same
+Everyone who signs in to this box. General Settings' Family page shows the same
 people.
 
 | Setting | What it does |
@@ -144,7 +144,7 @@ name, are refused.
 
 You can't turn off your own account or remove yourself as admin, so the box
 always has an admin. A child needs a parent or guardian, who sets the child's
-apps and quiet hours in Family Hub.
+apps and quiet hours in General Settings.
 
 ### Notifications
 
@@ -273,7 +273,7 @@ backup fails, the others are still backed up and older backups are kept.
 
 Each app, its version and whether it is running. Restore goes back to an app's
 earlier version. Remove asks whether to keep the app's data. The pin puts an app
-on the dock along the bottom or takes it off, for you only. Family Hub is pinned
+on the dock along the bottom or takes it off, for you only. General Settings is pinned
 from the start.
 
 ### Add from file

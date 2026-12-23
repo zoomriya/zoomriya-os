@@ -17,7 +17,7 @@ package main
 //
 // units: its own, shown and, on removal, stopped and disabled, their unit
 // files (and drop-in folders) removed. uses: shown, but left running (Family
-// Hub's gateway). files: removed with it. data and databases: removed only
+// General Settings' gateway). files: removed with it. data and databases: removed only
 // when the admin asks for its data to go too. "dock": true puts the app on
 // Box Desktop's launcher, first in its menu. "route": /<id>/ (also when left
 // out), or "/" for the box's front page. A path that isn't one an app may

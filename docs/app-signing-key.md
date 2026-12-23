@@ -55,8 +55,8 @@ zapp verify -keys packages/zoomriya-base/usr/share/zoomriya-base/app-keys photos
 
 | Package | Command |
 | --- | --- |
-| Family Hub (pages only, made first; `"route": "/"` in hub.json) | `zapp pack -key … -manifest hub.json -pages pages.tar` gives `hub-<version>.zapp` |
-| Every other app, with its pages and Family Hub inside | `zapp pack -key … -manifest app.json -image image.tar -pages pages.tar -with hub-<version>.zapp units/*.service` |
+| General Settings (pages only, made first; `"route": "/"` in settings.json) | `zapp pack -key … -manifest settings.json -pages pages.tar` gives `settings-<version>.zapp` |
+| Every other app, with its pages and General Settings inside | `zapp pack -key … -manifest app.json -image image.tar -pages pages.tar -with settings-<version>.zapp units/*.service` |
 
 ## Other tasks
 

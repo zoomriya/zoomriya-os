@@ -8,10 +8,10 @@
 // isn't signed by a key the box trusts, or that has anything not listed or not
 // matching, is refused before anything is installed.
 //
-// An app may come with another (design §6.9, Family Hub with every app): that
+// An app may come with another (design §6.9, General Settings with every app): that
 // app's own signed package travels inside, as with/<id>-<version>.zapp, listed
 // and checked like any file, and is checked again on its own when installed.
-// An app with no service of its own (Family Hub) is pages only: pages.tar,
+// An app with no service of its own (General Settings) is pages only: pages.tar,
 // with no image or units.
 package zapp
 

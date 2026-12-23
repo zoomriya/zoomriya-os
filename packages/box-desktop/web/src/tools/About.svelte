@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Control Panel › System Info (control.py's cp_about): the box, Family Hub's
+	// Control Panel › System Info (control.py's cp_about): the box, General Settings'
 	// address to open on a phone, and what the box is made of and runs.
 	import { ask, get, type Answer } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
@@ -16,9 +16,9 @@
 	let details = $state<[string, string, string][]>([]);
 	let problem = $state('');
 	// Where the box's own information comes from, said here once (the family
-	// apps' sources: Family Hub › Settings › Data sources).
+	// apps' sources: General Settings › Data sources).
 	const credit = $derived((lang() === 'fr' ? desk.weather.credit?.fr : '') || desk.weather.credit?.en || '');
-	const hub = $derived(desk.boxName ? `https://${desk.boxName}/` : '');
+	const address = $derived(desk.boxName ? `https://${desk.boxName}/` : '');
 
 	async function load(): Promise<void> {
 		const [status, resources, storage, info] = await Promise.all([ask('status'), ask('resources'), ask('storage'), get<Answer>('/api/info')]);
@@ -54,8 +54,8 @@
 		<span class="about-name">{desk.boxName || 'ZOOMRIYA Box'}</span>
 	</div>
 	<Group>
-		<Row big icon="phone" title={_('Family Hub')} sub={hub}>
-			{#snippet ends()}<button class="primary" onclick={() => openElsewhere(_('Family Hub'), hub || `https://${location.hostname}/`)}>{_('Open on a phone')}</button>{/snippet}
+		<Row big icon="phone" title={_('General Settings')} sub={address}>
+			{#snippet ends()}<button class="primary" onclick={() => openElsewhere(_('General Settings'), address || `https://${location.hostname}/`)}>{_('Open on a phone')}</button>{/snippet}
 		</Row>
 	</Group>
 	{#if listed.length}

@@ -8,7 +8,7 @@ export interface AppIcon { colours: [string, string]; line?: string; filled?: st
 
 export const APP_ICONS: Record<string, AppIcon> = {
 	// Tabler gauge
-	hub: { colours: ['#0D8F9C', '#007a85'], line: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M13.41 10.59l2.59 -2.59"/><path d="M7 12a5 5 0 0 1 5 -5"/>' },
+	settings: { colours: ['#0D8F9C', '#007a85'], line: '<path d="M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4"/><path d="M14.5 5.5l4 4"/><path d="M12 8l-5 -5l-4 4l5 5"/><path d="M7 8l-1.5 1.5"/><path d="M16 12l5 5l-4 4l-5 -5"/><path d="M16 17l-1.5 1.5"/>' },
 	// Tabler photo-shield
 	photos: { colours: ['#3C64E3', '#1d4ed8'], line: '<path d="M15 8h.01"/><path d="M11.5 20h-4.5a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3h10a3 3 0 0 1 3 3v4"/><path d="M4 15l4 -4c.928 -.893 2.072 -.893 3 0l1.5 1.5"/><path d="M22 16c0 4 -2.5 6 -3.5 6s-3.5 -2 -3.5 -6c1 0 2.5 -.5 3.5 -1.5c1 1 2.5 1.5 3.5 1.5"/>' },
 	// Tabler vault

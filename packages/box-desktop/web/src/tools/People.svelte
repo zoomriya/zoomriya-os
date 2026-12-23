@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Control Panel › People (people.py): the family's accounts in the box's
-	// ZOOMRIYA ID, so a box with no Family Hub can still add someone.
+	// ZOOMRIYA ID, so a box with no General Settings can still add someone.
 	import { get } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
 	import { _, fill } from '../lib/i18n.svelte';

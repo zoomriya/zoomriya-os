@@ -197,7 +197,7 @@ type AppStatus struct {
 	// ByHand: installed without App Center (appsbyhand.go); no Restore or Remove.
 	ByHand bool `json:"by_hand,omitempty"`
 	// Dock: on Box Desktop's launcher by default, first in the main menu's apps;
-	// the app's record says so (Family Hub's does). The OS names no app.
+	// the app's record says so (General Settings' does). The OS names no app.
 	Dock bool `json:"dock,omitempty"`
 	// NeededBy: the apps it came with, so it has no Remove while they're here.
 	NeededBy []string `json:"needed_by,omitempty"`
@@ -424,7 +424,7 @@ func (a *Agent) installPackage(file, by, copying string, fetch func(copied strin
 	if err := a.canInstall(m); err != nil {
 		return "", finish(err)
 	}
-	// The apps it comes with first (Family Hub): each checked on its own,
+	// The apps it comes with first (General Settings): each checked on its own,
 	// installed if missing, updated if older, else left as it is.
 	var added []string
 	for _, w := range m.With {

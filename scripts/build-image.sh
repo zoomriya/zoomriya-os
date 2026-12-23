@@ -9,7 +9,7 @@
 # (zoomriya-base's app-keys), then put in the data volume,
 # /data/zoomriya-factory, where zoomriya-factory-apps.service installs each
 # through App Center and deletes it. The OS names no app: whatever packages
-# are in DIR. One file per app; the app it comes with (Family Hub) is inside.
+# are in DIR. One file per app; the app it comes with (General Settings) is inside.
 #
 # --factory-bundle DIR: until the apps come as .zapp packages, a folder with
 # an install.sh (zoomriya-apps' platform/factory/make-bundle.sh makes it),

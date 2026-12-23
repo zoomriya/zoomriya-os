@@ -564,7 +564,7 @@ func TestPrefsChecked(t *testing.T) {
 	dir := t.TempDir()
 	s := &Store{Folder: dir}
 	prefs, err := s.Save(7, map[string]any{
-		"theme": "neon", "accent": "teal", "dock": []any{"photos", "photos", "BAD", "vault"}, "dock_off": []any{"hub", "hub", "B AD"},
+		"theme": "neon", "accent": "teal", "dock": []any{"photos", "photos", "BAD", "vault"}, "dock_off": []any{"settings", "settings", "B AD"},
 		"shortcuts": []any{"storage", "app:photos", "rm -rf"}, "mouse": map[string]any{"speed": 5.0},
 		"evil": true,
 	})

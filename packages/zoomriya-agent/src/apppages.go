@@ -1,6 +1,6 @@
 package main
 
-// Apps of pages only (design §6.9, Family Hub): no service, just the pages the
+// Apps of pages only (design §6.9, General Settings): no service, just the pages the
 // gateway serves from /opt/zoomriya/<id>. A release keeps its pages.tar; the
 // one running is unpacked beside the folder and swapped in, so a page never
 // mixes two releases.

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Log Center › Family activity (tools.py's FamilyActivity): ZOOMRIYA ID's
-	// list, the same as Family Hub's Activity, 90 days, newest first.
+	// list, the same as General Settings' Activity, 90 days, newest first.
 	import { activitySource, activityText } from '../lib/activity';
 	import { get, type Answer } from '../lib/api';
 	import { when } from '../lib/format';

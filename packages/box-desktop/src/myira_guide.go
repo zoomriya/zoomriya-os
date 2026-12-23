@@ -68,7 +68,7 @@ var boxGuide = []guideTopic{
 	{"Support Center > Contact us", N_("Contact ZOOMRIYA support"), N_("Say what is wrong and since when. Support asks for the serial number shown there and a diagnostics bundle."), N_("help phone email problem")},
 	{"Myira", N_("Myira and her model"), N_("Myira answers from a model on the box; nothing asked leaves it. If the model is missing, her panel offers Download model, or From a USB stick. She helps with the box and with everyday questions; web searches are in full Myira, on a phone or computer."), N_("assistant ai model web search chat")},
 	{"Box Desktop", N_("Open Box Desktop from another device"), N_("On the home network, open the box's name at port 7443 in a browser, for example https://zoomriya-ab12.local:7443. The name is in Control Panel > System Info. Admins only."), N_("browser address url remote desktop port")},
-	{"Control Panel > Network", N_("Family Hub doesn't open at home"), N_("Check the cable to the router, and that the box has an address. Open Family Hub by the box's name from System Info."), N_("hub can't open reach page not loading")},
+	{"Control Panel > Network", N_("General Settings doesn't open at home"), N_("Check the cable to the router, and that the box has an address. Open General Settings by the box's name from System Info."), N_("general settings can't open reach page not loading")},
 }
 
 var guideWord = regexp.MustCompile(`[\p{L}\p{N}]+`)

@@ -89,7 +89,7 @@ class FakeBoxAgent(FakeAgent):
         self.apps: list[dict[str, Any]] = [
             {"id": "photos", "name": "Photos", "description": "The family's photos and videos", "version": "1.4.2",
              "previous": "1.4.1", "installed": "2026-11-04T10:00:00Z", "by": "emma", "health": "running", "data": True},
-            {"id": "hub", "name": "Family Hub", "description": "The family's home page", "version": "1.1.0", "dock": True, "route": "/", "needed_by": ["Family Vault", "Photos"],
+            {"id": "settings", "name": "General Settings", "description": "Your account, the family, the box and each app", "version": "1.1.0", "dock": True, "route": "/", "needed_by": ["Family Vault", "Photos"],
              "installed": "2026-11-04T10:00:00Z", "by": "emma", "health": "running", "data": True},
             # Installed by hand (agent appsbyhand.go): Remove, no Restore.
             {"id": "vault", "name": "Family Vault", "description": "Important documents",
@@ -127,7 +127,7 @@ class FakeBoxAgent(FakeAgent):
                 "what": "Only which province or state's map to fetch. Never a position, a name or anything "
                         "about the family.",
                 "why": "The map is drawn from files on the box, so nobody learns where the family looks.",
-                "when": "Only when an admin downloads or updates a map in Family Hub",
+                "when": "Only when an admin downloads or updates a map in General Settings",
                 "optional": True, "allowed": not blocked, "blocked": blocked,
             "off": "street-map" in state["off"]}],
             "blocked": [{"account": "zoomriya", "who": "Family Photos", "destination": "142.250.80.46",
@@ -297,7 +297,7 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
             return {"updates": {"automatic": True, "running": time.time() < self.fixes_until,
                                 "last_installed": "2026-11-03T03:31:00Z"},
                     "firewall": {"on": True, "open": [
-                        {"port": 443, "protocol": "tcp", "what": "Local Web Access (e.g., Family Hub, apps)",
+                        {"port": 443, "protocol": "tcp", "what": "Local Web Access (e.g., General Settings, apps)",
                          "detail": "Secure Web", "icon": "web"},
                         {"port": 5353, "protocol": "udp", "what": "Network Discovery (mDNS)",
                          "detail": "Multicast DNS", "icon": "discovery"},

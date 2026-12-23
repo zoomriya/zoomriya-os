@@ -22,7 +22,7 @@ func TestAppsInstalledByHand(t *testing.T) {
 	box.write(appsByHandDir+"/vault.json", `{"id": "vault", "name": "Family Vault", "version": "1.0.0",
 		"installed": "2026-12-15T18:00:00Z", "units": ["zoomriya-vault.service", "zoomriya-vault.socket"], "dock": true}`)
 	box.write(appsByHandDir+"/planner.json", `{"id": "planner", "name": "Family Planner", "units": ["zoomriya-planner.service"], "route": "/vault/"}`)
-	box.write(appsByHandDir+"/hub.json", `{"id": "hub", "name": "Family Hub", "units": [], "route": "/"}`)
+	box.write(appsByHandDir+"/settings.json", `{"id": "settings", "name": "General Settings", "units": [], "route": "/"}`)
 	// Skipped: the id doesn't match the file, bad JSON, an id that isn't plain.
 	box.write(appsByHandDir+"/chat.json", `{"id": "health", "name": "Mixed up"}`)
 	box.write(appsByHandDir+"/broken.json", `{"id": "broken",`)
@@ -33,11 +33,11 @@ func TestAppsInstalledByHand(t *testing.T) {
 
 	apps := listed(t, agent)
 	if len(apps) != 4 {
-		t.Fatalf("listed %v, want vault, planner, tracker and hub", apps)
+		t.Fatalf("listed %v, want vault, planner, tracker and settings", apps)
 	}
 	// Where each is: /<id>/, whatever else a record says, or the front page.
-	if apps["vault"].Route != "/vault/" || apps["planner"].Route != "/planner/" || apps["hub"].Route != "/" {
-		t.Errorf("routes: %s %s %s", apps["vault"].Route, apps["planner"].Route, apps["hub"].Route)
+	if apps["vault"].Route != "/vault/" || apps["planner"].Route != "/planner/" || apps["settings"].Route != "/" {
+		t.Errorf("routes: %s %s %s", apps["vault"].Route, apps["planner"].Route, apps["settings"].Route)
 	}
 	v := apps["vault"]
 	if !v.ByHand || v.By != "hand" || v.Name != "Family Vault" || v.Version != "1.0.0" || v.Health != "running" || !v.Dock {
@@ -81,7 +81,7 @@ func TestRemoveAnAppInstalledByHand(t *testing.T) {
 	for _, f := range []string{"opt/zoomriya/chat/app.py", "opt/zoomriya/chat-web/index.html", "data/zoomriya/chat/a.db",
 		"etc/zoomriya/chat.env", "etc/systemd/system/zoomriya-chat.service", "etc/systemd/system/zoomriya-chat.socket",
 		"etc/systemd/system/zoomriya-chatworker@.service", "etc/systemd/system/zoomriya-chatworker@.service.d/image.conf",
-		"opt/zoomriya/hub/index.html", "etc/zoomriya/id.env", "data/zoomriya/vault/v.db"} {
+		"opt/zoomriya/settings/index.html", "etc/zoomriya/id.env", "data/zoomriya/vault/v.db"} {
 		box.write(f, "x")
 	}
 	box.write(appsByHandDir+"/chat.json", `{"id": "chat", "name": "Family Chat",
@@ -89,11 +89,11 @@ func TestRemoveAnAppInstalledByHand(t *testing.T) {
 		"files": ["/opt/zoomriya/chat", "/opt/zoomriya/chat-web", "/opt/zoomriya", "/opt/zoomriya/../../etc", "/etc/passwd", "/data/zoomriya"],
 		"data": ["/data/zoomriya/chat", "/etc/zoomriya/chat.env", "/data/zoomriya", "/etc/zoomriya/id.env/../x"],
 		"databases": ["zoomriya_chat", "x; drop"]}`)
-	box.write(appsByHandDir+"/hub.json", `{"id": "hub", "name": "Family Hub", "uses": ["zoomriya-gateway.service"],
-		"files": ["/opt/zoomriya/hub"], "route": "/", "dock": true}`)
+	box.write(appsByHandDir+"/settings.json", `{"id": "settings", "name": "General Settings", "uses": ["zoomriya-gateway.service"],
+		"files": ["/opt/zoomriya/settings"], "route": "/", "dock": true}`)
 	apps := listed(t, agent)
-	if !apps["chat"].Data || apps["hub"].Data {
-		t.Errorf("data: chat %v, hub %v", apps["chat"].Data, apps["hub"].Data)
+	if !apps["chat"].Data || apps["settings"].Data {
+		t.Errorf("data: chat %v, settings %v", apps["chat"].Data, apps["settings"].Data)
 	}
 
 	// Its data kept: units stopped and their files gone, its files gone.
@@ -108,7 +108,7 @@ func TestRemoveAnAppInstalledByHand(t *testing.T) {
 			t.Errorf("%s is still there", gone)
 		}
 	}
-	for _, kept := range []string{"data/zoomriya/chat/a.db", "etc/zoomriya/chat.env", "opt/zoomriya/hub/index.html",
+	for _, kept := range []string{"data/zoomriya/chat/a.db", "etc/zoomriya/chat.env", "opt/zoomriya/settings/index.html",
 		"etc/zoomriya/id.env", "data/zoomriya/vault/v.db"} {
 		if !exists(kept) {
 			t.Errorf("%s went", kept)
@@ -139,12 +139,12 @@ func TestRemoveAnAppInstalledByHand(t *testing.T) {
 		t.Errorf("databases: %v", ran(box, "runuser"))
 	}
 
-	// Family Hub: its pages go; the gateway it uses keeps running.
-	if err := agent.removeApp("hub", "Emma", false); err != nil {
+	// General Settings: its pages go; the gateway it uses keeps running.
+	if err := agent.removeApp("settings", "Emma", false); err != nil {
 		t.Fatal(err)
 	}
-	if exists("opt/zoomriya/hub") || !exists("opt/zoomriya") {
-		t.Error("hub's pages")
+	if exists("opt/zoomriya/settings") || !exists("opt/zoomriya") {
+		t.Error("settings's pages")
 	}
 	for _, r := range box.ran {
 		if strings.Contains(strings.Join(r, " "), "gateway") && r[1] != "is-active" {

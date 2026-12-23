@@ -95,7 +95,7 @@ export interface Prefs {
 	mouse: { speed: number; accel: boolean; natural: boolean };
 	windows: SavedWindow[];
 	dock: string[];
-	/** Apps on the dock by default (Family Hub) that this admin took off. */
+	/** Apps on the dock by default (General Settings) that this admin took off. */
 	dock_off: string[];
 	shortcuts: string[];
 	notifications: { off: string[]; read_until: string; cleared_until?: string };
@@ -125,7 +125,7 @@ export interface App {
 	id: string;
 	name?: string;
 	health?: string;
-	/** On the launcher unless an admin takes it off, first in the menu: the app's record says so. */
+	/** On the launcher unless an admin takes it off, last in the menu: the app's record says so. */
 	dock?: boolean;
 	/** Where the gateway serves it: /<id>/, or "/" for the box's front page. */
 	route?: string;
@@ -804,7 +804,7 @@ class Desk {
 		for (const w of this.windows) if (w.kind.startsWith('app:') && !(w.kind.slice(4) in this.apps)) this.close(w.kind);
 	}
 
-	/** The apps to offer: one that comes with every app (Family Hub, `dock`)
+	/** The apps to offer: one that comes with every app (General Settings, `dock`)
 	 *  only while another app is installed (design §6.9). */
 	get shownApps(): App[] {
 		const all = Object.values(this.apps);

@@ -12,7 +12,7 @@ Box Desktop is a web desktop. An admin opens it in a browser on the home
 network, at `https://<name>.local:7443` (or `https://home.<domain>:7443` with
 the family's own name), and from away from home on a paired laptop, at
 `http://zoomriyabox.localhost:7480` through the ZOOMRIYA laptop app. The box's own screen shows the same desktop, full screen. The `box-desktop`
-package is part of ZOOMRIYA OS and lives in this public repository. Family Hub,
+package is part of ZOOMRIYA OS and lives in this public repository. General Settings,
 the family's main entry point, is developed in the private `zoomriya-apps`
 repository. Box Desktop communicates with
 `zoomriya-agent` ([Design §7](design.md#7-zoomriya-agent)) and uses ZOOMRIYA
@@ -37,7 +37,7 @@ ID for sign-in ([§7](#7-signing-in)). It contains no code from
 
 | Decision | State |
 | --- | --- |
-| The box's system controls are Box Desktop's, in this public repository, not Family Hub's | Decided |
+| The box's system controls are Box Desktop's, in this public repository, not General Settings' | Decided |
 | A web desktop: Svelte in the browser, a Go server on the box (`box-desktopd`), on its own port, 7443 (12 November 2026; it replaced the native GTK desktop, `box-desktop-app`, now removed) | Decided |
 | The web desktop does everything the native one did, with the same tools, tabs, words, translations, look and behaviour ([§6.3](#63-the-same-as-the-native-desktop)) | Decided |
 | The box's own screen shows the same web desktop in a full-screen WebKit window with no browser around it | Decided |
@@ -53,7 +53,7 @@ ID for sign-in ([§7](#7-signing-in)). It contains no code from
 | Myira in a panel, admins only: the OS's own Myira for the box, or the Myira app's answering in the same panel when it is installed; never a link from one to the other ([§4](#myira)) | Built (14 November 2026): the panel, the OS's own Myira and its tools, the assistant contract ([assistant-contract.md](assistant-contract.md)) |
 | The box's one model service is part of ZOOMRIYA OS (`zoomriya-model`), with the API the apps already use ([§4](#myira)) | Built (14 November 2026); the apps still install their own until it is retired |
 | English and French only for now (13 November 2026): German, Spanish, Tamil, Japanese and Simplified Chinese stay translated but hidden until a native speaker has checked each ([§5](#5-words)) | Done (14 November 2026) |
-| Admins manage the family's accounts on the box as well (Control Panel › People), so a box with no Family Hub can still add someone. ZOOMRIYA ID keeps the accounts and checks every change, whichever screen asks ([§4](#control-panel)) | Decided |
+| Admins manage the family's accounts on the box as well (Control Panel › People), so a box with no General Settings can still add someone. ZOOMRIYA ID keeps the accounts and checks every change, whichever screen asks ([§4](#control-panel)) | Decided |
 
 ## 2. Who sees it and where
 
@@ -66,7 +66,7 @@ ID for sign-in ([§7](#7-signing-in)). It contains no code from
 
 - **For admins only.** An admin signs in with their ZOOMRIYA ID. Anyone else is
   told Box Desktop is for the box's admins ([§7](#7-signing-in)). Other members
-  use Family Hub and the apps.
+  use General Settings and the apps.
 - **Several at once.** Each browser has its own sign-in. Two admins can be
   signed in at once, and so can one admin on two computers.
 - **First boot is apart from it.** The first setup runs on the same screen
@@ -89,16 +89,16 @@ The main menu shows each tool as a large icon, then under **Apps** each app
 on the box (those on the launcher by default first), with a search box that finds both. An app opens in a window of its
 own, as below, on the box's screen too. Any tool or app can be
 dragged to the desktop as a shortcut. Its foot shows who is signed
-in (their initials and name) and the box, with Open Family Hub on a phone,
-Lock screen, Restart the box and Sign out on the right. **Open Family Hub on
-a phone** shows the box's address (`https://<box>/`, where Family Hub is) and
+in (their initials and name) and the box, with Open General Settings on a phone,
+Lock screen, Restart the box and Sign out on the right. **Open General Settings on
+a phone** shows the box's address (`https://<box>/`, where General Settings is) and
 a QR code a phone's camera opens it from, the quickest way to get a family
 member's phone onto it; System Info has it too.
 
 **The launcher** along the bottom holds each tool's tile, its name when the
 pointer is on it, and a dot under each one that's open. The six tools are
 always there, in the same order. After a thin divider come the apps whose record
-puts them there by default (Family Hub's, `"dock": true`; the OS names no
+puts them there by default (General Settings', `"dock": true`; the OS names no
 app; each admin can take them off, `dock_off` in their settings), then the apps the admin
 pinned (up to eight, each admin their own, kept with their settings): the pin
 (Add to dock) beside an installed app in App Center, or **Remove from dock** from
@@ -171,7 +171,7 @@ drawn only when opened, so the search has its own list (`search.py`), and a
 test checks that each entry points at a real section. The desktop starts with
 Control Panel, Storage Manager, App Center, Resource Monitor and Log Center.
 
-![The main menu open over the desktop: a search box and every tool as an icon, with Family Hub last](images/box-desktop-menu.png)
+![The main menu open over the desktop: a search box and every tool as an icon, with General Settings last](images/box-desktop-menu.png)
 
 Windows can be moved by their title bar, resized by any edge or corner,
 minimised, maximised and closed. Several can
@@ -205,7 +205,7 @@ Log Center › Notifications, which keeps the last month's. **Clear all** emptie
 that admin's bell only; no log has a clear button, so nobody can hide a change
 or a sign-in. Each
 admin turns kinds on or off in Control Panel › Notifications; their choices
-are kept with their own settings ([§6](#6-how-it-works)). Family Hub's box
+are kept with their own settings ([§6](#6-how-it-works)). General Settings' box
 card shows the same few that matter to a family.
 
 **Keyboard and screen readers.** Every window, menu and widget can be reached
@@ -308,18 +308,18 @@ Each row explains its purpose in plain language.
 | | Sign-in codes | A code by email after the password, a choice for each person, admins too; the admin turns their own on (password and address, then the emailed code), changes the address or turns it off. **The family's email**: the email account the family owns that sends the codes (address and password; the server, port and SSL/TLS or STARTTLS are guessed from the address, More settings shows them), Send a test, Change, Remove (turns everyone's codes off). Nothing goes through ZOOMRIYA, no text messages. A device that passed the code is remembered for 30 days | ZOOMRIYA ID `GET/PUT/DELETE /mail`, `POST /mail/test`, `/auth/second-step/setup`, `/auth/me/second-step/off`, as the signed-in admin |
 | | Notifications | Each kind of notification on or off, for this admin, and See past notifications (Log Center) | none (Box Desktop's own) |
 | | Advanced access | SSH for admins: on (the password again) or off; the keys, each with its fingerprint, when it was added and last used, and Remove; Add from a USB stick or Paste a key (the password again); the command and the box's host key fingerprint; what hand changes mean; the console on the box's screen: on (a console password, then the password again), Change password, or off ([Design §7.1](design.md#71-advanced-access)) | `advanced-access` |
-| Box | System Info | The ZOOMRIYA mark and the box's name; Family Hub's address with Open on a phone (its QR code); its name, model and serial, System OS (os-release's `PRETTY_NAME`, "ZOOMRIYA OS 1 Alpha", and the factory image), security updates until when (os-release's `SUPPORT_END`), the processor, memory, disk capacity, temperature, how long it's run, the time zone, who's signed in; and under Details: Base (Debian and its point release, the one place on screen that names it), the factory image, the kernel. Last in the list | `status`, `resources`, `storage`, `setup-status` |
+| Box | System Info | The ZOOMRIYA mark and the box's name; General Settings' address with Open on a phone (its QR code); its name, model and serial, System OS (os-release's `PRETTY_NAME`, "ZOOMRIYA OS 1 Alpha", and the factory image), security updates until when (os-release's `SUPPORT_END`), the processor, memory, disk capacity, temperature, how long it's run, the time zone, who's signed in; and under Details: Base (Debian and its point release, the one place on screen that names it), the factory image, the kernel. Last in the list | `status`, `resources`, `storage`, `setup-status` |
 
 **People** is ZOOMRIYA ID's: Box Desktop asks ZOOMRIYA ID on the box
 directly (`GET`/`POST /users`, `PATCH /users/{id}`) with the signed-in
-admin's token, not the agent, since the accounts aren't the OS's. Family Hub's
+admin's token, not the agent, since the accounts aren't the OS's. General Settings'
 Family page manages the same people from elsewhere, so the two always agree.
 The rules are ZOOMRIYA ID's, so they hold on either screen:
 
 - **Everyone chooses their own password.** On the box, the person types it
   when they're added and when it's reset, so the admin never needs to know
   it, and it's theirs from the start (`"temporary": false`). One an admin
-  sets in Family Hub is temporary. ZOOMRIYA ID won't sign anyone in with it
+  sets in General Settings is temporary. ZOOMRIYA ID won't sign anyone in with it
   until they choose their own.
 - **The box always has an admin.** No one can remove their own admin role or
   turn off their own account, and ZOOMRIYA ID refuses any change that would
@@ -334,7 +334,7 @@ The rules are ZOOMRIYA ID's, so they hold on either screen:
   it and never a password ([§8](#8-security)).
 
 A child's own settings (which apps, quiet hours, moving between child and
-teen) stay with their parents in Family Hub. Admins don't manage them unless
+teen) stay with their parents in General Settings. Admins don't manage them unless
 they're that child's parent or guardian. Accounts are turned off, never
 deleted, so a person's photos and files stay theirs.
 
@@ -384,7 +384,7 @@ stay in the app. Later: Updates and History sections.
 | Notifications | The last month's notifications, newest first, with their kind, including the kinds an admin turned off on their bell; Control Panel › Notifications and the bell link here | `notifications` |
 | Admin actions | The audit log: who asked the agent for what, and when ([Design §7](design.md#7-zoomriya-agent)) | `logs` *new* |
 | Sign-ins | Admins' sign-ins to Box Desktop, with the device | `logs` *new* |
-| Family activity | ZOOMRIYA ID's activity list (90 days): sign-ins and wrong tries in Family Hub and the apps, sign-in codes by email, passwords, accounts, AI keys, and what apps report (new devices, share links, setting changes); the same as Family Hub's Activity | ZOOMRIYA ID `GET /users/activity`, as the signed-in admin |
+| Family activity | ZOOMRIYA ID's activity list (90 days): sign-ins and wrong tries in General Settings and the apps, sign-in codes by email, passwords, accounts, AI keys, and what apps report (new devices, share links, setting changes); the same as General Settings' Activity | ZOOMRIYA ID `GET /users/activity`, as the signed-in admin |
 | System log | The whole journal, for support: errors, warnings or everything, and a search | `logs` |
 | Diagnostics | The diagnostics bundle. The same page as Support Center's | `diagnostics` |
 
@@ -570,7 +570,7 @@ glass, Inter's optical sizes, and smoother motion.
 | Control Panel, Storage Manager, App Center, Resource Monitor, Log Center, Support Center, each tab | The same tabs, the same agent requests |
 | Graphs (`graphs.py`) | SVG, the same look |
 | Icons and colour tiles (`icons.py`, `tiles.py`) | The same drawings as SVG |
-| QR codes (Open Family Hub on a phone) | Drawn in the page as SVG (`qrcode-generator`) |
+| QR codes (Open General Settings on a phone) | Drawn in the page as SVG (`qrcode-generator`) |
 | From a USB stick (apps, SSH keys, a picture, diagnostics) | The same, from a stick in the box (choosing a file on the computer instead: BD-16) |
 | An app's window (`appview.py`) | A window inside the desktop showing the app's page from the box's own address, signed in (§3). Vault opens in a tab of its own; on the box's screen, which has no tabs, on a phone or computer |
 | A link off the box | In a browser, a new tab. On the box's screen, its address and QR code (Open on a phone or computer) |
@@ -613,7 +613,7 @@ ends the ZOOMRIYA ID session, and only that one: the admin's other devices stay
 signed in. A session ended from another device closes Box Desktop within a
 minute. A restart of `box-desktopd` signs everyone out.
 
-**A temporary password** (an admin set it for them in Family Hub) gets no
+**A temporary password** (an admin set it for them in General Settings) gets no
 token: ZOOMRIYA ID answers with `new_password_needed`. The sign-in card then
 asks for the admin's own password, twice, with Not now to go back, and signs
 in with both (`/auth/login/new-password`), which replaces the temporary one.
@@ -656,7 +656,7 @@ needs the setup code from the sticker.
   shows their content, only how much space they take.
 - **No app settings, and no children's settings.** An app's settings stay
   in the app. A child's apps and quiet hours stay with their parents in
-  Family Hub. People manages the accounts themselves.
+  General Settings. People manages the accounts themselves.
 - **No deleting people.** An account is turned off, so their photos and
   files stay theirs.
 - **No apps from others,** and no way to run anything that isn't one of our
@@ -669,12 +669,12 @@ needs the setup code from the sticker.
 | # | Decision | Options | State |
 | --- | --- | --- | --- |
 | BD-1 | Its name | Box Desktop: the package `box-desktop` | Decided |
-| BD-2 | Family Hub's own Update button | (a) keep a short Update / Restore on Family Hub's box card, (b) only the box's health there, with updates on the box's screen | Decided and built (16 December 2026): (b). Family Hub has no Update or Restore for the box or the apps; its System Status has "Updates and apps: In Box Desktop", a link to Box Desktop (the box's name at 7443, or the laptop app's address) |
-| BD-3 | Notifications reaching an admin's phone | (a) Family Hub's notifications show the important ones, (b) Box Desktop only | Decided and built (16 December 2026): (a). After each watch the agent writes the box's problems now to `/run/zoomriya/box-notices.json` (0644): the last month's warnings and errors that a later message of the same kind hasn't answered, at most 10, its own words, never family content. The apps' box service reads the file (the apps never ask the agent) and adds them to its admin-only status; Family Hub shows them first in an admin's notifications, linking to Box Desktop, and among System Status's problems |
+| BD-2 | General Settings' own Update button | (a) keep a short Update / Restore on General Settings' box card, (b) only the box's health there, with updates on the box's screen | Decided and built (16 December 2026): (b). General Settings has no Update or Restore for the box or the apps; its System Status has "Updates and apps: In Box Desktop", a link to Box Desktop (the box's name at 7443, or the laptop app's address) |
+| BD-3 | Notifications reaching an admin's phone | (a) General Settings' notifications show the important ones, (b) Box Desktop only | Decided and built (16 December 2026): (a). After each watch the agent writes the box's problems now to `/run/zoomriya/box-notices.json` (0644): the last month's warnings and errors that a later message of the same kind hasn't answered, at most 10, its own words, never family content. The apps' box service reads the file (the apps never ask the agent) and adds them to its admin-only status; General Settings shows them first in an admin's notifications, linking to Box Desktop, and among System Status's problems |
 | BD-4 | Where each admin's settings live | (a) Box Desktop's state folder on `@`, which an OS restore takes back to the restore point's, (b) under `/data`, which a restore doesn't touch ([Design §3](design.md#3-the-disk), OS-10) | Decided (b): `/data/zoomriya/admin` |
 | BD-5 | Restoring a backup | Storage Manager › Backups › Restore backup, after the apps are installed, through the agent ([design §6.10](design.md#610-backups)): everything or chosen apps, the backup key and the password again; the accounts come back as they were | Built 2026-11-22 |
 | BD-6 | A UPS | Plug a USB UPS into the box; its battery and time left in Box health; shut down cleanly when it runs low (Debian's NUT); a notification on mains power lost and back | Open |
-| BD-7 | Problems reaching an admin away from the screen | A failing drive or a failed backup today shows on the box's screen and in Family Hub's box card: (a) a push to each admin's phone through Family Hub (with BD-3), (b) email as well | Open |
+| BD-7 | Problems reaching an admin away from the screen | A failing drive or a failed backup today shows on the box's screen and in General Settings' box card: (a) a push to each admin's phone through General Settings (with BD-3), (b) email as well | Open |
 | BD-8 | Shared folders for the family's computers (SMB) | Laptops' own backups (Time Machine, File History) and a shared folder; against "Photos and Vault keep the files" (§9), so a product decision first | Open |
 | BD-9 | More for the drives | Drives sleeping when idle, scheduled SMART tests, and adding a second drive to make a mirror (beside Replace a drive) | Open |
 | BD-10 | Repeated wrong passwords | Sign-ins shows them; ZOOMRIYA ID limits tries. Block a device that keeps guessing, and say so in Box Desktop | Open |

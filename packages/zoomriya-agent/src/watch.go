@@ -199,7 +199,7 @@ func (a *Agent) remindBackup(n Notifier, next string) string {
 }
 
 // boxNotices: the box's problems now, for anyone on the box to read (0644):
-// the apps' box service shows them to admins in Family Hub (Box Desktop
+// the apps' box service shows them to admins in General Settings (Box Desktop
 // BD-3). The agent's own words about the box, never family content; the
 // apps never ask the agent for them.
 const (

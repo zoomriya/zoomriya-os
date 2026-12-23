@@ -101,12 +101,12 @@ describe('words for numbers', () => {
 		expect(initials('Anna Miller')).toBe('AM');
 		expect(initials('emma')).toBe('EM');
 		expect(appLetters('Photos')).toBe('Ph');
-		expect(appLetters('Family Hub')).toBe('FH');
+		expect(appLetters('General Settings')).toBe('GS');
 	});
 
 	it("keeps each other app's colour as the native desktop chose it (zlib's CRC-32)", () => {
 		expect(crc32('photos') % 8).toBe(1);
-		expect(crc32('hub') % 8).toBe(5);
+		expect(crc32('settings') % 8).toBe(5);
 		expect(appSvg('notes', 'Notes', 64)).toContain('>No<');
 	});
 	it("draws our apps with their own icon, as the apps show it", () => {
@@ -184,31 +184,31 @@ describe('languages', () => {
 });
 
 describe('the app that comes with every app', () => {
-	it('shows only while another app is installed, and then first', async () => {
+	it('shows only while another app is installed', async () => {
 		const { desk } = await import('./desk.svelte');
-		desk.gotApps([{ id: 'hub', name: 'Family Hub', dock: true }]);
+		desk.gotApps([{ id: 'settings', name: 'General Settings', dock: true }]);
 		expect(desk.shownApps).toEqual([]);
-		desk.gotApps([{ id: 'hub', name: 'Family Hub', dock: true }, { id: 'photos', name: 'Photos' }]);
-		expect(desk.shownApps.map((a) => a.id).sort()).toEqual(['hub', 'photos']);
-		expect(desk.inDock('hub')).toBe(true);
+		desk.gotApps([{ id: 'settings', name: 'General Settings', dock: true }, { id: 'photos', name: 'Photos' }]);
+		expect(desk.shownApps.map((a) => a.id).sort()).toEqual(['photos', 'settings']);
+		expect(desk.inDock('settings')).toBe(true);
 		expect(desk.inDock('photos')).toBe(false);
 	});
 
 	it('is on the dock until an admin takes it off, and can go back', async () => {
 		const { desk } = await import('./desk.svelte');
-		const both = [{ id: 'hub', name: 'Family Hub', dock: true }, { id: 'photos', name: 'Photos' }];
+		const both = [{ id: 'settings', name: 'General Settings', dock: true }, { id: 'photos', name: 'Photos' }];
 		vi.stubGlobal('fetch', () => new Promise(() => {}));
 		desk.member = { id: 1, username: 'sam', name: 'Sam' };
 		desk.gotApps(both);
-		desk.pinApp('hub', false);
-		expect(desk.inDock('hub')).toBe(false);
-		desk.pinApp('hub', true);
-		expect(desk.inDock('hub')).toBe(true);
+		desk.pinApp('settings', false);
+		expect(desk.inDock('settings')).toBe(false);
+		desk.pinApp('settings', true);
+		expect(desk.inDock('settings')).toBe(true);
 		// Removed and installed again: as new.
-		desk.pinApp('hub', false);
+		desk.pinApp('settings', false);
 		desk.gotApps([both[1]]);
 		desk.gotApps(both);
-		expect(desk.inDock('hub')).toBe(true);
+		expect(desk.inDock('settings')).toBe(true);
 		desk.member = null;
 	});
 
@@ -218,12 +218,12 @@ describe('the app that comes with every app', () => {
 		// the only one it may frame (a white window otherwise).
 		desk.boxName = 'box.local';
 		vi.stubGlobal('location', { hostname: '192.168.2.10' });
-		desk.gotApps([{ id: 'hub', route: '/' }, { id: 'photos', route: '/photos/' }, { id: 'notes' }]);
-		expect(desk.appAddress('hub')).toBe('https://192.168.2.10/');
+		desk.gotApps([{ id: 'settings', route: '/' }, { id: 'photos', route: '/photos/' }, { id: 'notes' }]);
+		expect(desk.appAddress('settings')).toBe('https://192.168.2.10/');
 		expect(desk.appAddress('photos')).toBe('https://192.168.2.10/photos/');
 		expect(desk.appAddress('notes')).toBe('https://192.168.2.10/notes/');
 		desk.appBase = 'http://zoomriya.localhost:7480/';
-		expect(desk.appAddress('hub')).toBe('http://zoomriya.localhost:7480/');
+		expect(desk.appAddress('settings')).toBe('http://zoomriya.localhost:7480/');
 		expect(desk.appAddress('notes')).toBe('http://zoomriya.localhost:7480/notes/');
 		desk.appBase = '';
 		vi.unstubAllGlobals();

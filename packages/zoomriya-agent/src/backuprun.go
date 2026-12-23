@@ -165,7 +165,7 @@ func (a *Agent) runBackup() error {
 		case len(job.Problems) > 0:
 			a.notify("backup", "warning", "The backup finished, but not everything was backed up: "+strings.Join(job.Problems, " "))
 		case before != nil && !before.OK:
-			// Answers the failure on the bell and in Family Hub.
+			// Answers the failure on the bell and in General Settings.
 			a.notify("backup", "info", "The box's backups work again.")
 		}
 		a.writeBackupJob(job)

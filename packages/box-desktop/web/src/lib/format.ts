@@ -131,7 +131,7 @@ export function initials(name: string): string {
 	return letters.toUpperCase();
 }
 
-/** "Photos" Ph, "Family Hub" FH: one or two letters for an app's tile. */
+/** "Photos" Ph, "General Settings" GS: one or two letters for an app's tile. */
 export function appLetters(name: string): string {
 	const words = name.split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w));
 	if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();

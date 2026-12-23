@@ -14,10 +14,10 @@
 	let menuLeft = $state(0);
 	let hold: ReturnType<typeof setTimeout> | null = null;
 
-	// The apps that are there by default (Family Hub), unless this admin took
-	// them off, then this admin's pins.
-	const first = $derived(desk.shownApps.filter((a) => a.dock && desk.inDock(a.id)).sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id)));
-	const pinned = $derived([...first, ...desk.prefs.dock.map((id) => desk.apps[id]).filter((a): a is App => !!a && !a.dock)]);
+	// This admin's pins, then the apps that are there by default (General
+	// Settings, last), unless this admin took them off.
+	const last = $derived(desk.shownApps.filter((a) => a.dock && desk.inDock(a.id)).sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id)));
+	const pinned = $derived([...desk.prefs.dock.map((id) => desk.apps[id]).filter((a): a is App => !!a && !a.dock), ...last]);
 
 	function openMenu(app: App, e: Event): void {
 		e.preventDefault();
