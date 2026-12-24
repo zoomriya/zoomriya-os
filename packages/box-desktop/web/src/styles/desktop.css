@@ -554,12 +554,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
    colours are fixed: tokens.css's surfaces of each (keep them in step). */
 .mini-window { position: absolute; width: 43%; height: 46%; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .mini-window.daylight { background: #ffffff; }
-.mini-window.daylight.behind { background: #efeff4; }
-.mini-window.midnight { background: #1e1f2d; }
-.mini-window.midnight.behind { background: #262736; }
+.mini-window.daylight.behind { background: #ecece8; }
+.mini-window.midnight { background: #0e1119; }
+.mini-window.midnight.behind { background: #131724; }
 .mini-bar { height: 19%; border-radius: 6px 6px 0 0; }
-.mini-window.daylight .mini-bar { background: #f2f2f7; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
-.mini-window.midnight .mini-bar { background: #1b1c28; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.mini-window.daylight .mini-bar { background: #ecece8; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+.mini-window.midnight .mini-bar { background: #0b0d10; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .swatches { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .swatch { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 999px; border: none; display: grid; place-items: center;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); color: #ffffff; }

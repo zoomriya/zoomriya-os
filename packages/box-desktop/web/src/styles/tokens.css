@@ -3,17 +3,17 @@
    tokens and run it again. The apps' Daylight and Midnight colours and
    text weights, for desktop.css to use by name (var(--zr-primary)). */
 :root {
-  --zr-background: #f2f2f7;
-  --zr-surface: #f7f7f9;
-  --zr-surface-chrome: #efeff4;
+  --zr-background: #f4f4f2;
+  --zr-surface: #f4f4f2;
+  --zr-surface-chrome: #ecece8;
   --zr-surface-raised: #ffffff;
-  --zr-surface-nested: #f2f2f7;
-  --zr-text-primary: #1b2733;
-  --zr-text-secondary: #3a4754;
-  --zr-text-muted: #56636f;
-  --zr-border-subtle: #e5e5ea;
-  --zr-border: #c6c6c8;
-  --zr-border-strong: #8e8e93;
+  --zr-surface-nested: #f4f4f2;
+  --zr-text-primary: #0e0f11;
+  --zr-text-secondary: #4a4d52;
+  --zr-text-muted: #5f6267;
+  --zr-border-subtle: #e4e4e0;
+  --zr-border: #e4e4e0;
+  --zr-border-strong: #8a8d92;
   --zr-primary: #1765c1;
   --zr-primary-hover: #0f4c95;
   --zr-primary-muted: rgba(23, 101, 193, 0.12);
@@ -29,11 +29,11 @@
   --zr-font-weight-control: 500;
 }
 :root.midnight {
-  --zr-background: #1b1c28;
-  --zr-surface: #1e1f2d;
-  --zr-surface-chrome: #262736;
-  --zr-surface-raised: #2e2f40;
-  --zr-surface-nested: #38394c;
+  --zr-background: #0b0d10;
+  --zr-surface: #0e1119;
+  --zr-surface-chrome: #131724;
+  --zr-surface-raised: #181d2b;
+  --zr-surface-nested: #202637;
   --zr-text-primary: #f0f4fb;
   --zr-text-secondary: #c8d2e6;
   --zr-text-muted: #8fa0b8;
