@@ -16,7 +16,7 @@ msgstr "Version de test, pas pour les familles"
 msgid "Your password"
 msgstr "Votre mot de passe"
 
-#: components/Confirm.svelte:69 pages/MyiraPanel.svelte:390 tools/OwnName.svelte:80 tools/PairLaptop.svelte:73 tools/PairPhone.svelte:72
+#: components/Confirm.svelte:69 pages/MyiraPanel.svelte:394 tools/OwnName.svelte:80 tools/PairLaptop.svelte:73 tools/PairPhone.svelte:72
 #, fuzzy
 msgid "Cancel"
 msgstr "Annuler"
@@ -56,7 +56,7 @@ msgstr "Masquer le mot de passe"
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
-#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:325 pages/MyiraPanel.svelte:325 pages/Window.svelte:83
+#: components/Sheet.svelte:13 pages/MyiraPanel.svelte:329 pages/MyiraPanel.svelte:329 pages/Window.svelte:83
 #, fuzzy
 msgid "Close"
 msgstr "Fermer"
@@ -1123,7 +1123,7 @@ msgstr "connexion identifiants qui"
 #: lib/words.ts:188
 #, fuzzy
 msgid "family activity sign-ins wrong password devices share links guest links settings accounts second step who did what"
-msgstr "activité famille connexions mot de passe erroné appareils liens de partage liens invité réglages comptes deuxième étape qui a fait quoi"
+msgstr "activité famille connexions mot de passe erroné appareils liens de partage liens invité réglages comptes deuxième étape qui a fait quoi paramètres"
 
 #: lib/words.ts:189
 #, fuzzy
@@ -1288,7 +1288,7 @@ msgstr "Heure actuelle"
 #: lib/words.ts:227 tools/Time.svelte:78 tools/Time.svelte:80
 #, fuzzy
 msgid "Set automatically"
-msgstr "Réglage automatique"
+msgstr "Défini automatiquement"
 
 #: lib/words.ts:228 tools/AddPerson.svelte:56 tools/People.svelte:59
 #, fuzzy
@@ -1417,7 +1417,7 @@ msgstr "Tout effacer"
 #: lib/words.ts:254 pages/MainMenu.svelte:86 tools/About.svelte:57 tools/About.svelte:58
 #, fuzzy
 msgid "General Settings"
-msgstr "Réglages généraux"
+msgstr "Paramètres généraux"
 
 #: lib/words.ts:255 tools/About.svelte:58
 #, fuzzy
@@ -1507,12 +1507,12 @@ msgstr "verrouiller absent écran de veille partir"
 #: lib/words.ts:279 pages/MainMenu.svelte:136
 #, fuzzy
 msgid "Open General Settings on a phone"
-msgstr "Ouvrir Réglages généraux sur un téléphone"
+msgstr "Ouvrir Paramètres généraux sur un téléphone"
 
 #: lib/words.ts:279
 #, fuzzy
 msgid "qr code phone mobile address general settings"
-msgstr "code qr téléphone mobile adresse réglages généraux"
+msgstr "code qr téléphone mobile adresse réglages généraux paramètres"
 
 #: lib/words.ts:280 pages/MainMenu.svelte:137 tools/MyDevices.svelte:52
 #, fuzzy
@@ -1587,7 +1587,7 @@ msgstr "Les mises à jour se terminent à l'heure de maintenance. Vous pouvez la
 #: lib/words.ts:292
 #, fuzzy
 msgid "General Settings doesn't open on the home network"
-msgstr "Réglages généraux ne s'ouvre pas à la maison"
+msgstr "Paramètres généraux ne s'ouvre pas à la maison"
 
 #: lib/words.ts:292
 #, fuzzy
@@ -1607,7 +1607,7 @@ msgstr "Laissez-le saisir un nouveau mot de passe, ou réactivez son compte."
 #: lib/words.ts:294
 #, fuzzy
 msgid "Who changed a setting?"
-msgstr "Qui a modifié un réglage ?"
+msgstr "Qui a modifié un paramètre ?"
 
 #: lib/words.ts:294
 #, fuzzy
@@ -1624,7 +1624,7 @@ msgstr "État des disques"
 msgid "When a drive needs attention or must be replaced."
 msgstr "Quand un disque doit être vérifié ou remplacé."
 
-#: lib/words.ts:300 pages/MyiraPanel.svelte:251
+#: lib/words.ts:300 pages/MyiraPanel.svelte:255
 #, fuzzy
 msgid "Updates"
 msgstr "Mises à jour"
@@ -1651,7 +1651,7 @@ msgstr "Fin d'une vérification et résultat."
 #: lib/words.ts:303
 #, fuzzy
 msgid "When network settings are undone."
-msgstr "Quand des réglages réseau sont annulés."
+msgstr "Quand des paramètres réseau sont annulés."
 
 #: lib/words.ts:304 tools/RemoteAccess.svelte:108 tools/Security.svelte:99
 #, fuzzy
@@ -1829,7 +1829,7 @@ msgstr "Lien de partage"
 #: lib/words.ts:355
 #, fuzzy
 msgid "Setting"
-msgstr "Réglage"
+msgstr "Paramètre"
 
 #: lib/words.ts:358
 #, fuzzy
@@ -2016,222 +2016,222 @@ msgstr "Chercher « {text} » dans le journal système"
 msgid "Search"
 msgstr "Rechercher"
 
-#: pages/MyiraPanel.svelte:20
+#: pages/MyiraPanel.svelte:21
 #, fuzzy
 msgid "Myira needs her model to answer (4.3 GB)."
 msgstr "Myira a besoin de son modèle pour répondre (4,3 Go)."
 
-#: pages/MyiraPanel.svelte:21
+#: pages/MyiraPanel.svelte:22
 #, fuzzy
 msgid "Myira can't answer right now. Try again in a moment."
 msgstr "Myira ne peut pas répondre pour l'instant. Réessayez dans un moment."
 
-#: pages/MyiraPanel.svelte:22
+#: pages/MyiraPanel.svelte:23
 #, fuzzy
 msgid "Nothing was changed."
 msgstr "Rien n'a été modifié."
 
-#: pages/MyiraPanel.svelte:23
+#: pages/MyiraPanel.svelte:24
 #, fuzzy
 msgid "I currently support only English and French. Ask me again in either one."
 msgstr "Je prends actuellement en charge l'anglais et le français seulement. Posez votre question dans l'une de ces langues."
 
-#: pages/MyiraPanel.svelte:24
+#: pages/MyiraPanel.svelte:25
 #, fuzzy
 msgid "Hi! How can I help?"
 msgstr "Bonjour ! Comment puis-je vous aider ?"
 
-#: pages/MyiraPanel.svelte:25
+#: pages/MyiraPanel.svelte:26
 #, fuzzy
 msgid "My pleasure! How can I help?"
 msgstr "Avec plaisir ! Comment puis-je vous aider ?"
 
-#: pages/MyiraPanel.svelte:26
+#: pages/MyiraPanel.svelte:27
 #, fuzzy
 msgid "Bye for now! I will be here when you need me."
 msgstr "À bientôt ! Je serai là si vous avez besoin de moi."
 
-#: pages/MyiraPanel.svelte:27
+#: pages/MyiraPanel.svelte:28
 #, fuzzy
 msgid "I am doing well, thanks for asking! How can I help?"
 msgstr "Je vais bien, merci ! Comment puis-je vous aider ?"
 
-#: pages/MyiraPanel.svelte:28
+#: pages/MyiraPanel.svelte:29
 #, fuzzy
 msgid "I am Myira. I can tell you how the box is doing, change its settings, and help with everyday questions."
-msgstr "Je suis Myira. Je peux vous dire comment va la box, modifier ses réglages et répondre aux questions de tous les jours."
+msgstr "Je suis Myira. Je peux vous dire comment va la box, modifier ses paramètres et répondre aux questions de tous les jours."
 
-#: pages/MyiraPanel.svelte:29
+#: pages/MyiraPanel.svelte:30
 #, fuzzy
 msgid "If someone is hurt or in danger, call your local emergency number now."
 msgstr "Si quelqu'un est blessé ou en danger, appelez tout de suite le numéro d'urgence local."
 
-#: pages/MyiraPanel.svelte:32
+#: pages/MyiraPanel.svelte:33
 #, fuzzy
 msgid "If someone is hurt or in danger, call {number} now."
 msgstr "Si quelqu'un est blessé ou en danger, appelez tout de suite le {number}."
 
-#: pages/MyiraPanel.svelte:246
+#: pages/MyiraPanel.svelte:249
 #, fuzzy
 msgid "Good evening"
 msgstr "Bonsoir"
 
-#: pages/MyiraPanel.svelte:246
+#: pages/MyiraPanel.svelte:249
 #, fuzzy
 msgid "Good morning"
 msgstr "Bonjour"
 
-#: pages/MyiraPanel.svelte:246
+#: pages/MyiraPanel.svelte:249
 #, fuzzy
 msgid "Good afternoon"
 msgstr "Bon après-midi"
 
-#: pages/MyiraPanel.svelte:248
+#: pages/MyiraPanel.svelte:252
 #, fuzzy
 msgid "Health"
 msgstr "État"
 
-#: pages/MyiraPanel.svelte:248
+#: pages/MyiraPanel.svelte:252
 #, fuzzy
 msgid "How is the box doing?"
 msgstr "Comment va la box ?"
 
-#: pages/MyiraPanel.svelte:249
+#: pages/MyiraPanel.svelte:253
 #, fuzzy
 msgid "Storage"
 msgstr "Stockage"
 
-#: pages/MyiraPanel.svelte:249
+#: pages/MyiraPanel.svelte:253
 #, fuzzy
 msgid "How much space is left?"
 msgstr "Combien d'espace reste-t-il ?"
 
-#: pages/MyiraPanel.svelte:250
+#: pages/MyiraPanel.svelte:254
 #, fuzzy
 msgid "Backup"
 msgstr "Sauvegarde"
 
-#: pages/MyiraPanel.svelte:250
+#: pages/MyiraPanel.svelte:254
 #, fuzzy
 msgid "When was the last backup?"
 msgstr "À quand remonte la dernière sauvegarde ?"
 
-#: pages/MyiraPanel.svelte:251
+#: pages/MyiraPanel.svelte:255
 #, fuzzy
 msgid "Are the security fixes up to date?"
 msgstr "Les correctifs de sécurité sont-ils à jour ?"
 
-#: pages/MyiraPanel.svelte:264
+#: pages/MyiraPanel.svelte:268
 #, fuzzy
 msgid "In {tool}: "
 msgstr "Dans {tool} : "
 
-#: pages/MyiraPanel.svelte:315 pages/MyiraPanel.svelte:338 pages/MyiraPanel.svelte:396 pages/TopBar.svelte:88 pages/TopBar.svelte:88
+#: pages/MyiraPanel.svelte:319 pages/MyiraPanel.svelte:342 pages/MyiraPanel.svelte:400 pages/TopBar.svelte:88 pages/TopBar.svelte:88
 #, fuzzy
 msgid "Myira"
 msgstr "Myira"
 
-#: pages/MyiraPanel.svelte:318
+#: pages/MyiraPanel.svelte:322
 #, fuzzy
 msgid "Myira for ZOOMRIYA OS"
 msgstr "Myira pour ZOOMRIYA OS"
 
-#: pages/MyiraPanel.svelte:320 pages/MyiraPanel.svelte:320
+#: pages/MyiraPanel.svelte:324 pages/MyiraPanel.svelte:324
 #, fuzzy
 msgid "History"
 msgstr "Historique"
 
-#: pages/MyiraPanel.svelte:324 pages/MyiraPanel.svelte:324
+#: pages/MyiraPanel.svelte:328 pages/MyiraPanel.svelte:328
 #, fuzzy
 msgid "New chat"
 msgstr "Nouvelle discussion"
 
-#: pages/MyiraPanel.svelte:330
+#: pages/MyiraPanel.svelte:334
 #, fuzzy
 msgid "No chats yet."
 msgstr "Aucune discussion pour l'instant."
 
-#: pages/MyiraPanel.svelte:338
+#: pages/MyiraPanel.svelte:342
 #, fuzzy
 msgid "for ZOOMRIYA OS"
 msgstr "pour ZOOMRIYA OS"
 
-#: pages/MyiraPanel.svelte:340
+#: pages/MyiraPanel.svelte:344
 #, fuzzy
 msgid "Ask me anything, about the box or anything else."
 msgstr "Posez-moi vos questions, sur la box ou sur tout le reste."
 
-#: pages/MyiraPanel.svelte:342
+#: pages/MyiraPanel.svelte:346
 #, fuzzy
 msgid "Asking about {tool}"
 msgstr "À propos de {tool}"
 
-#: pages/MyiraPanel.svelte:345
+#: pages/MyiraPanel.svelte:349
 #, fuzzy
 msgid "Try one"
 msgstr "Essayez"
 
-#: pages/MyiraPanel.svelte:357
+#: pages/MyiraPanel.svelte:361
 #, fuzzy
 msgid "Everything you ask stays at home."
 msgstr "Tout ce que vous demandez reste à la maison."
 
-#: pages/MyiraPanel.svelte:364
+#: pages/MyiraPanel.svelte:368
 #, fuzzy
 msgid "Copying from the USB stick… {percent}%"
 msgstr "Copie depuis la clé USB… {percent} %"
 
-#: pages/MyiraPanel.svelte:364
+#: pages/MyiraPanel.svelte:368
 #, fuzzy
 msgid "Downloading… {percent}%"
 msgstr "Téléchargement… {percent} %"
 
-#: pages/MyiraPanel.svelte:370
+#: pages/MyiraPanel.svelte:374
 #, fuzzy
 msgid "From a USB stick"
 msgstr "Depuis une clé USB"
 
-#: pages/MyiraPanel.svelte:371
+#: pages/MyiraPanel.svelte:375
 #, fuzzy
 msgid "Download model"
 msgstr "Télécharger le modèle"
 
-#: pages/MyiraPanel.svelte:374
+#: pages/MyiraPanel.svelte:378
 #, fuzzy
 msgid "No USB stick with the model was found."
 msgstr "Aucune clé USB avec le modèle n'a été trouvée."
 
-#: pages/MyiraPanel.svelte:376
+#: pages/MyiraPanel.svelte:380
 #, fuzzy
 msgid "Copy from {stick}"
 msgstr "Copier depuis {stick}"
 
-#: pages/MyiraPanel.svelte:396 tools/People.svelte:37
+#: pages/MyiraPanel.svelte:400 tools/People.svelte:37
 #, fuzzy
 msgid "You"
 msgstr "Vous"
 
-#: pages/MyiraPanel.svelte:397
+#: pages/MyiraPanel.svelte:401
 #, fuzzy
 msgid "Myira is answering"
 msgstr "Myira répond"
 
-#: pages/MyiraPanel.svelte:399
+#: pages/MyiraPanel.svelte:403
 #, fuzzy
 msgid "From Help: {name}"
 msgstr "Tiré de l'Aide : {name}"
 
-#: pages/MyiraPanel.svelte:401
+#: pages/MyiraPanel.svelte:405
 #, fuzzy
 msgid "Open {tool}"
 msgstr "Ouvrir {tool}"
 
-#: pages/MyiraPanel.svelte:412 pages/MyiraPanel.svelte:412
+#: pages/MyiraPanel.svelte:416 pages/MyiraPanel.svelte:416
 #, fuzzy
 msgid "Ask Myira…"
 msgstr "Demander à Myira…"
 
-#: pages/MyiraPanel.svelte:413 pages/MyiraPanel.svelte:413
+#: pages/MyiraPanel.svelte:417 pages/MyiraPanel.svelte:417
 #, fuzzy
 msgid "Send"
 msgstr "Envoyer"
@@ -2404,7 +2404,7 @@ msgstr "Serveurs de noms"
 #: pages/Setup.svelte:378 tools/Network.svelte:118 tools/Network.svelte:139 tools/Network.svelte:139
 #, fuzzy
 msgid "Settings"
-msgstr "Réglages"
+msgstr "Paramètres"
 
 #: pages/Setup.svelte:378
 #, fuzzy
@@ -2748,7 +2748,7 @@ msgstr "Haut-parleurs"
 #: pages/TopBar.svelte:128
 #, fuzzy
 msgid "Sound settings"
-msgstr "Réglages du son"
+msgstr "Paramètres du son"
 
 #: pages/TopBar.svelte:136 pages/TopBar.svelte:136 pages/Widgets.svelte:155 tools/Network.svelte:104 tools/Network.svelte:115
 #, fuzzy
@@ -3719,7 +3719,7 @@ msgstr "Ajouter un appareil"
 #: tools/Diagnostics.svelte:48
 #, fuzzy
 msgid "Settings, versions and logs, for support. No photos, files or messages."
-msgstr "Réglages, versions et journaux, pour l'assistance. Ni photos, ni fichiers, ni messages."
+msgstr "Paramètres, versions et journaux, pour l'assistance. Ni photos, ni fichiers, ni messages."
 
 #: tools/Diagnostics.svelte:50 tools/Diagnostics.svelte:51
 #, fuzzy
@@ -3843,14 +3843,14 @@ msgstr "Revenir"
 #: tools/Display.svelte:151 tools/Network.svelte:164
 #, fuzzy
 msgid "Keep settings"
-msgstr "Garder les réglages"
+msgstr "Garder les paramètres"
 
 #: tools/Display.svelte:86 tools/Display.svelte:90
 #, fuzzy
 msgid "Keep these settings? The previous settings return in {n} second."
 msgid_plural "Keep these settings? The previous settings return in {n} seconds."
-msgstr[0] "Conserver ces réglages ? Les réglages précédents reviennent dans {n} seconde."
-msgstr[1] "Conserver ces réglages ? Les réglages précédents reviennent dans {n} secondes."
+msgstr[0] "Conserver ces paramètres ? Les paramètres précédents reviennent dans {n} seconde."
+msgstr[1] "Conserver ces paramètres ? Les paramètres précédents reviennent dans {n} secondes."
 
 #: tools/Drives.svelte:14
 #, fuzzy
@@ -3950,7 +3950,7 @@ msgstr "Rendre {name} admin ?"
 #: tools/EditPerson.svelte:118
 #, fuzzy
 msgid "They can manage the box and everyone's accounts, here and in General Settings."
-msgstr "Pourra gérer la box et les comptes de tous, ici et dans Réglages généraux."
+msgstr "Pourra gérer la box et les comptes de tous, ici et dans Paramètres généraux."
 
 #: tools/EditPerson.svelte:126
 #, fuzzy
@@ -4030,7 +4030,7 @@ msgstr "Port"
 #: tools/FamilyEmail.svelte:83
 #, fuzzy
 msgid "More settings"
-msgstr "Plus de réglages"
+msgstr "Plus de paramètres"
 
 #: tools/Help.svelte:14
 #, fuzzy
@@ -4341,7 +4341,7 @@ msgstr "La box a besoin d'un câble vers le routeur."
 #: tools/Network.svelte:140
 #, fuzzy
 msgid "New settings are undone after a few minutes unless you keep them."
-msgstr "Les nouveaux réglages s'annulent après quelques minutes, sauf si vous les gardez."
+msgstr "Les nouveaux paramètres s'annulent après quelques minutes, sauf si vous les gardez."
 
 #: tools/Network.svelte:142 tools/OsUpdate.svelte:111
 #, fuzzy
@@ -5263,7 +5263,7 @@ msgstr "Démarrage sécurisé indisponible"
 #: tools/Security.svelte:73
 #, fuzzy
 msgid "Turn it on in the firmware settings, if it is there."
-msgstr "Activez-le dans les réglages du micrologiciel, s'il existe."
+msgstr "Activez-le dans les paramètres du micrologiciel, s'il existe."
 
 #: tools/Security.svelte:77
 #, fuzzy
@@ -5531,7 +5531,7 @@ msgstr "Où se trouve quoi"
 #: myira_guide.go:22
 #, fuzzy
 msgid "Control Panel: settings. Storage Manager: space, drives and backups. App Center: the apps. Resource Monitor: what is busy now. Log Center: what happened. Support Center: help and diagnostics. All are on the dock along the bottom and in the main menu, top left."
-msgstr "Panneau de configuration : les réglages. Gestionnaire de stockage : l'espace, les disques et les sauvegardes. Centre d'apps : les applis. Moniteur de ressources : ce qui est occupé en ce moment. Journaux : ce qui s'est passé. Centre d'assistance : l'aide et le diagnostic. Tous sont dans le Dock, en bas, et dans le menu principal, en haut à gauche."
+msgstr "Panneau de configuration : les paramètres. Gestionnaire de stockage : l'espace, les disques et les sauvegardes. Centre d'apps : les applis. Moniteur de ressources : ce qui est occupé en ce moment. Journaux : ce qui s'est passé. Centre d'assistance : l'aide et le diagnostic. Tous sont dans le Dock, en bas, et dans le menu principal, en haut à gauche."
 
 #: myira_guide.go:22
 #, fuzzy
@@ -5546,7 +5546,7 @@ msgstr "À quoi sert le Panneau de configuration"
 #: myira_guide.go:23
 #, fuzzy
 msgid "The box's settings: network, devices, remote access, people, notifications, security, sound, display and appearance, restarts, and restore and reset."
-msgstr "Les réglages de la box : réseau, appareils, accès à distance, personnes, notifications, sécurité, son, affichage et apparence, redémarrages et restauration."
+msgstr "Les paramètres de la box : réseau, appareils, accès à distance, personnes, notifications, sécurité, son, affichage et apparence, redémarrages et restauration."
 
 #: myira_guide.go:24
 #, fuzzy
@@ -5621,7 +5621,7 @@ msgstr "Le réseau et l'adresse de la box"
 #: myira_guide.go:30
 #, fuzzy
 msgid "Shows the cable, the box's address, the router and the name servers. Address is Automatic (from the router) or Fixed: choose Fixed, fill in the address, subnet mask, router and name servers, then Use these settings. New settings are undone after a few minutes unless you press Keep settings. The box connects by cable only."
-msgstr "Affiche le câble, l'adresse de la box, le routeur et les serveurs de noms. L'adresse est automatique (donnée par le routeur) ou fixe : choisissez Fixe, remplissez l'adresse, le masque de sous-réseau, le routeur et les serveurs de noms, puis Appliquer. Les nouveaux réglages sont annulés après quelques minutes si vous n'appuyez pas sur Garder les réglages. La box se connecte par câble seulement."
+msgstr "Affiche le câble, l'adresse de la box, le routeur et les serveurs de noms. L'adresse est automatique (donnée par le routeur) ou fixe : choisissez Fixe, remplissez l'adresse, le masque de sous-réseau, le routeur et les serveurs de noms, puis Appliquer. Les nouveaux paramètres sont annulés après quelques minutes si vous n'appuyez pas sur Garder les paramètres. La box se connecte par câble seulement."
 
 #: myira_guide.go:30
 #, fuzzy
@@ -5666,7 +5666,7 @@ msgstr "L'écran de la box"
 #: myira_guide.go:33
 #, fuzzy
 msgid "For a screen plugged into the box: resolution, refresh rate, orientation and text size, and when the screen locks and turns off. A new setting goes back by itself unless you keep it."
-msgstr "Pour un écran branché à la box : la résolution, la fréquence, l'orientation et la taille du texte, et quand l'écran se verrouille et s'éteint. Un nouveau réglage est annulé si vous ne le gardez pas."
+msgstr "Pour un écran branché à la box : la résolution, la fréquence, l'orientation et la taille du texte, et quand l'écran se verrouille et s'éteint. Un nouveau paramètre est annulé si vous ne le gardez pas."
 
 #: myira_guide.go:33
 #, fuzzy
@@ -6078,7 +6078,7 @@ msgstr "alertes cloche manquées"
 #: myira_guide.go:62
 #, fuzzy
 msgid "Who changed a setting"
-msgstr "Qui a modifié un réglage"
+msgstr "Qui a modifié un paramètre"
 
 #: myira_guide.go:62
 #, fuzzy
@@ -6088,7 +6088,7 @@ msgstr "Chaque changement fait par un admin, avec qui et quand."
 #: myira_guide.go:62
 #, fuzzy
 msgid "audit who changed setting"
-msgstr "audit qui modifié réglage"
+msgstr "audit qui modifié réglage paramètres"
 
 #: myira_guide.go:63
 #, fuzzy
@@ -6143,7 +6143,7 @@ msgstr "Créer un fichier de diagnostic"
 #: myira_guide.go:66
 #, fuzzy
 msgid "Make a bundle gathers settings, versions and logs for support, with no photos, files or messages. Include the system log helps with most problems. Save it to a USB stick; the newest five are kept."
-msgstr "Créer un fichier réunit les réglages, les versions et les journaux pour l'assistance, sans photos, fichiers ni messages. Inclure le journal système aide dans la plupart des cas. Enregistrez-le sur une clé USB ; les cinq plus récents sont gardés."
+msgstr "Créer un fichier réunit les paramètres, les versions et les journaux pour l'assistance, sans photos, fichiers ni messages. Inclure le journal système aide dans la plupart des cas. Enregistrez-le sur une clé USB ; les cinq plus récents sont gardés."
 
 #: myira_guide.go:66
 #, fuzzy
@@ -6208,17 +6208,17 @@ msgstr "navigateur adresse url bureau distance port"
 #: myira_guide.go:71
 #, fuzzy
 msgid "General Settings doesn't open at home"
-msgstr "Réglages généraux ne s'ouvre pas à la maison"
+msgstr "Paramètres généraux ne s'ouvre pas à la maison"
 
 #: myira_guide.go:71
 #, fuzzy
 msgid "Check the cable to the router, and that the box has an address. Open General Settings by the box's name from System Info."
-msgstr "Vérifiez le câble jusqu'au routeur, et que la box a une adresse. Ouvrez Réglages généraux avec le nom de la box, indiqué dans Infos système."
+msgstr "Vérifiez le câble jusqu'au routeur, et que la box a une adresse. Ouvrez Paramètres généraux avec le nom de la box, indiqué dans Infos système."
 
 #: myira_guide.go:71
 #, fuzzy
 msgid "general settings can't open reach page not loading"
-msgstr "réglages généraux ouvrir joindre page charge"
+msgstr "réglages généraux ouvrir joindre page charge paramètres"
 
 #: myira_health.go:40
 #, fuzzy
