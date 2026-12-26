@@ -10,6 +10,7 @@
 	import { desk, TOOLS } from '../lib/desk.svelte';
 	import { afterStep, asksToSee, cardButton, cardTitle, changeWords, cardWords, earlierChat, withTool } from '../lib/myira';
 	import { _, fill, lang, N_ } from '../lib/i18n.svelte';
+	import { clockTime } from '../lib/format';
 	import { HELP } from '../lib/words';
 	import { COLOURS } from '../lib/tiles';
 	import Icon from '../components/Icon.svelte';
@@ -242,8 +243,11 @@
 	}
 
 	// The welcome, as the apps' Myira drawer: a greeting, and a few things to ask.
-	const hour = new Date().getHours();
-	const greeting = hour < 5 || hour >= 18 ? N_('Good evening') : hour < 12 ? N_('Good morning') : N_('Good afternoon');
+	/** By the box's clock, as the bar above it, each time the panel opens. */
+	function greeting(): string {
+		const hour = Number(clockTime(new Date()).slice(0, 2));
+		return hour < 5 || hour >= 18 ? _('Good evening') : hour < 12 ? _('Good morning') : _('Good afternoon');
+	}
 	const TRY: { icon: string; colour: string; title: string; ask: string }[] = [
 		{ icon: 'resources', colour: COLOURS.resources[1], title: N_('Health'), ask: N_('How is the box doing?') },
 		{ icon: 'storage', colour: COLOURS.storage[1], title: N_('Storage'), ask: N_('How much space is left?') },
@@ -336,7 +340,7 @@
 					<!-- Myira's mark and name, and where she is: ZOOMRIYA OS (as the apps say "Myira for Family Photos"). -->
 					<span class="myira-mark"><MyiraMark px={32} /></span>
 					<p class="myira-where">{_('Myira')} <span>{_('for ZOOMRIYA OS')}</span></p>
-					<h2 class="myira-greeting">{_(greeting)}</h2>
+					<h2 class="myira-greeting">{greeting()}</h2>
 					<p class="myira-purpose">{_('Ask me anything, about the box or anything else.')}</p>
 					{#if desk.myiraAbout && TOOLS[desk.myiraAbout]}
 						<p class="field-label">{fill(_('Asking about {tool}'), { tool: _(TOOLS[desk.myiraAbout][0]) })}</p>
