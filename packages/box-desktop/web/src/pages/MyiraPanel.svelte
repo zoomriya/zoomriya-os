@@ -11,6 +11,7 @@
 	import { afterStep, asksToSee, cardButton, cardTitle, changeWords, cardWords, earlierChat, withTool } from '../lib/myira';
 	import { _, fill, lang, N_ } from '../lib/i18n.svelte';
 	import { HELP } from '../lib/words';
+	import { COLOURS } from '../lib/tiles';
 	import Icon from '../components/Icon.svelte';
 	import MyiraMark from '../components/MyiraMark.svelte';
 
@@ -240,8 +241,18 @@
 		void scrolled();
 	}
 
-	async function send(): Promise<void> {
-		const asked = question.trim();
+	// The welcome, as the apps' Myira drawer: a greeting, and a few things to ask.
+	const hour = new Date().getHours();
+	const greeting = hour < 5 || hour >= 18 ? N_('Good evening') : hour < 12 ? N_('Good morning') : N_('Good afternoon');
+	const TRY: { icon: string; colour: string; title: string; ask: string }[] = [
+		{ icon: 'resources', colour: COLOURS.resources[1], title: N_('Health'), ask: N_('How is the box doing?') },
+		{ icon: 'storage', colour: COLOURS.storage[1], title: N_('Storage'), ask: N_('How much space is left?') },
+		{ icon: 'layers', colour: COLOURS.support[1], title: N_('Backup'), ask: N_('When was the last backup?') },
+		{ icon: 'updates', colour: COLOURS.apps[1], title: N_('Updates'), ask: N_('Are the security fixes up to date?') }
+	];
+
+	async function send(words = question): Promise<void> {
+		const asked = words.trim();
 		if (!asked || busy) return;
 		question = '';
 		// A change not confirmed is dropped once something else is asked.
@@ -323,15 +334,27 @@
 			{:else if !said.length}
 				<div class="myira-hello">
 					<!-- Myira's mark and name, and where she is: ZOOMRIYA OS (as the apps say "Myira for Family Photos"). -->
-					<span class="myira-mark"><MyiraMark px={40} /></span>
-					<div class="myira-brand">
-						<span class="myira-name">{_('Myira')}</span>
-						<span class="myira-for">{_('for ZOOMRIYA OS')}</span>
-					</div>
-					<p class="lead">{_('Ask me anything, about the box or anything else.')}</p>
+					<span class="myira-mark"><MyiraMark px={32} /></span>
+					<p class="myira-where">{_('Myira')} <span>{_('for ZOOMRIYA OS')}</span></p>
+					<h2 class="myira-greeting">{_(greeting)}</h2>
+					<p class="myira-purpose">{_('Ask me anything, about the box or anything else.')}</p>
 					{#if desk.myiraAbout && TOOLS[desk.myiraAbout]}
 						<p class="field-label">{fill(_('Asking about {tool}'), { tool: _(TOOLS[desk.myiraAbout][0]) })}</p>
 					{/if}
+					{#if model}
+						<p class="myira-try">{_('Try one')}</p>
+						<ul class="myira-tiles">
+							{#each TRY as tile (tile.icon)}
+								<li>
+									<button class="myira-tile" style:--tile={tile.colour} onclick={() => void send(_(tile.ask))}>
+										<span class="myira-tile-icon"><Icon name={tile.icon} px={17} role="white" /></span>
+										<span class="myira-tile-words"><b>{_(tile.title)}</b><small>{_(tile.ask)}</small></span>
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<p class="myira-foot"><Icon name="lock" px={13} role="muted" /> {_('Everything you ask stays at home.')}</p>
 				</div>
 			{/if}
 			{#if !model && !history}
@@ -370,6 +393,7 @@
 						</div>
 					{:else}
 						<div class={[`myira-line ${s.who}`, { failed: s.failed }]}>
+							<strong>{s.who === 'you' ? _('You') : _('Myira')}</strong>
 							<p>{s.text}{#if s.busy}<span class={['myira-dots', { alone: !s.text }]} role="status" aria-label={_('Myira is answering')}><i></i><i></i><i></i></span>{/if}</p>
 							{#if s.changed && !s.busy}<span class="field-label">{s.changed}</span>{/if}
 							{#if s.source}<span class="field-label">{fill(_('From Help: {name}'), { name: s.source })}</span>{/if}
