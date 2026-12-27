@@ -65,7 +65,8 @@ export interface NamesSettings {
 	acme_dns?: { url: string; subdomain: string; username: string; password: string } | null;
 }
 
-/** How guests reach the box: the door, with the family's own name. */
+/** How guests reach the box: the door, with the family's own name, or a
+ * direct connection from their browser. */
 export interface GuestsStatus {
 	door: string | null;
 	door_mapped: boolean;
@@ -73,6 +74,10 @@ export interface GuestsStatus {
 	door_only_viewer: boolean | null;
 	checked_at: number | null;
 	problem: string | null;
+	/** A guest link is on and the box waits for guests' browsers. */
+	web_listening?: boolean;
+	/** Public servers connected that introduce them. */
+	web_introducers?: number;
 }
 
 export const names = () => get<NamesStatus>('/api/connect/v1/names');

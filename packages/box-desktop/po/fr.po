@@ -1653,7 +1653,7 @@ msgstr "Fin d'une vérification et résultat."
 msgid "When network settings are undone."
 msgstr "Quand des paramètres réseau sont annulés."
 
-#: lib/words.ts:304 tools/RemoteAccess.svelte:108 tools/Security.svelte:99
+#: lib/words.ts:304 tools/RemoteAccess.svelte:113 tools/Security.svelte:99
 #, fuzzy
 msgid "Certificate"
 msgstr "Certificat"
@@ -4498,7 +4498,7 @@ msgstr "Le boîtier garde home.{domain} pointé vers lui et obtient son certific
 msgid "Use it"
 msgstr "L'utiliser"
 
-#: tools/OwnName.svelte:58 tools/RemoteAccess.svelte:102
+#: tools/OwnName.svelte:58 tools/RemoteAccess.svelte:107
 #, fuzzy
 msgid "Your own name"
 msgstr "Votre propre nom"
@@ -4704,87 +4704,102 @@ msgstr "L'accès à distance fonctionne"
 msgid "Connecting can take a few seconds."
 msgstr "La connexion peut prendre quelques secondes."
 
-#: tools/RemoteAccess.svelte:105
+#: tools/RemoteAccess.svelte:100
+#, fuzzy
+msgid "Guest links"
+msgstr "Liens invités"
+
+#: tools/RemoteAccess.svelte:101
+#, fuzzy
+msgid "Work from anywhere: photos go straight from the box to the guest"
+msgstr "Fonctionnent partout : les photos vont directement du boîtier à l'invité"
+
+#: tools/RemoteAccess.svelte:102
+#, fuzzy
+msgid "Waiting for the internet"
+msgstr "En attente d'Internet"
+
+#: tools/RemoteAccess.svelte:110
 #, fuzzy
 msgid "No address that reaches the box yet"
 msgstr "Pas encore d'adresse qui joint le boîtier"
 
-#: tools/RemoteAccess.svelte:106
+#: tools/RemoteAccess.svelte:111
 #, fuzzy
 msgid "Stop using it"
 msgstr "Ne plus l'utiliser"
 
-#: tools/RemoteAccess.svelte:111
+#: tools/RemoteAccess.svelte:116
 #, fuzzy
 msgid "Being requested"
 msgstr "Demande en cours"
 
-#: tools/RemoteAccess.svelte:113
+#: tools/RemoteAccess.svelte:118
 #, fuzzy
 msgid "Recommended: limit certificates to this box"
 msgstr "Conseillé : limiter les certificats à ce boîtier"
 
-#: tools/RemoteAccess.svelte:114
+#: tools/RemoteAccess.svelte:119
 #, fuzzy
 msgid "Add this CAA record to {domain}:"
 msgstr "Ajoutez cet enregistrement CAA à {domain} :"
 
-#: tools/RemoteAccess.svelte:117
+#: tools/RemoteAccess.svelte:122
 #, fuzzy
 msgid "Copy"
 msgstr "Copier"
 
-#: tools/RemoteAccess.svelte:121
+#: tools/RemoteAccess.svelte:126
 #, fuzzy
 msgid "Guest links from outside"
 msgstr "Liens invités depuis l'extérieur"
 
-#: tools/RemoteAccess.svelte:122
+#: tools/RemoteAccess.svelte:127
 #, fuzzy
 msgid "Open, checked from outside {date}: guests see the album viewer only"
 msgstr "Ouverte, vérifiée de l'extérieur le {date} : les invités ne voient que la visionneuse d'albums"
 
-#: tools/RemoteAccess.svelte:124
+#: tools/RemoteAccess.svelte:129
 #, fuzzy
 msgid "More than the album viewer answers from outside. Open Support Center."
 msgstr "Plus que la visionneuse d'albums répond de l'extérieur. Ouvrez le Centre d'assistance."
 
-#: tools/RemoteAccess.svelte:126
+#: tools/RemoteAccess.svelte:131
 #, fuzzy
 msgid "Opened; waiting for the certificate and a check"
 msgstr "Ouvert ; en attente du certificat et d'une vérification"
 
-#: tools/RemoteAccess.svelte:127
+#: tools/RemoteAccess.svelte:132
 #, fuzzy
-msgid "Not opened. Guest links work at home only."
-msgstr "Non ouvert. Les liens invités ne marchent qu'à la maison."
+msgid "Not opened. Guests connect directly instead."
+msgstr "Non ouvert. Les invités se connectent directement."
 
-#: tools/RemoteAccess.svelte:130
+#: tools/RemoteAccess.svelte:135
 #, fuzzy
 msgid "Certificates this box did not ask for"
 msgstr "Certificats que ce boîtier n'a pas demandés"
 
-#: tools/RemoteAccess.svelte:131
+#: tools/RemoteAccess.svelte:136
 #, fuzzy
 msgid "Someone got a certificate for your names. If not you, check who can change your DNS."
 msgstr "Quelqu'un a obtenu un certificat pour vos noms. Si ce n'est pas vous, vérifiez qui peut modifier votre DNS."
 
-#: tools/RemoteAccess.svelte:136
+#: tools/RemoteAccess.svelte:141
 #, fuzzy
 msgid "Use your own name"
 msgstr "Utiliser votre propre nom"
 
-#: tools/RemoteAccess.svelte:137
+#: tools/RemoteAccess.svelte:142
 #, fuzzy
 msgid "Needs a domain and a key from your DNS provider."
 msgstr "Il faut un domaine et une clé de votre fournisseur DNS."
 
-#: tools/RemoteAccess.svelte:138 tools/SignInCodes.svelte:103
+#: tools/RemoteAccess.svelte:143 tools/SignInCodes.svelte:103
 #, fuzzy
 msgid "Set up"
 msgstr "Configurer"
 
-#: tools/RemoteAccess.svelte:110
+#: tools/RemoteAccess.svelte:115
 #, fuzzy
 msgid "Valid for {n} more day; renews automatically"
 msgid_plural "Valid for {n} more days; renews automatically"

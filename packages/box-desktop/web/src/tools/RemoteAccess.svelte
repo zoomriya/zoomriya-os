@@ -96,6 +96,11 @@
 			<Row big icon="globe" title={_('Use the box away from home')}>
 				{#snippet ends()}<Switch on={s!.away} changed={(on) => void change(on)} label={_('Use the box away from home')} />{/snippet}
 			</Row>
+			{#if s.away && guest?.web_listening}
+				<Row icon="picture" title={_('Guest links')} sub={guest.web_introducers
+					? _('Work from anywhere: photos go straight from the box to the guest')
+					: _('Waiting for the internet')} />
+			{/if}
 		</Group>
 
 		{#if s.away}
@@ -124,7 +129,7 @@
 								? _('More than the album viewer answers from outside. Open Support Center.')
 								: guest.door_mapped
 									? _('Opened; waiting for the certificate and a check')
-									: _('Not opened. Guest links work at home only.')} />
+									: _('Not opened. Guests connect directly instead.')} />
 					{/if}
 					{#if own.strangers.length}
 						<Row icon="alert" title={_('Certificates this box did not ask for')}
