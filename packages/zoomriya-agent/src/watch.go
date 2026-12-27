@@ -130,6 +130,7 @@ func (a *Agent) watch(n Notifier) error {
 	if err := os.WriteFile(a.path(watchState), data, 0o600); err != nil {
 		return err
 	}
+	a.publishBackups()
 	return a.publishNotices()
 }
 

@@ -29,6 +29,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -45,6 +46,8 @@ const (
 	backupMount    = "run/zoomriya/backup-drive"
 	backupStage    = "var/lib/zoomriya-agent/backup-stage"
 	restoreSecrets = "run/zoomriya/restore-secrets.json"
+	restoredFile   = "var/lib/zoomriya-agent/restored.json"
+	backupsPublic  = "run/zoomriya/backups.json"
 	// The folder on the drive, and its parts.
 	backupFolder  = "ZOOMRIYA Backup"
 	backupMeta    = ".zoomriya"
@@ -95,7 +98,9 @@ type BackupJob struct {
 
 var (
 	uuidPattern = regexp.MustCompile(`^[0-9A-Fa-f-]{4,36}$`)
-	setPattern  = regexp.MustCompile(`^\d{4}-\d{2}-\d{2} \d{4}$`)
+	// An extension's name, before it goes into a command.
+	extensionName = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,62}$`)
+	setPattern    = regexp.MustCompile(`^\d{4}-\d{2}-\d{2} \d{4}$`)
 )
 
 func (a *Agent) loadBackupSettings() BackupSettings {
@@ -111,7 +116,55 @@ func (a *Agent) saveBackupSettings(s BackupSettings) error {
 	if err := os.MkdirAll(filepath.Dir(a.path(backupConfig)), 0o700); err != nil {
 		return err
 	}
-	return writeFileAtomic(a.path(backupConfig), data, 0o600)
+	if err := writeFileAtomic(a.path(backupConfig), data, 0o600); err != nil {
+		return err
+	}
+	a.publishBackups()
+	return nil
+}
+
+// publicBackups is what the apps may know of the backups (their own Settings
+// say whether they are in; Box Desktop is where that changes) and of a
+// restore, so every member can be told. No drive names, keys or people.
+type publicBackups struct {
+	Updated   string            `json:"updated"`
+	SetUp     bool              `json:"set_up"`
+	Nightly   bool              `json:"nightly"`
+	DriveHere bool              `json:"drive_here"`
+	LastEnd   string            `json:"last_end,omitempty"`
+	LastOK    bool              `json:"last_ok"`
+	Apps      []BackupAppChoice `json:"apps"`
+	Restored  *restoredFrom     `json:"restored"`
+}
+
+// restoredFrom: the backup this box was last restored from, and when.
+type restoredFrom struct {
+	From string `json:"from"`
+	At   string `json:"at"`
+}
+
+// publishBackups writes it where the apps read it: after each change, each
+// backup or restore, and each watch (the folder is new at every start).
+func (a *Agent) publishBackups() {
+	s := a.loadBackupSettings()
+	p := publicBackups{Updated: a.now().UTC().Format(time.RFC3339), SetUp: s.Drive != nil,
+		Nightly: s.Nightly, Apps: a.backupAppsChoice(s)}
+	if s.Drive != nil {
+		p.DriveHere = a.backupDriveDevice(s.Drive.UUID) != ""
+	}
+	if last := a.readBackupJob(backupLast); last != nil {
+		p.LastEnd, p.LastOK = last.Ended, last.OK
+	}
+	if data, err := os.ReadFile(a.path(restoredFile)); err == nil {
+		var r restoredFrom
+		if json.Unmarshal(data, &r) == nil && r.From != "" {
+			p.Restored = &r
+		}
+	}
+	data, _ := json.Marshal(p)
+	if err := os.MkdirAll(filepath.Dir(a.path(backupsPublic)), 0o755); err == nil {
+		_ = writeFileAtomic(a.path(backupsPublic), data, 0o644)
+	}
 }
 
 // backupKey: the box's key, made once.
@@ -148,6 +201,7 @@ func (a *Agent) writeBackupJob(job BackupJob) {
 	if job.Done && job.Action == "backup" {
 		_ = os.MkdirAll(filepath.Dir(a.path(backupLast)), 0o700)
 		_ = writeFileAtomic(a.path(backupLast), data, 0o600)
+		a.publishBackups()
 	}
 }
 
@@ -269,14 +323,8 @@ type BackupAppChoice struct {
 
 func (a *Agent) backupAppsChoice(s BackupSettings) []BackupAppChoice {
 	list := []BackupAppChoice{{ID: idPart, Name: "ZOOMRIYA ID", In: true, Required: true}}
-	apps := a.loadApps()
-	ids := make([]string, 0, len(apps))
-	for id := range apps {
-		ids = append(ids, id)
-	}
-	sort.Slice(ids, func(i, j int) bool { return apps[ids[i]].Name < apps[ids[j]].Name })
-	for _, id := range ids {
-		list = append(list, BackupAppChoice{ID: id, Name: apps[id].Name, In: !contains(s.LeftOut, id)})
+	for _, app := range a.backupApps() {
+		list = append(list, BackupAppChoice{ID: app.ID, Name: app.Name, In: !contains(s.LeftOut, app.ID)})
 	}
 	return list
 }
@@ -557,7 +605,7 @@ func (a *Agent) backupApp(id string, in bool) (Response, error) {
 	if id == idPart {
 		return nil, refuse("The accounts are always backed up: no app opens without them.")
 	}
-	if _, ok := a.loadApps()[id]; !ok {
+	if !slices.ContainsFunc(a.backupApps(), func(p backupPart) bool { return p.ID == id }) {
 		return nil, refuse("There's no such app.")
 	}
 	s := a.loadBackupSettings()
@@ -597,6 +645,8 @@ type BackupSetPart struct {
 	Files   []string `json:"files"` // the sealed archive's parts
 	// Copies: how many listed files it had on the drive as they are.
 	Copies int `json:"copies"`
+	// ByHand: from an app installed by hand, whose folders are elsewhere.
+	ByHand bool `json:"by_hand,omitempty"`
 }
 
 func readBackupSets(root string) []BackupSet {

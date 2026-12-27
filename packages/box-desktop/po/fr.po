@@ -1295,7 +1295,7 @@ msgstr "Défini automatiquement"
 msgid "Add a person"
 msgstr "Ajouter une personne"
 
-#: lib/words.ts:229 pages/SignIn.svelte:181 pages/SignIn.svelte:200 tools/EditPerson.svelte:98 tools/RestoreBackup.svelte:153
+#: lib/words.ts:229 pages/SignIn.svelte:181 pages/SignIn.svelte:200 tools/EditPerson.svelte:98 tools/RestoreBackup.svelte:154
 #, fuzzy
 msgid "New password"
 msgstr "Nouveau mot de passe"
@@ -1454,12 +1454,12 @@ msgstr "Vérifier la bibliothèque"
 msgid "Nightly backup"
 msgstr "Sauvegarde chaque nuit"
 
-#: lib/words.ts:264 tools/Backups.svelte:146 tools/RestoreBackup.svelte:123
+#: lib/words.ts:264 tools/Backups.svelte:146 tools/RestoreBackup.svelte:124
 #, fuzzy
 msgid "Backup key"
 msgstr "Clé de sauvegarde"
 
-#: lib/words.ts:265 tools/Backups.svelte:166 tools/Backups.svelte:168 tools/RestoreBackup.svelte:104
+#: lib/words.ts:265 tools/Backups.svelte:166 tools/Backups.svelte:168 tools/RestoreBackup.svelte:105
 #, fuzzy
 msgid "Restore backup"
 msgstr "Restaurer une sauvegarde"
@@ -1966,7 +1966,7 @@ msgstr "Paysage, à l'envers"
 msgid "Launcher"
 msgstr "Lanceur"
 
-#: pages/Dock.svelte:74 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:84 tools/RestoreBackup.svelte:110
+#: pages/Dock.svelte:74 pages/Shortcuts.svelte:34 tools/AppsInstalled.svelte:84 tools/RestoreBackup.svelte:111
 #, fuzzy
 msgid "Open"
 msgstr "Ouvrir"
@@ -2576,7 +2576,7 @@ msgstr "Notez-le et gardez-le en lieu sûr. Il sert si un admin ne peut pas se c
 msgid "I've written down the setup code"
 msgstr "J'ai noté le code d'installation"
 
-#: pages/Setup.svelte:471 pages/SignIn.svelte:190 pages/SignIn.svelte:202 tools/AddPerson.svelte:75 tools/MyCodes.svelte:80 tools/RestoreBackup.svelte:127 tools/RestoreBackup.svelte:158 tools/ReviewBundle.svelte:35
+#: pages/Setup.svelte:471 pages/SignIn.svelte:190 pages/SignIn.svelte:202 tools/AddPerson.svelte:75 tools/MyCodes.svelte:80 tools/RestoreBackup.svelte:128 tools/RestoreBackup.svelte:159 tools/ReviewBundle.svelte:35
 #, fuzzy
 msgid "Back"
 msgstr "Retour"
@@ -2897,7 +2897,7 @@ msgstr "Agrandir"
 msgid "{app} isn't running. Start or restore it in App Center."
 msgstr "{app} ne fonctionne pas. Démarrez-la ou restaurez-la dans App Center."
 
-#: pages/Window.svelte:91 tools/RestoreBackup.svelte:141
+#: pages/Window.svelte:91 tools/RestoreBackup.svelte:142
 #, fuzzy
 msgid "Open App Center"
 msgstr "Ouvrir App Center"
@@ -3159,7 +3159,7 @@ msgstr "Moins de 18 ans"
 msgid "Now let {name} enter their own password. At least 8 characters."
 msgstr "Laissez {name} saisir son mot de passe. Au moins 8 caractères."
 
-#: tools/AddPerson.svelte:72 tools/NewPassword.svelte:46 tools/RestoreBackup.svelte:154
+#: tools/AddPerson.svelte:72 tools/NewPassword.svelte:46 tools/RestoreBackup.svelte:155
 #, fuzzy
 msgid "Password again"
 msgstr "Confirmer le mot de passe"
@@ -3199,7 +3199,7 @@ msgstr "Ajouter une image"
 msgid "JPEG or PNG pictures on a USB stick. Nothing on it is changed."
 msgstr "Images JPEG ou PNG sur une clé USB. Rien n'y est modifié."
 
-#: tools/AddPicture.svelte:62 tools/Backups.svelte:186 tools/RestoreBackup.svelte:113
+#: tools/AddPicture.svelte:62 tools/Backups.svelte:186 tools/RestoreBackup.svelte:114
 #, fuzzy
 msgid "Search again"
 msgstr "Chercher de nouveau"
@@ -3268,7 +3268,7 @@ msgstr "Restaurer {app} {version} ?"
 msgid "{app} restarts with the earlier version."
 msgstr "{app} redémarre avec la version précédente."
 
-#: tools/AppsInstalled.svelte:50 tools/Backups.svelte:169 tools/Restore.svelte:21 tools/Restore.svelte:32 tools/Restore.svelte:88 tools/RestoreBackup.svelte:97 tools/RestoreBackup.svelte:159
+#: tools/AppsInstalled.svelte:50 tools/Backups.svelte:169 tools/Restore.svelte:21 tools/Restore.svelte:32 tools/Restore.svelte:88 tools/RestoreBackup.svelte:98 tools/RestoreBackup.svelte:160
 #, fuzzy
 msgid "Restore"
 msgstr "Restaurer"
@@ -3363,7 +3363,7 @@ msgstr "Imprimez-la ou notez-la. Gardez-la loin du disque. Vous pouvez la réaff
 msgid "Print"
 msgstr "Imprimer"
 
-#: tools/Backups.svelte:67 tools/Backups.svelte:143 tools/RestoreBackup.svelte:109
+#: tools/Backups.svelte:67 tools/Backups.svelte:143 tools/RestoreBackup.svelte:110
 #, fuzzy
 msgid "USB drive"
 msgstr "Disque USB"
@@ -5048,87 +5048,92 @@ msgstr "La sauvegarde vient de la version {version}. Mettez l'app à jour d'abor
 
 #: tools/RestoreBackup.svelte:76
 #, fuzzy
+msgid "Installed another way than on the box this backup is from."
+msgstr "Installée autrement que sur la box d'où vient cette sauvegarde."
+
+#: tools/RestoreBackup.svelte:77
+#, fuzzy
 msgid "Everyone's accounts and passwords, as they were. The setup's admin is replaced."
 msgstr "Les comptes et mots de passe de tous, comme avant. L'admin de l'installation est remplacé."
 
-#: tools/RestoreBackup.svelte:77
+#: tools/RestoreBackup.svelte:78
 #, fuzzy
 msgid "Replaces what {app} has now"
 msgstr "Remplace ce que {app} contient maintenant"
 
-#: tools/RestoreBackup.svelte:84
+#: tools/RestoreBackup.svelte:85
 #, fuzzy
 msgid "Choose what to restore."
 msgstr "Choisissez ce qu'il faut restaurer."
 
-#: tools/RestoreBackup.svelte:94
+#: tools/RestoreBackup.svelte:95
 #, fuzzy
 msgid "Restore this backup?"
 msgstr "Restaurer cette sauvegarde ?"
 
-#: tools/RestoreBackup.svelte:95
+#: tools/RestoreBackup.svelte:96
 #, fuzzy
 msgid "The apps you chose are restored to {date}. They stop during the restore."
 msgstr "Les applis choisies sont restaurées au {date}. Elles s'arrêtent pendant la restauration."
 
-#: tools/RestoreBackup.svelte:106
+#: tools/RestoreBackup.svelte:107
 #, fuzzy
 msgid "Plug the backup drive into the box."
 msgstr "Branchez le disque de sauvegarde au boîtier."
 
-#: tools/RestoreBackup.svelte:107
+#: tools/RestoreBackup.svelte:108
 #, fuzzy
 msgid "No backup drive found"
 msgstr "Aucun disque de sauvegarde trouvé"
 
-#: tools/RestoreBackup.svelte:107
+#: tools/RestoreBackup.svelte:108
 #, fuzzy
 msgid "Plug in the drive with the ZOOMRIYA Backup folder, then search again."
 msgstr "Branchez le disque avec le dossier ZOOMRIYA Backup, puis cherchez de nouveau."
 
-#: tools/RestoreBackup.svelte:115
+#: tools/RestoreBackup.svelte:116
 #, fuzzy
 msgid "Choose a backup, then enter the backup key."
 msgstr "Choisissez une sauvegarde, puis tapez la clé de sauvegarde."
 
-#: tools/RestoreBackup.svelte:116
+#: tools/RestoreBackup.svelte:117
 #, fuzzy
 msgid "No backups on this drive yet"
 msgstr "Pas encore de sauvegarde sur ce disque"
 
-#: tools/RestoreBackup.svelte:128
+#: tools/RestoreBackup.svelte:129
 #, fuzzy
 msgid "Open backup"
 msgstr "Ouvrir la sauvegarde"
 
-#: tools/RestoreBackup.svelte:131
+#: tools/RestoreBackup.svelte:132
 #, fuzzy
 msgid "The backup of {date}. Choose what to restore."
 msgstr "La sauvegarde du {date}. Choisissez ce qu'il faut restaurer."
 
-#: tools/RestoreBackup.svelte:146
+#: tools/RestoreBackup.svelte:147
 #, fuzzy
 msgid "I forgot my old password"
 msgstr "J'ai oublié mon ancien mot de passe"
 
-#: tools/RestoreBackup.svelte:149
+#: tools/RestoreBackup.svelte:150
 #, fuzzy
 msgid "Your account is restored with a new password. The backup key proves it is yours."
 msgstr "Votre compte est restauré avec un nouveau mot de passe. La clé de sauvegarde prouve qu'il est à vous."
 
-#: tools/RestoreBackup.svelte:150
+#: tools/RestoreBackup.svelte:151
 #, fuzzy
 msgid "Your account"
 msgstr "Votre compte"
 
-#: tools/RestoreBackup.svelte:78
+#: tools/RestoreBackup.svelte:79
 #, fuzzy
 msgid "{n} file from the drive"
 msgid_plural "{n} files from the drive"
 msgstr[0] "{n} fichier depuis le disque"
 msgstr[1] "{n} fichiers depuis le disque"
 
-#: tools/RestoreBackup.svelte:120
+#: tools/RestoreBackup.svelte:121
 #, fuzzy
 msgid "{n} app"
 msgid_plural "{n} apps"

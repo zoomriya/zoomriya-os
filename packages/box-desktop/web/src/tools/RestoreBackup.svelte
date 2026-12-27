@@ -73,6 +73,7 @@
 	function partSub(p: Answer): string {
 		if (p.state === 'not-installed') return _('Not installed on this box. Install it from App Center first.');
 		if (p.state === 'update-first') return fill(_('The backup is from version {version}. Update it first.'), { version: p.version ?? '' });
+		if (p.state === 'other-install') return _('Installed another way than on the box this backup is from.');
 		if (p.id === 'id') return _("Everyone's accounts and passwords, as they were. The setup's admin is replaced.");
 		const words = [fill(_('Replaces what {app} has now'), { app: p.name ?? '' })];
 		if (p.copies) words.push(_n(p.copies, '{n} file from the drive', '{n} files from the drive'));

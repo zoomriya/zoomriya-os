@@ -38,8 +38,10 @@ type RestorePart struct {
 	Name      string `json:"name"`
 	Version   string `json:"version"`
 	Installed string `json:"installed"`
-	// "ready", "not-installed" (App Center first) or "update-first" (the
-	// backup is from a newer version than the one installed).
+	// "ready", "not-installed" (App Center first), "update-first" (the
+	// backup is from a newer version than the one installed) or
+	// "other-install" (App Center's on one box, by hand on the other: their
+	// data is kept in different folders).
 	State string `json:"state"`
 	// Copies: files it has on the drive as they are (photos, documents).
 	Copies int `json:"copies"`
@@ -77,7 +79,10 @@ func openSet(root, name string, key []byte) (BackupSet, error) {
 }
 
 func (a *Agent) restoreParts(set BackupSet) []RestorePart {
-	apps := a.loadApps()
+	apps := map[string]backupPart{}
+	for _, p := range a.backupApps() {
+		apps[p.ID] = p
+	}
 	parts := []RestorePart{}
 	for _, p := range set.Parts {
 		rp := RestorePart{ID: p.ID, Name: p.Name, Version: p.Version, Copies: p.Copies, State: "ready"}
@@ -86,8 +91,10 @@ func (a *Agent) restoreParts(set BackupSet) []RestorePart {
 		} else if app, ok := apps[p.ID]; !ok {
 			rp.State = "not-installed"
 		} else {
-			rp.Installed = app.Active
-			if compareVersions(p.Version, app.Active) > 0 {
+			rp.Installed = app.Version
+			if app.ByHand != p.ByHand {
+				rp.State = "other-install"
+			} else if compareVersions(p.Version, app.Version) > 0 {
 				rp.State = "update-first"
 			}
 		}
@@ -160,6 +167,8 @@ func (a *Agent) restoreStart(req Request) (Response, error) {
 			return nil, refuse("That backup has no %s.", id)
 		case p.State == "not-installed":
 			return nil, refuse("Install %s from App Center first, then restore its backup.", p.Name)
+		case p.State == "other-install":
+			return nil, refuse("%s is installed another way than on the box this backup is from, so it can't be restored here.", p.Name)
 		case p.State == "update-first":
 			return nil, refuse("The backup of %s is from version %s: update it to that version or newer first.", p.Name, p.Version)
 		}
@@ -244,6 +253,7 @@ func (a *Agent) runRestore() error {
 		return err
 	}
 	step("Starting")
+	back := 0
 	data, err := os.ReadFile(a.path(restoreSecrets))
 	_ = os.Remove(a.path(restoreSecrets))
 	var order restoreOrder
@@ -286,6 +296,7 @@ func (a *Agent) runRestore() error {
 				job.Problems = append(job.Problems, fmt.Sprintf("%s: %s", p.Name, err.Error()))
 				continue
 			}
+			back++
 			if p.ID == idPart {
 				job.AccountsIn = true
 				a.writeBackupJob(job)
@@ -310,6 +321,12 @@ func (a *Agent) runRestore() error {
 		}
 		_ = a.idRun("", "app.restored", "--date", when, "--by", order.By)
 	}
+	if back > 0 {
+		// Every member is told in the apps: what they added since isn't there.
+		note, _ := json.Marshal(restoredFrom{From: job.From, At: a.now().UTC().Format(time.RFC3339)})
+		_ = writeFileAtomic(a.path(restoredFile), note, 0o600)
+		a.publishBackups()
+	}
 	a.notify("backup", "warning", fmt.Sprintf("This box was restored from the backup of %s by %s.", when, order.By))
 	return finish(nil)
 }
@@ -332,9 +349,12 @@ func (a *Agent) idRun(input string, module string, args ...string) error {
 // current folder first; the databases and the swap come only once all of it
 // read back right.
 func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) error {
-	part, release, err := a.currentPart(p.ID)
+	part, err := a.currentPart(p.ID)
 	if err != nil {
 		return err
+	}
+	if part.ByHand != p.ByHand {
+		return refuse("it's installed another way than on the box this backup is from")
 	}
 	archive, err := openParts(filepath.Join(setDir, p.ID+".zbak"))
 	if err != nil {
@@ -346,30 +366,26 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 		return refuse("its backup isn't readable")
 	}
 
-	target := ""
-	if part.Data != "" {
-		target = a.path(part.Data)
-	}
-	fresh := target + ".restoring"
-	if target != "" {
-		_ = os.RemoveAll(fresh)
-		if err := os.MkdirAll(fresh, 0o700); err != nil {
+	// Each folder is put together beside the one there now.
+	folders := []*restoreFolder{}
+	for _, t := range part.trees() {
+		target := a.path(t.Dir)
+		f := &restoreFolder{prefix: t.Prefix + "/", target: target, fresh: target + ".restoring",
+			owner: ownerOf(target), topUID: -1, topGID: -1}
+		_ = os.RemoveAll(f.fresh)
+		if err := os.MkdirAll(f.fresh, 0o700); err != nil {
 			return err
 		}
-		defer os.RemoveAll(fresh)
+		defer os.RemoveAll(f.fresh)
+		folders = append(folders, f)
 	}
-	owner := ownerOf(target)
 
 	// Stopped first, so nothing writes while it's brought back.
-	if release != nil {
-		a.stopRelease(*release)
-	} else {
-		_, _ = a.Run("systemctl", "stop", idService)
-	}
+	a.stopPart(part)
 	started := false
 	defer func() {
 		if !started {
-			a.startPart(p.ID, release)
+			_ = a.startPart(part)
 		}
 	}()
 
@@ -377,7 +393,6 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 	dumps := map[string]string{}
 	keys := map[string][]byte{}
 	tr := tar.NewReader(opened)
-	var topUID, topGID = -1, -1
 	for {
 		h, err := tr.Next()
 		if err == io.EOF {
@@ -417,16 +432,19 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 				return refuse("its backup was changed or is damaged")
 			}
 			keys[strings.TrimPrefix(h.Name, "keys/")] = data
-		case h.Name == "data/" && target != "":
-			topUID, topGID = h.Uid, h.Gid
-			_ = os.Chmod(fresh, os.FileMode(h.Mode).Perm())
-		case strings.HasPrefix(h.Name, "data/") && target != "":
-			rel := strings.TrimPrefix(h.Name, "data/")
-			if !safeRelative(strings.TrimSuffix(rel, "/")) {
-				return refuse("its backup names a file outside its folder")
-			}
-			if err := extractEntry(tr, h, filepath.Join(fresh, filepath.FromSlash(rel)), mapOwner(h, topUID, topGID, owner)); err != nil {
-				return err
+		default:
+			for _, f := range folders {
+				if h.Name == f.prefix {
+					f.topUID, f.topGID, f.found = h.Uid, h.Gid, true
+					_ = os.Chmod(f.fresh, os.FileMode(h.Mode).Perm())
+				} else if rel, ok := strings.CutPrefix(h.Name, f.prefix); ok {
+					if !safeRelative(strings.TrimSuffix(rel, "/")) {
+						return refuse("its backup names a file outside its folder")
+					}
+					if err := extractEntry(tr, h, filepath.Join(f.fresh, filepath.FromSlash(rel)), mapOwner(h, f.topUID, f.topGID, f.owner)); err != nil {
+						return err
+					}
+				}
 			}
 		}
 	}
@@ -434,17 +452,21 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 		return refuse("its backup was changed or is damaged")
 	}
 
+	// A folder that isn't in the backup keeps what it has.
+	folders = keep(folders, func(f *restoreFolder) bool { return f.found })
+
 	// Its files kept as they are, each checked.
 	missing := 0
 	for _, l := range listed {
-		if !listedPathValid(l.Path) || (target == "" && !filepath.IsAbs(l.Path)) {
+		if !listedPathValid(l.Path) || (len(folders) == 0 && !filepath.IsAbs(l.Path)) {
 			continue
 		}
 		// In the app's folder: into the new one. On the library drives: in
 		// place, unless the same file is already there.
-		dest := filepath.Join(fresh, filepath.FromSlash(l.Path))
-		if filepath.IsAbs(l.Path) {
-			dest = a.path(l.Path)
+		dest := a.path(l.Path)
+		if !filepath.IsAbs(l.Path) {
+			dest = filepath.Join(folders[0].fresh, filepath.FromSlash(l.Path))
+		} else {
 			if sum, err := fileSHA256(dest); err == nil && sum == l.SHA256 {
 				continue
 			}
@@ -481,55 +503,82 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 			return err
 		}
 	}
-	if target != "" {
-		before := target + ".before-restore"
+	for _, f := range folders {
+		before := f.target + ".before-restore"
 		_ = os.RemoveAll(before)
-		if _, err := os.Lstat(target); err == nil {
-			if err := os.Rename(target, before); err != nil {
+		if _, err := os.Lstat(f.target); err == nil {
+			if err := os.Rename(f.target, before); err != nil {
 				return err
 			}
 		}
-		if err := os.Rename(fresh, target); err != nil {
-			_ = os.Rename(before, target)
+		if err := os.Rename(f.fresh, f.target); err != nil {
+			_ = os.Rename(before, f.target)
 			return err
 		}
-		_ = os.Chown(target, owner[0], owner[1])
+		_ = os.Chown(f.target, f.owner[0], f.owner[1])
 		defer os.RemoveAll(before)
 	}
 	started = true
-	if err := a.startPart(p.ID, release); err != nil {
+	if err := a.startPart(part); err != nil {
 		return refuse("it was restored but didn't start again")
 	}
 	return nil
 }
 
-// currentPart: the part as this box has it now, and its release.
-func (a *Agent) currentPart(id string) (backupPart, *Release, error) {
-	if id == idPart {
-		return backupPart{ID: idPart, Name: "ZOOMRIYA ID", Data: idDataDir, Databases: []string{idDatabase}}, nil, nil
-	}
-	app, ok := a.loadApps()[id]
-	if !ok {
-		return backupPart{}, nil, refuse("it isn't installed")
-	}
-	r := app.Releases[app.Active]
-	part := backupPart{ID: id, Name: app.Name, Version: app.Active, Databases: app.Databases, Release: &r}
-	if app.Data {
-		part.Data = filepath.Join(appDataRoot, id)
-	}
-	return part, &r, nil
+// restoreFolder is one folder of a part coming back.
+type restoreFolder struct {
+	prefix, target, fresh string
+	owner                 [2]int // this box's owner of it
+	topUID, topGID        int    // the backup's
+	found                 bool   // it's in the backup
 }
 
-func (a *Agent) startPart(id string, release *Release) error {
-	if release == nil {
-		_, err := a.Run("systemctl", "start", idService)
+// currentPart: the part as this box has it now.
+func (a *Agent) currentPart(id string) (backupPart, error) {
+	if id == idPart {
+		return backupPart{ID: idPart, Name: "ZOOMRIYA ID", Data: idDataDir, Databases: []string{idDatabase}}, nil
+	}
+	for _, part := range a.backupApps() {
+		if part.ID == id {
+			return part, nil
+		}
+	}
+	return backupPart{}, refuse("it isn't installed")
+}
+
+// stopPart: a hand-installed app's units stop all together, its migration
+// too, so it runs again on the database that comes back.
+func (a *Agent) stopPart(part backupPart) {
+	switch {
+	case part.Release != nil:
+		a.stopRelease(*part.Release)
+	case part.ByHand:
+		if len(part.Units) > 0 {
+			_, _ = a.Run("systemctl", append([]string{"stop"}, part.Units...)...)
+		}
+	default:
+		_, _ = a.Run("systemctl", "stop", idService)
+	}
+}
+
+func (a *Agent) startPart(part backupPart) error {
+	switch {
+	case part.Release != nil:
+		return a.startRelease(part.ID, *part.Release)
+	case part.ByHand:
+		if len(part.Units) == 0 {
+			return nil
+		}
+		_, err := a.Run("systemctl", append([]string{"start"}, part.Units...)...)
 		return err
 	}
-	return a.startRelease(id, *release)
+	_, err := a.Run("systemctl", "start", idService)
+	return err
 }
 
 // restoreDatabase recreates a database from its dump, owned by the role that
-// owns it now.
+// owns it now. Its extensions (Photos' and Myira's vector) are made first, as
+// PostgreSQL's own account: only that may, and the dump is read as the owner.
 func (a *Agent) restoreDatabase(db, dump string) error {
 	out, err := a.Run("runuser", "-u", "postgres", "--", "psql", "-qtAc",
 		"SELECT pg_catalog.pg_get_userbyid(datdba) FROM pg_database WHERE datname = '"+db+"'")
@@ -537,11 +586,23 @@ func (a *Agent) restoreDatabase(db, dump string) error {
 	if err != nil || owner == "" {
 		return refuse("its database %s isn't on this box", db)
 	}
-	for _, args := range [][]string{
+	out, err = a.Run("runuser", "-u", "postgres", "--", "psql", "-d", db, "-qtAc",
+		"SELECT extname FROM pg_extension WHERE extname <> 'plpgsql' ORDER BY oid")
+	if err != nil {
+		return refuse("its database %s couldn't be read", db)
+	}
+	steps := [][]string{
 		{"dropdb", "--if-exists", "--force", db},
 		{"createdb", "-O", owner, db},
-		{"pg_restore", "--no-owner", "--role=" + owner, "--exit-on-error", "--single-transaction", "-d", db, dump},
-	} {
+	}
+	for _, extension := range strings.Fields(string(out)) {
+		if extensionName.MatchString(extension) {
+			steps = append(steps, []string{"psql", "-d", db, "-v", "ON_ERROR_STOP=1", "-qc", `CREATE EXTENSION "` + extension + `"`})
+		}
+	}
+	steps = append(steps, []string{"pg_restore", "--no-owner", "--no-comments", "--role=" + owner,
+		"--exit-on-error", "--single-transaction", "-d", db, dump})
+	for _, args := range steps {
 		if _, err := a.Run("runuser", append([]string{"-u", "postgres", "--"}, args...)...); err != nil {
 			return refuse("its database %s couldn't be restored", db)
 		}

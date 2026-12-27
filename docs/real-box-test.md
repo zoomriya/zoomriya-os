@@ -181,6 +181,8 @@ Every tool once, on the box's screen and from the laptop; phone layout from the 
 | Nightly backup runs at night by itself | |
 | Backup key printed or written down from the box's screen | |
 | Drive pulled out during a backup: clear message, next backup fine | |
+| Apps installed manually are in What's backed up, and their photos, documents and data are on the drive | |
+| Each app's Settings show whether it is backed up, with a link to Backups | |
 
 The restore onto a fresh box is in step 8.
 

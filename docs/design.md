@@ -790,6 +790,25 @@ its box key (`/etc/zoomriya/<id>.key`, the one that seals Health's records or
 Tracker's places at rest), goes into its sealed archive, with that list. A
 restore puts the box key back, replacing the one a new install made.
 
+**An app installed manually** (its record in `/etc/zoomriya/apps.d/<id>.json`)
+is in the backup too, since 2026-12-26: its databases and every folder its
+record names as data, under `/data`. The record may add:
+
+| Field | What it says |
+| --- | --- |
+| `not_backed_up` | Folders inside its data that are left out (private chats, thumbnails, a search index the app makes again); a restore puts them back empty |
+| `backup_list` | The unit that writes its list of files to copy as they are |
+
+A backup of an app installed manually is restored onto the same kind of
+install; onto one from App Center it is refused, and the page says why.
+
+**What the apps are told.** The agent keeps `/run/zoomriya/backups.json`
+(readable by all, no secrets): whether backups are set up and nightly,
+whether the drive is plugged in, when the last one ended and whether it went
+well, which apps are in it, and the last restore. The apps show it read-only,
+with a link to Backups in Box Desktop, and each member sees once that the box
+was restored.
+
 **A backup** (`zoomriya-backup.service`: Back up now, or nightly at 04:00 once
 an admin turns `zoomriya-backup.timer` on):
 
@@ -824,7 +843,8 @@ shows each part: ready, not installed (App Center first) or from a newer
 version (update first). With the password again it runs as
 `zoomriya-restore`, ZOOMRIYA ID first: stop the part, open its archive, put
 its folder and its listed files back (each found by its SHA-256 in the copy,
-Older versions or Deleted), recreate its databases from the dumps, and start
+Older versions or Deleted), recreate its databases from the dumps (the extensions a database uses are made
+first, by PostgreSQL's own account, as an app's account may not), and start
 it (migrating, as an install does). A part's new folder is put together
 beside the old one and swapped in only once it all read back right.
 
@@ -838,7 +858,7 @@ restored from the backup of … by …" in the family's activity
 refused unless the backup is from this box. The remote access box key is
 never in a backup, so on a new box phones and laptops pair again.
 
-**Still open:** OS-15 to OS-21 in [§12](#12-open-decisions).
+**Still open:** OS-16, OS-17 and OS-19 to OS-21 in [§12](#12-open-decisions).
 
 **Not in a backup:** the OS itself (restore points cover it), the box's own
 settings (the first setup asks them again), the remote access box key,
@@ -1485,11 +1505,11 @@ tests/             VM tests: first boot, updates, rollback, fallback
 | OS-12 | Scheduling app updates ([§6.2](#62-app-releases)) | (a) only when an admin presses Update, (b) also on a schedule the admin chooses | Open |
 | OS-13 | Box Desktop's own decisions: General Settings' Update button, notifications, where each admin's settings live | [Box Desktop §10](box-desktop.md#10-open-decisions) | Done 16 December 2026: BD-2 (b), BD-3 (a), BD-4 (b), all built |
 | OS-14 | Wi-Fi ([§5.1](#51-wi-fi)) | (a) the cable only: Wi-Fi stays off, (b) joined in Box Desktop after setup, (c) also a setup hotspot | Decided (a): Wi-Fi shown turned off on a box that has it, not shown on one that doesn't |
-| OS-15 | The apps' own backup switches ([§6.10](#610-backups)): General Settings', Photos', Chat's, Planner's, Vault's and Myira's Settings still drive zoomriya-apps' old restic backup; on the box the switches are in Box Desktop › Backups | (a) remove them from the apps, (b) the apps read and change the box's setting through the agent, (c) the apps show it read-only with a link to Box Desktop | Open |
-| OS-16 | Each app's `backup_list` unit ([§6.10](#610-backups)): Photos (`app.backup_list`) and Vault (`app.backup_list`) write their lists, but no `.zapp` names the unit yet, since zoomriya-apps isn't packaged for App Center | Add `zoomriya-<id>-backup-list@.service` to each package when packaging is built; until then they go only into the sealed archive | Open |
+| OS-15 | The apps' own backup switches ([§6.10](#610-backups)): General Settings', Photos', Chat's, Planner's, Vault's and Myira's Settings still drive zoomriya-apps' old restic backup; on the box the switches are in Box Desktop › Backups | (a) remove them from the apps, (b) the apps read and change the box's setting through the agent, (c) the apps show it read-only with a link to Box Desktop | (c), built 2026-12-26: the apps read `/run/zoomriya/backups.json` and link to Backups in Box Desktop |
+| OS-16 | Each app's `backup_list` unit ([§6.10](#610-backups)): Photos (`app.backup_list`) and Vault (`app.backup_list`) write their lists, but no `.zapp` names the unit yet, since zoomriya-apps isn't packaged for App Center | Add `zoomriya-<id>-backup-list@.service` to each package when packaging is built; until then they go only into the sealed archive | Built 2026-12-26 for apps installed manually (`backup_list` in the app's record). Open for `.zapp` packages |
 | OS-17 | zoomriya-apps' restic backup (`platform/backup`), still used where the apps run without the box (our servers, development) | (a) keep it there, (b) the same drive format there too, (c) drop it | Open |
-| OS-18 | The restore notice ([§6.10](#610-backups)): today a line in the family's activity and on the admins' bell | (a) as it is, (b) also a notice for every member at their next sign-in (ZOOMRIYA ID and each app's sign-in) | Open |
-| OS-19 | Backup and restore on a real box ([§6.10](#610-backups)): the unit tests use a folder for the drive and stand-ins for `mount`, `pg_dump` and `pg_restore` | A VM test with a USB drive (exFAT, NTFS, ext4, FAT32 over 4 GiB), a real restore onto a fresh box, and printing the key from the box's own screen | Open |
+| OS-18 | The restore notice ([§6.10](#610-backups)): today a line in the family's activity and on the admins' bell | (a) as it is, (b) also a notice for every member at their next sign-in (ZOOMRIYA ID and each app's sign-in) | (b), built 2026-12-26: each member sees it once in the apps after signing in |
+| OS-19 | Backup and restore on a real box ([§6.10](#610-backups)): the unit tests use a folder for the drive and stand-ins for `mount`, `pg_dump` and `pg_restore` | A VM test with a USB drive (exFAT, NTFS, ext4, FAT32 over 4 GiB), a real restore onto a fresh box, and printing the key from the box's own screen | Open. A database with an extension is backed up and restored in a test with the real PostgreSQL (2026-12-26); the rest needs a box |
 | OS-20 | Opening a member's Vault from the backup drive without a box ("Open Vault" reader) | A small reader on the drive or on zoomriya.com that opens `Vault/<member>/` with their PIN or recovery key | Later |
 | OS-21 | Myira's model on the box's graphics chip (Radeon 760M, Vulkan, built 22 November 2026; `ZOOMRIYA_MODEL_GPU_LAYERS`, 0 for the CPU), `--swa-full`, and two caches in one context (`--parallel 2 --kv-unified`, one answer at a time still); since 28 November 2026 six slots and up to 3 members at once ([model-faster.md](model-faster.md) §3) | Measured on a development PC's Intel graphics only: prompts read about twice as fast as on its CPU, the same answers' quality (8 of 10 rule checks either way); a reused prompt beginning cuts reading from about 6 s to 0.7 s, and a family question (tool choice, then answer) from about 5 s to 1.4 s with two caches; a 6,900-token prompt still fits. The Radeon 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware: redistributable, not open source): downloaded into the image at each build (`Repositories=non-free-firmware`), never kept in git; without a working graphics chip the box uses the CPU. On a real box: the reading and writing speed with 1, 5 and 10 people asking, the first answer after loading (shaders are prepared once, about 3 s), and whether the model's graphics memory counts towards the service's `MemoryMax=8G` (on the Intel PC the process showed 0.7 GB; the rest was graphics memory) | Measured on the M6 on 14 and 15 December 2026 ([real-box-test.md](real-box-test.md) step 9): all layers on the Radeon 760M, 21 to 26 pieces a second for one person (11.9 on the CPU alone), first words 0.67 s; 6 at once 19 to 26 each, the slowest first words about 3 s; 10 at once 19 each, the slowest 7.2 s; no failures. Shaders' first time about 3 s. Graphics memory: 1.9 GB of the 6 GB share used; the service itself 1.45 GB, so `MemoryMax=8G` holds (B-12, B-13 fixed). Slots 4, 6 and 8 nearly the same: 6 kept. 30 minutes of 3 or more askers: 70 °C steady on the 760M. The 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware, redistributable), downloaded into the image at each build, never kept in git; without it the box uses the CPU. Still to measure, both needing hands at the box: 32 GB dual channel (H-1, step 10); 72 hours on and power draw (step 11) | Measured; 32 GB and soak left 
 | OS-22 | Installing apps from signed packages (`.zapp`) on a real box (looked at 15 December 2026). Decided 2026-12-15 ([§6.9](#69-app-center-apps-from-our-server)): boxes we ship have the apps installed; App Center downloads apps and updates from our own server when an admin presses Install or Update, never GitHub; in strict offline mode, and for apps not from ZOOMRIYA, the admin downloads the file on another computer and adds it with App Center › Add from file; no USB; admins may install apps not from ZOOMRIYA after one warning; app setup is split, the app making its own database and settings, the agent adding ZOOMRIYA ID's `INSTALLED_APPS` and the gateway route. **App releases never need an OS update**: everything an app needs comes in its own package. The signing key: one key file locked with a password, held by ZOOMRIYA's owner, with a copy on a USB stick and one on paper ([§6.9](#69-app-center-apps-from-our-server)); a separate `test` key for the dev box and the prototype. Needed before the first family box; until then, the SSH quick install | Still open: (1) **The OS knows no app:** each app is one image in its own `.zapp`, carrying everything it needs; how an app builds its image is its own repository's business (zoomriya-apps: `platform/image/README.md`). (2) **To build:** the download from our server, Add from file (then removing the USB install, `app-highest.json` and `app-revoked`), installing apps not from ZOOMRIYA (`apps.go` refuses them today), the agent's ID step, and each app's own setup in `migrate`. Built 2026-12-16: Add from file, and the USB install, `app-highest.json` and `app-revoked` removed. Built: the app that comes with every app (`with`, `dock`, pages-only packages; General Settings), pages in every package, the gateway route, Remove for apps installed by hand, and the factory image with the apps (`--factory-apps`) (all 2026-12-16) | Open |

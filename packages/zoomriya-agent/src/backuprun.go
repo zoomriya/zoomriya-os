@@ -31,6 +31,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -67,6 +68,76 @@ type backupPart struct {
 	Databases         []string // its PostgreSQL databases
 	List              string   // the unit that writes its list of files, or ""
 	Release           *Release // an app's release, to stop and start it
+	// An app installed by hand (appsbyhand.go): its folders, from Root (Data
+	// is the first), what in them stays out, and its units.
+	ByHand  bool
+	Folders []string
+	Skip    []string
+	Units   []string
+}
+
+// byHandPrefix: a hand-installed app's folders in its archive, each under
+// its own path on the box.
+const byHandPrefix = "folders/"
+
+// tree is one folder of a part and its name in the archive.
+type tree struct{ Dir, Prefix string }
+
+func (p backupPart) trees() []tree {
+	if !p.ByHand {
+		if p.Data == "" {
+			return nil
+		}
+		return []tree{{p.Data, "data"}}
+	}
+	out := []tree{}
+	for _, f := range p.Folders {
+		out = append(out, tree{f, byHandPrefix + f})
+	}
+	return out
+}
+
+func byHandPart(app appByHand) backupPart {
+	part := backupPart{ID: app.ID, Name: app.Name, Version: app.Version, Databases: app.Databases,
+		List: app.BackupList, ByHand: true, Units: app.Units}
+	for _, f := range app.backupFolders() {
+		part.Folders = append(part.Folders, strings.TrimPrefix(f, "/"))
+	}
+	for _, f := range app.NotBackedUp {
+		part.Skip = append(part.Skip, strings.TrimPrefix(f, "/"))
+	}
+	if len(part.Folders) > 0 {
+		part.Data = part.Folders[0]
+	}
+	return part
+}
+
+// backupApps: every app on the box with data to back up, by name: App
+// Center's, and those installed by hand (App Center's own wins).
+func (a *Agent) backupApps() []backupPart {
+	parts := []backupPart{}
+	apps := a.loadApps()
+	for id, app := range apps {
+		r := app.Releases[app.Active]
+		part := backupPart{ID: id, Name: app.Name, Version: app.Active, Databases: app.Databases, Release: &r}
+		if app.Data {
+			part.Data = filepath.Join(appDataRoot, id)
+		}
+		if r.BackupList != "" {
+			part.List = instances([]string{r.BackupList}, r.Version)[0]
+		}
+		parts = append(parts, part)
+	}
+	for id, app := range a.appsByHand() {
+		if _, ok := apps[id]; ok {
+			continue
+		}
+		if part := byHandPart(app); len(part.Folders)+len(part.Databases) > 0 {
+			parts = append(parts, part)
+		}
+	}
+	sort.Slice(parts, func(i, j int) bool { return parts[i].Name < parts[j].Name })
+	return parts
 }
 
 // A file an app lists, as written in files.jsonl and in its archive.
@@ -92,27 +163,7 @@ func (a *Agent) backupParts(s BackupSettings) []backupPart {
 	version, _ := a.Run("dpkg-query", "-W", "-f=${Version}", "zoomriya-id")
 	parts := []backupPart{{ID: idPart, Name: "ZOOMRIYA ID", Version: strings.TrimSpace(string(version)),
 		Data: idDataDir, Databases: []string{idDatabase}}}
-	apps := a.loadApps()
-	ids := []string{}
-	for id := range apps {
-		if !contains(s.LeftOut, id) {
-			ids = append(ids, id)
-		}
-	}
-	sort.Slice(ids, func(i, j int) bool { return apps[ids[i]].Name < apps[ids[j]].Name })
-	for _, id := range ids {
-		app := apps[id]
-		r := app.Releases[app.Active]
-		part := backupPart{ID: id, Name: app.Name, Version: app.Active, Databases: app.Databases, Release: &r}
-		if app.Data {
-			part.Data = filepath.Join(appDataRoot, id)
-		}
-		if r.BackupList != "" {
-			part.List = instances([]string{r.BackupList}, r.Version)[0]
-		}
-		parts = append(parts, part)
-	}
-	return parts
+	return append(parts, keep(a.backupApps(), func(p backupPart) bool { return !contains(s.LeftOut, p.ID) })...)
 }
 
 // backupJobMain is `zoomriya-agent backup-job run|restore`.
@@ -271,7 +322,7 @@ func (a *Agent) partInBackup(id string, s BackupSettings) bool {
 	if id == idPart {
 		return true
 	}
-	_, installed := a.loadApps()[id]
+	installed := slices.ContainsFunc(a.backupApps(), func(p backupPart) bool { return p.ID == id })
 	return installed && !contains(s.LeftOut, id)
 }
 
@@ -306,7 +357,12 @@ func (a *Agent) adminAccounts() ([]byte, error) {
 // sealed.
 func (a *Agent) backupPartTo(part backupPart, root, setDir string, key []byte, today string,
 	index, next map[string]copyEntry) (BackupSetPart, error) {
-	done := BackupSetPart{ID: part.ID, Name: part.Name, Version: part.Version}
+	done := BackupSetPart{ID: part.ID, Name: part.Name, Version: part.Version, ByHand: part.ByHand}
+	for _, t := range part.trees() {
+		if _, err := os.Stat(a.path(t.Dir)); err != nil {
+			return done, refuse("its folder /%s is missing", t.Dir)
+		}
+	}
 	listed := []listedFile{}
 	skip := map[string]bool{}
 	if part.List != "" && part.Data != "" {
@@ -326,8 +382,11 @@ func (a *Agent) backupPartTo(part backupPart, root, setDir string, key []byte, t
 		}
 		listed[i].As = as
 		if !filepath.IsAbs(listed[i].Path) {
-			skip[filepath.Clean(listed[i].Path)] = true
+			skip[filepath.Join(part.Data, listed[i].Path)] = true
 		}
+	}
+	for _, f := range part.Skip {
+		skip[f] = true
 	}
 	done.Copies = len(listed)
 
@@ -368,8 +427,8 @@ func (a *Agent) backupPartTo(part backupPart, root, setDir string, key []byte, t
 				return err
 			}
 		}
-		if part.Data != "" {
-			if err := tarTree(tw, a.path(part.Data), "data", skip); err != nil {
+		for _, t := range part.trees() {
+			if err := tarTree(tw, a.path(t.Dir), t.Prefix, t.Dir, skip); err != nil {
 				return err
 			}
 		}
@@ -658,13 +717,15 @@ func tarFile(tw *tar.Writer, name, path string) error {
 
 // tarTree adds a folder under prefix, with owners, modes and times, leaving
 // out the files in skip (relative to it).
-func tarTree(tw *tar.Writer, dir, prefix string, skip map[string]bool) error {
+func tarTree(tw *tar.Writer, dir, prefix, place string, skip map[string]bool) error {
 	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		rel, _ := filepath.Rel(dir, path)
-		if skip[rel] {
+		// A folder left out comes back empty, so the app finds it there.
+		empty := skip[filepath.Join(place, rel)]
+		if empty && !d.IsDir() {
 			return nil
 		}
 		info, err := os.Lstat(path)
@@ -688,6 +749,9 @@ func tarTree(tw *tar.Writer, dir, prefix string, skip map[string]bool) error {
 		header.Uname, header.Gname = "", ""
 		if err := tw.WriteHeader(header); err != nil {
 			return err
+		}
+		if empty {
+			return filepath.SkipDir
 		}
 		if !info.Mode().IsRegular() {
 			return nil

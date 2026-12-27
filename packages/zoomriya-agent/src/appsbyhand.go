@@ -13,12 +13,16 @@ package main
 //	 "uses": [], "dock": false, "route": "/chat/",
 //	 "files": ["/opt/zoomriya/chat", "/opt/zoomriya/chat-web"],
 //	 "data": ["/data/zoomriya/chat", "/etc/zoomriya/chat.env"],
-//	 "databases": ["zoomriya_chat"]}
+//	 "databases": ["zoomriya_chat"],
+//	 "not_backed_up": ["/data/zoomriya/chat/private"],
+//	 "backup_list": "zoomriya-chat-backup-list.service"}
 //
 // units: its own, shown and, on removal, stopped and disabled, their unit
 // files (and drop-in folders) removed. uses: shown, but left running (Family
 // General Settings' gateway). files: removed with it. data and databases: removed only
-// when the admin asks for its data to go too. "dock": true puts the app on
+// when the admin asks for its data to go too. The backup (backuprun.go) takes
+// its databases and every folder in data under /data, but not_backed_up;
+// backup_list lists the files it copies as they are. "dock": true puts the app on
 // Box Desktop's launcher, first in its menu. "route": /<id>/ (also when left
 // out), or "/" for the box's front page. A path that isn't one an app may
 // own is dropped from the record, not removed. An app App Center installed
@@ -69,6 +73,17 @@ type appByHand struct {
 	Files       []string `json:"files"`
 	Data        []string `json:"data"`
 	Databases   []string `json:"databases"`
+	NotBackedUp []string `json:"not_backed_up"`
+	BackupList  string   `json:"backup_list"`
+}
+
+// backupFolders: what the backup takes of its data. Its settings (.env) stay:
+// they hold this box's own database password. Its box key goes by its name
+// (boxKeyNames).
+func (app appByHand) backupFolders() []string {
+	return keep(app.Data, func(p string) bool {
+		return strings.HasPrefix(p, "/data/") && !slices.Contains(app.NotBackedUp, p)
+	})
 }
 
 // ownable: p is a path of a kind an app may own, as written (no . or ..
@@ -108,6 +123,10 @@ func (a *Agent) appsByHand() map[string]appByHand {
 		app.Files = keep(app.Files, func(p string) bool { return ownable(p, appFilePath) })
 		app.Data = keep(app.Data, func(p string) bool { return ownable(p, appDataPath) })
 		app.Databases = keep(app.Databases, byHandDatabase.MatchString)
+		app.NotBackedUp = keep(app.NotBackedUp, func(p string) bool { return ownable(p, appDataPath) })
+		if !unitName.MatchString(app.BackupList) {
+			app.BackupList = ""
+		}
 		app.Name = strings.TrimSpace(app.Name)
 		if app.Name == "" {
 			app.Name = app.ID
