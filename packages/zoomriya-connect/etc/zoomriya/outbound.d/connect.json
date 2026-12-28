@@ -10,7 +10,7 @@
     "The family's phones and laptops, wherever they are",
     "A public network that many computers share, for the box's sealed address",
     "A volunteer network that hides where the box is",
-    "Public message servers (relay.snort.social, nos.lol, relay.primal.net, nostr.mom, offchain.pub), for the sealed messages",
+    "Public message servers (relay.snort.social, relay.nostr.com, relay.primal.net, nostr.21crypto.ch, offchain.pub), for the sealed messages",
     "Only while a guest link is on: the guests' browsers",
     "Only with your own name: your DNS provider's server, to keep the name pointing at the box",
     "Only with your own name: Let's Encrypt (acme-v02.api.letsencrypt.org), for its certificate",
