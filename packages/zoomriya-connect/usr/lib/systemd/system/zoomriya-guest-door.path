@@ -1,0 +1,9 @@
+# connectd opens or closes the guests' door: the firewall follows at once.
+[Unit]
+Description=Guests' door, as remote access says
+
+[Path]
+PathChanged=/run/zoomriya-connect/guest-door
+
+[Install]
+WantedBy=multi-user.target

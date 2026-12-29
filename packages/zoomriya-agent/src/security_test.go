@@ -16,7 +16,20 @@ const nftInput = `table inet zoomriya {
 		ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
 		udp dport 5353 accept
 		tcp dport 443 accept
-		tcp dport { 22, 8443 } accept
+		jump remote_access
+		jump guest_door
+	}
+}`
+
+const nftSSH = `table inet zoomriya {
+	chain remote_access {
+		iifname "en*" ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport 22 accept
+	}
+}`
+
+const nftGuests = `table inet zoomriya {
+	chain guest_door {
+		tcp dport 8443 accept
 	}
 }`
 
@@ -24,6 +37,8 @@ func TestSecurity(t *testing.T) {
 	agent, box := newFakeBox(t)
 	box.answers = map[string]string{
 		"nft list chain inet zoomriya input":                              nftInput,
+		"nft list chain inet zoomriya remote_access":                      nftSSH,
+		"nft list chain inet zoomriya guest_door":                         nftGuests,
 		"systemctl is-enabled apt-daily-upgrade.timer":                    "enabled\n",
 		"systemctl is-active nftables.service":                            "active\n",
 		"timedatectl show-timesync --property=ServerName --value":         "\n",

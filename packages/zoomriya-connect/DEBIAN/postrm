@@ -2,7 +2,7 @@
 set -e
 
 if [ "$1" = remove ] || [ "$1" = purge ]; then
-    deb-systemd-helper purge zoomriya-connectd.service >/dev/null || true
+    deb-systemd-helper purge zoomriya-connectd.service zoomriya-guest-door.path >/dev/null || true
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload
     fi

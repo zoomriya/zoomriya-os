@@ -1171,9 +1171,11 @@ VM test)
   [§8.1](#81-secure-connections-at-home)), and SSH on 22 while advanced
   access is on ([§7.1](#71-advanced-access)); mDNS; and DHCP. From every
   address, UDP 443 for connectd (remote access), which turns away every
-  device that is not on the box's own list, and TCP 8443 for guests, where
-  the gateway answers with Photos' album viewer only (checked: only connectd
-  listens on UDP 443). The
+  device that is not on the box's own list. TCP 8443 for guests, where the
+  gateway answers with Photos' album viewer only, is open just while the
+  family has its own name and remote access is on: connectd says so with a
+  file, and `guest-door` opens or closes the firewall at once (checked: only
+  connectd listens on UDP 443, and 8443 is closed otherwise). The
   first setup is on the box's own screen and listens on no port. Box Desktop
   takes TCP 7443 from the home network ([Box Desktop §8](box-desktop.md#8-security)). Checked: the rules, and that nothing else
   listens.
@@ -1314,7 +1316,7 @@ or a phone opens listens on TCP.
 | Listens on TCP | Port | Who opens it |
 | --- | --- | --- |
 | The apps' gateway (when the apps are installed) | 443, and 80 for the home network | Browsers and phones at home |
-| The apps' gateway, guests' door | 8443 | Guests' album links |
+| The apps' gateway, guests' door | 8443, let in by the firewall only while the family has its own name and remote access is on | Guests' album links |
 | Box Desktop | 7443, and 7444 on 127.0.0.1 | Browsers at home; the box's own screen |
 | The installer | 7445 on 127.0.0.1 | The installer's own screen |
 

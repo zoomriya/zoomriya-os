@@ -127,15 +127,19 @@ func (a *Agent) security() (Response, error) {
 	}, nil
 }
 
-// firewallOpen reads the input chain's accept rules by port.
+// firewallOpen reads the accept rules by port: the input chain's, and those
+// of the chains it jumps to, filled only while SSH or the guests' door is open.
 func (a *Agent) firewallOpen() []OpenPort {
 	open := []OpenPort{}
-	out, err := a.Run("nft", "list", "chain", "inet", "zoomriya", "input")
-	if err != nil {
-		return open
+	var rules strings.Builder
+	for _, chain := range []string{"input", "remote_access", "guest_door"} {
+		if out, err := a.Run("nft", "list", "chain", "inet", "zoomriya", chain); err == nil {
+			rules.Write(out)
+			rules.WriteString("\n")
+		}
 	}
 	seen := map[string]bool{}
-	for _, m := range dportPattern.FindAllStringSubmatch(string(out), -1) {
+	for _, m := range dportPattern.FindAllStringSubmatch(rules.String(), -1) {
 		for _, p := range strings.FieldsFunc(m[2], func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ' ' }) {
 			port, err := strconv.Atoi(p)
 			key := m[1] + " " + p

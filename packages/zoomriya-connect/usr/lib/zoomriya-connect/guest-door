@@ -1,0 +1,17 @@
+#!/bin/sh
+# The guests' door in the box's firewall (TCP 8443, for the family's own name):
+# open while connectd keeps the file below, closed otherwise. It is there only
+# while the family has its own name and remote access is on, and goes when
+# connectd stops. Changes nothing but the guest_door chain
+# (zoomriya-base's nftables.conf).
+set -eu
+
+if [ -e /run/zoomriya-connect/guest-door ]; then
+    # Emptied and filled in one step: never two rules, never a gap.
+    /usr/sbin/nft -f - <<'RULES'
+flush chain inet zoomriya guest_door
+add rule inet zoomriya guest_door tcp dport 8443 accept
+RULES
+else
+    /usr/sbin/nft flush chain inet zoomriya guest_door
+fi

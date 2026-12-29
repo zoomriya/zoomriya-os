@@ -31,6 +31,13 @@ nft list chain inet zoomriya input 2>/dev/null | grep -q 'saddr .* tcp dport 443
 nft list chain inet zoomriya input 2>/dev/null | grep -q 'udp dport 443 accept' \
     && pass "ZOOMRIYA Connect's UDP 443 is open" || fail "ZOOMRIYA Connect's UDP 443 is open" "no rule"
 check "only connectd listens on UDP 443" "" "$(ss -Hlunp 'sport = :443' | grep -v '"zoomriya-connec' | awk '{print $5}' | tr '\n' ' ')"
+# The guests' door (TCP 8443): never in the input chain itself, and open in its
+# own chain exactly while connectd says so (own name, remote access on).
+nft list chain inet zoomriya input 2>/dev/null | grep -q '8443' \
+    && fail "8443 isn't open for good" "a rule in the input chain" || pass "8443 isn't open for good"
+door_wanted=closed; [ -e /run/zoomriya-connect/guest-door ] && door_wanted=open
+door_is=closed; nft list chain inet zoomriya guest_door 2>/dev/null | grep -q 'tcp dport 8443 accept' && door_is=open
+check "the guests' door is as connectd says" "$door_wanted" "$door_is"
 # Outbound connections are logged, by account, for Control Panel (design §8)
 nft list chain inet zoomriya output 2>/dev/null | grep -q 'log prefix "zoomriya-out: " flags skuid' \
     && pass "outbound connections logged" || fail "outbound connections logged" "no log rule"

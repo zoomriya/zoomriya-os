@@ -1,0 +1,26 @@
+# Opens TCP 8443 in the box's firewall while connectd wants the guests' door,
+# and closes it otherwise. Started by zoomriya-guest-door.path; when the
+# firewall itself is loaded again, nftables.service runs the same command.
+[Unit]
+Description=Guests' door in the firewall
+After=nftables.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zoomriya-connect/guest-door
+# The firewall, and looking into connectd's private folder; nothing else.
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_DAC_READ_SEARCH
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native

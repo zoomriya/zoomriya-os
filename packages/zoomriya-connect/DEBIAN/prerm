@@ -2,5 +2,7 @@
 set -e
 
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
-    deb-systemd-invoke stop zoomriya-connectd.service >/dev/null || true
+    deb-systemd-invoke stop zoomriya-connectd.service zoomriya-guest-door.path >/dev/null || true
+    # connectd is gone, and its file with it: the guests' door closes.
+    /usr/lib/zoomriya-connect/guest-door || true
 fi

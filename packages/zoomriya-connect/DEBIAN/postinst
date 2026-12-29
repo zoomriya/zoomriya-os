@@ -4,9 +4,11 @@ set -e
 if [ "$1" = configure ]; then
     systemd-sysusers zoomriya-connect.conf
     systemd-tmpfiles --create zoomriya-connect.conf || true
-    deb-systemd-helper enable zoomriya-connectd.service >/dev/null || true
+    deb-systemd-helper enable zoomriya-connectd.service zoomriya-guest-door.path >/dev/null || true
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload
+        # Watching before connectd says anything.
+        deb-systemd-invoke restart zoomriya-guest-door.path >/dev/null || true
         deb-systemd-invoke restart zoomriya-connectd.service >/dev/null || true
     fi
 fi
