@@ -18,7 +18,6 @@ export interface Reach {
 	double_nat: boolean | null;
 	/** The addresses paired devices find. */
 	published: string[];
-	published_at: number | null;
 }
 
 export interface RemoteStatus extends DevicesStatus {

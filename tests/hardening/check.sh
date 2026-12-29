@@ -38,10 +38,10 @@ nft list chain inet zoomriya output 2>/dev/null | grep -q 'log prefix "zoomriya-
 # Nothing listening beyond the loopback but what the box is meant to have; no
 # SSH (design §7.1). Avahi's own UDP sockets (mDNS, and random ports for
 # one-off queries) are fine: the firewall lets only 5353 in. connectd's UDP 443
-# (phones and laptops) and 6881 (its DHT node), and Box Desktop's 7443 (the
-# home network's side, box-desktop.md §6).
+# (phones and laptops), and Box Desktop's 7443 (the home network's side,
+# box-desktop.md §6).
 open=$(ss -Hltnup | grep -v '"avahi-daemon"' \
-    | grep -v -E '^udp .*:(443|6881) .*"zoomriya-connec' | grep -v -E '^tcp .*:7443 .*"box-desktop' | awk '{print $5}' | grep -v -E '^(127\.|\[::1\]|\[::ffff:127\.)' | grep -v -E ':(5353|68|546)$' | tr '\n' ' ')
+    | grep -v -E '^udp .*:443 .*"zoomriya-connec' | grep -v -E '^tcp .*:7443 .*"box-desktop' | awk '{print $5}' | grep -v -E '^(127\.|\[::1\]|\[::ffff:127\.)' | grep -v -E ':(5353|68|546)$' | tr '\n' ' ')
 check "no open ports" "" "$open"
 
 # SSH (design §7.1): installed for advanced access, but off and shut out until

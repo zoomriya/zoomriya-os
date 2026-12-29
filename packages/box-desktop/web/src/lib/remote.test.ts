@@ -3,7 +3,7 @@ import { homeCase, type RemoteStatus } from '../tools/remote';
 
 const base: RemoteStatus = {
 	box_key: 'k', devices: 1, connected: 0, pairing: false, tor: true, away: true, port: 443,
-	reach: { outside_ipv4: null, port_mapped: null, ipv6: [], double_nat: null, published: [], published_at: null }
+	reach: { outside_ipv4: null, port_mapped: null, ipv6: [], double_nat: null, published: [] }
 };
 const with_ = (reach: Partial<RemoteStatus['reach']>, more: Partial<RemoteStatus> = {}): RemoteStatus =>
 	({ ...base, ...more, reach: { ...base.reach, ...reach } });

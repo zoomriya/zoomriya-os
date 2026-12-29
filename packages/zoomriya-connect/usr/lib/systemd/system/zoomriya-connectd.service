@@ -1,8 +1,9 @@
 # Remote access on the box (zoomriya-connect, docs/direct-plus.md): connectd.
 # UDP 443 from anywhere, which it turns away unless the device is on the box's
 # own list. Always on; it needs no ZOOMRIYA server and no internet. Out: the
-# BitTorrent DHT (its sealed record) and Tor (its onion service, in front of
-# its own iroh relay on 127.0.0.1). Tor's state is in /data/zoomriya-connect.
+# public STUN servers (its own address), public Nostr servers (introductions)
+# and Tor (its onion service, in front of its own iroh relay on 127.0.0.1).
+# Tor's state is in /data/zoomriya-connect.
 [Unit]
 Description=Remote access (paired phones and laptops reaching the box)
 Documentation=https://github.com/zoomriya/zoomriya-connect
