@@ -1,4 +1,4 @@
-# Control Panel › OS Update, Check for updates (design §6.8): asks
+# Control Panel › OS update, Check for updates (design §6.8): asks
 # apt.zoomriya.com for ZOOMRIYA OS's own update. Only ever started by an
 # admin: no timer, no [Install].
 [Unit]

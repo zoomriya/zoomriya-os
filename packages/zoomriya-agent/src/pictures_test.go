@@ -108,7 +108,7 @@ func TestUSBPicturesOnlyPictures(t *testing.T) {
 	if err != nil || format != "jpeg" || cfg.Width != pictureThumbSide || cfg.Height != 270 {
 		t.Errorf("thumb %v %s %v", cfg, format, err)
 	}
-	if !ranCommand(box, "mount -t vfat -o nosuid,nodev,noexec,noatime,ro /dev/sdb1 "+filepath.Join(box.root, usbMount)) {
+	if !ranCommand(box, "mount -t vfat -o nosuid,nodev,noexec,noatime,nosymfollow,ro /dev/sdb1 "+filepath.Join(box.root, usbMount)) {
 		t.Errorf("ran %v", box.ran)
 	}
 }

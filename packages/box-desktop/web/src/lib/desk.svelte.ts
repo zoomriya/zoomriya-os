@@ -38,12 +38,12 @@ export function sections(kind: string, withSound: boolean): [string, string][] {
 	switch (kind) {
 		case 'control':
 			return [
-				['network', N_('Network')], ['devices', N_('Devices')], ['remote', N_('Remote access')], ['display', N_('Display')], ['appearance', N_('Appearance')],
-				...(withSound ? [['sound', N_('Sound')] as [string, string]] : []),
-				['keyboard', N_('Keyboard & Mouse')], ['language', N_('Language & Region')],
-				['time', N_('Date and time')], ['people', N_('People')], ['notifications', N_('Notifications')],
-				['security', N_('Security')], ['codes', N_('Sign-in codes')], ['access', N_('Advanced access')], ['update', N_('OS Update')], ['restarts', N_('Restarts')],
-				['restore', N_('Restore & Reset')], ['about', N_('System Info')]
+				['network', N_('Network')], ['devices', N_('Devices')], ['remote', N_('Remote access')],
+				['display', N_('Display')], ...(withSound ? [['sound', N_('Sound')] as [string, string]] : []),
+				['keyboard', N_('Keyboard & mouse')],
+				['people', N_('People')], ['codes', N_('Sign-in codes')], ['security', N_('Security')], ['access', N_('Advanced access')],
+				['appearance', N_('Appearance')], ['notifications', N_('Notifications')], ['language', N_('Language & region')], ['time', N_('Date & time')],
+				['update', N_('OS update')], ['restarts', N_('Restarts')], ['restore', N_('Restore & reset')], ['about', N_('System info')]
 			];
 		case 'storage':
 			return [['overview', N_('Overview')], ['drives', N_('Drives')], ['space', N_('Space')], ['backups', N_('Backups')]];
@@ -61,6 +61,25 @@ export function sections(kind: string, withSound: boolean): [string, string][] {
 			];
 	}
 	return [];
+}
+
+/** The titles of a tool's sidebar groups, by the section each begins with. */
+const GROUP_TITLES: Record<string, Record<string, string>> = {
+	control: {
+		network: N_('Connections'), display: N_('Hardware'), people: N_('People & security'),
+		appearance: N_('Preferences'), update: N_('System')
+	}
+};
+
+/** A tool's sections in the sidebar's groups; a tool without groups has one, with no title. */
+export function grouped(kind: string, withSound: boolean): { title: string; items: [string, string][] }[] {
+	const groups: { title: string; items: [string, string][] }[] = [];
+	for (const item of sections(kind, withSound)) {
+		const title = GROUP_TITLES[kind]?.[item[0]];
+		if (title || !groups.length) groups.push({ title: title ?? '', items: [] });
+		groups[groups.length - 1].items.push(item);
+	}
+	return groups;
 }
 
 /** Each tool's sections' badges in its sidebar, by section id. */
@@ -569,7 +588,7 @@ class Desk {
 	openTool(kind: string, section?: string | null, restoring = false): void {
 		if (!(kind in TOOLS) && !(kind.startsWith('app:') && kind.slice(4))) return;
 		this.menuOpen = false;
-		// Reset is part of Restore & Reset now (a layout kept before may name it).
+		// Reset is part of Restore & reset now (a layout kept before may name it).
 		if (section === 'reset') section = 'restore';
 		let win = this.win(kind);
 		if (!win) {
@@ -936,7 +955,7 @@ class Desk {
 		this.openTool('logs', 'system');
 	}
 
-	/** The box's language changed (Language & Region): every word in it, at once. */
+	/** The box's language changed (Language & region): every word in it, at once. */
 	async languageChanged(code: string): Promise<void> {
 		await useLanguage(code);
 	}

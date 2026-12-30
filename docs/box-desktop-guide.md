@@ -49,19 +49,16 @@ The line at the top says how devices reach the box:
 
 | It says | What it means |
 |---|---|
-| Reached directly from anywhere | The router opened a port for the box. Full speed |
 | Reached directly over IPv6 | Full speed on networks with IPv6; a few seconds slower elsewhere |
-| Remote access works | There are two routers in a row, or your provider shares one internet address between homes. Connecting can take a few seconds |
+| Remote access works | The box has no IPv6 address the internet can reach. Connecting can take a few seconds |
 
-**To make it faster.** Any one of these helps, and each is done once. They
-aren't needed when the line says "directly".
+**To make it faster.** Nothing needs to change for it to work. Any one of
+these helps, and each is done once.
 
 | Step | Where |
 |---|---|
 | Turn on IPv6 in your router | The router's settings, often under Internet or WAN |
 | Allow the box in your router's IPv6 firewall | Allow incoming UDP port 443 to the box |
-| Turn on UPnP in your router | The box then opens its own port |
-| Put your provider's modem in bridge mode | Only with two routers: yours can then open a port |
 | Ask your internet provider | When your home shares its internet address with other homes. Send them the message below |
 
 > Hello. My home internet connection shares its address with other customers.
@@ -95,7 +92,7 @@ A new setting goes back by itself unless you keep it.
 The speakers, the microphone and their volume. Level moves when you speak, so
 you can see that the microphone works. The page shows only on a box with sound.
 
-### Keyboard & Mouse
+### Keyboard & mouse
 
 | Setting | What it does |
 |---|---|
@@ -104,7 +101,7 @@ you can see that the microphone works. The page shows only on a box with sound.
 | Pointer acceleration | The pointer moves further when the mouse moves fast |
 | Scrolling | Traditional moves the visible part of the page. Natural moves the content with your finger, like on a phone |
 
-### Language & Region
+### Language & region
 
 | Setting | What it does |
 |---|---|
@@ -112,7 +109,7 @@ you can see that the microphone works. The page shows only on a box with sound.
 | Country or region | Sets the date, time and number formats |
 | Town | What the weather is for. Without a town there is no weather |
 
-### Date and time
+### Date & time
 
 | Setting | What it does |
 |---|---|
@@ -156,12 +153,11 @@ and logs cannot be cleared.
 
 | Part | What it means |
 |---|---|
-| Firewall | Always on. Allowed in lists what home devices can reach on the box; everything else is blocked |
+| Firewall | Always on. Show lists what home devices can reach on the box; everything else is blocked |
 | App protection | Each app can use only its own files. A program that is only watched is logged, not stopped |
 | Secure Boot | Only trusted software can start the box. It is turned on in the firmware settings, if the box has it |
-| Certificate | Makes the connection to the box secure. Each phone or computer trusts it once. Compare the fingerprint it shows with this one |
+| Certificate | Makes the connection to the box secure. Each phone or computer trusts it once. Show gives the fingerprint to compare with the one it shows |
 | Last check | Every night the box checks that the OS's files changed only through updates |
-| Sent out | Where the OS itself connects: for updates and the time. No identifying data is sent. The arrow shows the address and when |
 
 **Internet access**
 
@@ -169,12 +165,11 @@ and logs cannot be cleared.
 |---|---|
 | Apps offline | No app reaches the internet. Security fixes and the clock still work |
 | Everything offline | No internet at all: security fixes, remote access and emailed sign-in codes stop. It asks first. Turn it off again at home, and use it only for a short time |
-| An app's own switch | Allows or blocks that connection. The arrow shows what is sent, why and when |
+| App connections | Show lists each app's connections. Its switch allows or blocks one; the arrow shows what is sent, why and when |
+| Sent out by the OS | Where the OS itself connects: for updates and the time. No identifying data is sent |
+| Sent, and Blocked, in the last 7 days | What really went out and what was stopped, by app |
 
 An app that does not say what it sends is blocked.
-
-**Sent** and **Blocked in the last 7 days** list what really went out and what
-was stopped, by app. They show the first five; Show all opens the rest.
 
 ### Sign-in codes
 
@@ -196,16 +191,17 @@ For admins who want a command line. Everything here is off until you turn it on.
 
 Updates and restores may undo changes made by hand.
 
-### OS Update
+### OS update
 
 | Part | What it does |
 |---|---|
 | Check for updates | Looks for a new version of ZOOMRIYA OS. The box contacts our update server only when you press it |
 | Update now | Makes a restore point, then installs the update. Box Desktop restarts and you sign in again. The apps keep running and your files stay |
 | Security fixes | Installed automatically every night. Check now installs them at once. They can't be turned off |
+| Updates on hold | Shown when a restore undid an update. It installs again when a newer fix comes out, or with Update now |
 
 An update is checked against ZOOMRIYA's signature before it installs. If
-something stops working after one, go to Restore & Reset. If an update needs a
+something stops working after one, go to Restore & reset. If an update needs a
 restart, the box restarts at the maintenance hour.
 
 ### Restarts
@@ -216,14 +212,13 @@ restart, the box restarts at the maintenance hour.
 | Always on | The box stays on day and night, so it can back up and update |
 | Shut down | Stops the box. Press its power button to start it again |
 
-### Restore & Reset
+### Restore & reset
 
 From the mildest to the most drastic. Try them in this order.
 
 | Part | What it does | What stays |
 |---|---|---|
 | Restore points | Takes the OS back to an earlier point, at the next restart | Every file and account |
-| Updates on hold | Updates that a restore undid. They install again when a newer fix comes out, or with Update now | |
 | System reset | Makes the OS like new, then updates it | Every file and account |
 | Factory reset | Deletes everything. Needs the setup code from the sticker | Nothing |
 
@@ -231,7 +226,7 @@ Delete removes a restore point you no longer need. Two always stay: the latest,
 so there is one to go back to, and the factory one, which both resets start
 from.
 
-### System Info
+### System info
 
 What the box is and runs: its name, model, serial number, version, how long it
 gets security fixes, processor, memory and disk. Data sources says where the

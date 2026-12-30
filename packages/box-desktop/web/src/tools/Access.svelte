@@ -9,6 +9,7 @@
 	import { _, fill } from '../lib/i18n.svelte';
 	import Group from '../components/Group.svelte';
 	import Row from '../components/Row.svelte';
+	import ShowRow from '../components/ShowRow.svelte';
 	import ConsolePassword from './ConsolePassword.svelte';
 	import KeysFromUsb from './KeysFromUsb.svelte';
 	import PasteKey from './PasteKey.svelte';
@@ -98,8 +99,8 @@
 				</Row>
 			</Group>
 		{:else}
-			<Group title={_('Advanced access')} icon="terminal">
-				<Row big icon="lock" title={_('Off')} sub={keys.length ? _('No one can sign in over SSH.') : _('Add a key first.')}>
+			<Group>
+				<Row big icon="lock" title={_('Advanced access is off')} sub={keys.length ? _('No one can sign in over SSH.') : _('Add a key first.')}>
 					{#snippet ends()}<button class="primary" disabled={!keys.length} onclick={turnOn}>{_('Turn on')}</button>{/snippet}
 				</Row>
 			</Group>
@@ -127,16 +128,17 @@
 		{/if}
 		<Group title={_('Keys')} icon="key" note={_('Public keys only (.pub). Never share a private key.')}>
 			{#each keys as key (key.fingerprint)}
-				<Row icon="key" title={key.name ?? ''}
-					sub={`${key.type ?? ''} · ${key.fingerprint ?? ''}\n${fill(_('Added {date}'), { date: day(key.added ?? '') })} · ${key.last_used ? fill(_('Last used {date}'), { date: day(key.last_used, true) }) : _('Not used yet')}`}>
+				<ShowRow big={false} icon="key" title={key.name ?? ''}
+					sub={`${fill(_('Added {date}'), { date: day(key.added ?? '') })} · ${key.last_used ? fill(_('Last used {date}'), { date: day(key.last_used, true) }) : _('Not used yet')}`}>
 					{#snippet ends()}<button onclick={() => removeKey(key)}>{_('Remove')}</button>{/snippet}
-				</Row>
+					{#snippet text()}<span class="row-sub selectable">{key.type ?? ''} · {key.fingerprint ?? ''}</span>{/snippet}
+				</ShowRow>
 			{/each}
 			<Row icon="disk" title={_('Add from a USB stick')} sub={_('Put the .pub file in zoomriya/ssh on the stick.')}>
 				{#snippet ends()}<button onclick={() => desk.sheet(KeysFromUsb, { done: changed })}>{_('Search USB stick')}</button>{/snippet}
 			</Row>
 			<Row icon="keyboard" title={_('Paste a key')}>
-				{#snippet ends()}<button onclick={() => desk.sheet(PasteKey, { done: changed })}>{_('Paste a key')}</button>{/snippet}
+				{#snippet ends()}<button onclick={() => desk.sheet(PasteKey, { done: changed })}>{_('Paste')}</button>{/snippet}
 			</Row>
 		</Group>
 		{#if access.host_key || access.address}
@@ -146,7 +148,11 @@
 						{#snippet ends()}<span class="row-value selectable">ssh {access?.user ?? 'admin'}@{access?.address}</span>{/snippet}
 					</Row>
 				{/if}
-				{#if access.host_key}<Row icon="shield" title={_("The box's key")} sub={access.host_key + '\n' + _('Check it the first time you connect.')} />{/if}
+				{#if access.host_key}
+					<ShowRow big={false} icon="shield" title={_("The box's key")} sub={_('Check it the first time you connect.')}>
+						{#snippet text()}<span class="row-sub selectable">{access?.host_key}</span>{/snippet}
+					</ShowRow>
+				{/if}
 			</Group>
 		{/if}
 	{/if}

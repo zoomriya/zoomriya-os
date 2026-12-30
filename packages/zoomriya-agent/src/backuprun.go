@@ -34,6 +34,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -114,9 +115,12 @@ func byHandPart(app appByHand) backupPart {
 
 // backupApps: every app on the box with data to back up, by name: App
 // Center's, and those installed by hand (App Center's own wins).
-func (a *Agent) backupApps() []backupPart {
+func (a *Agent) backupApps() ([]backupPart, error) {
 	parts := []backupPart{}
-	apps := a.loadApps()
+	apps, err := a.loadApps()
+	if err != nil {
+		return nil, err
+	}
 	for id, app := range apps {
 		r := app.Releases[app.Active]
 		part := backupPart{ID: id, Name: app.Name, Version: app.Active, Databases: app.Databases, Release: &r}
@@ -137,7 +141,7 @@ func (a *Agent) backupApps() []backupPart {
 		}
 	}
 	sort.Slice(parts, func(i, j int) bool { return parts[i].Name < parts[j].Name })
-	return parts
+	return parts, nil
 }
 
 // A file an app lists, as written in files.jsonl and in its archive.
@@ -159,11 +163,15 @@ type copyEntry struct {
 }
 
 // backupParts: ZOOMRIYA ID, then the apps in the backup, by name.
-func (a *Agent) backupParts(s BackupSettings) []backupPart {
+func (a *Agent) backupParts(s BackupSettings) ([]backupPart, error) {
+	apps, err := a.backupApps()
+	if err != nil {
+		return nil, err
+	}
 	version, _ := a.Run("dpkg-query", "-W", "-f=${Version}", "zoomriya-id")
 	parts := []backupPart{{ID: idPart, Name: "ZOOMRIYA ID", Version: strings.TrimSpace(string(version)),
 		Data: idDataDir, Databases: []string{idDatabase}}}
-	return append(parts, keep(a.backupApps(), func(p backupPart) bool { return !contains(s.LeftOut, p.ID) })...)
+	return append(parts, keep(apps, func(p backupPart) bool { return !contains(s.LeftOut, p.ID) })...), nil
 }
 
 // backupJobMain is `zoomriya-agent backup-job run|restore`.
@@ -248,6 +256,12 @@ func (a *Agent) runBackup() error {
 	}
 	defer os.RemoveAll(stage)
 	a.ensureBackupRole()
+	// Read once, before anything is copied: a damaged list of apps must not
+	// look like every app was removed.
+	parts, err := a.backupParts(s)
+	if err != nil {
+		return finish(err)
+	}
 
 	err = a.withBackupDrive(device, s.Drive.FSType, true, func(dir string) error {
 		root := filepath.Join(dir, backupFolder)
@@ -267,7 +281,7 @@ func (a *Agent) runBackup() error {
 		index := readCopyIndex(root)
 		next := map[string]copyEntry{}
 		failed := map[string]bool{}
-		for _, part := range a.backupParts(s) {
+		for _, part := range parts {
 			step("Backing up " + part.Name)
 			done, err := a.backupPartTo(part, root, partial, key, today, index, next)
 			if err != nil {
@@ -289,7 +303,10 @@ func (a *Agent) runBackup() error {
 			if _, ok := next[as]; ok {
 				continue
 			}
-			if failed[entry.App] || !a.partInBackup(entry.App, s) {
+			inBackup := slices.ContainsFunc(parts, func(p backupPart) bool { return p.ID == entry.App })
+			if failed[entry.App] || !inBackup {
+				// An app that failed, was removed or is left out has its copies
+				// kept as they are.
 				next[as] = entry
 				continue
 			}
@@ -316,14 +333,45 @@ func (a *Agent) runBackup() error {
 	return finish(err)
 }
 
-// partInBackup: the part is still backed up (an app removed or left out has
-// its copies kept as they are, not moved to Deleted).
-func (a *Agent) partInBackup(id string, s BackupSettings) bool {
-	if id == idPart {
-		return true
+// dataSnapshot: where the box's data stands still while a part is copied.
+const dataSnapshot = "data/.backup-snapshot"
+
+// holdData makes a read-only picture of /data and gives where to read a path
+// (from the box's root) in it, so the apps can go on writing. The library
+// drives and anything else mounted under /data aren't in it and are read as
+// they are. release takes it away.
+//
+// Without one (another filesystem, or a subvolume of its own inside /data,
+// which the picture would leave empty) the files are read as they are:
+// tarTree and copyListed allow for one that goes meanwhile.
+func (a *Agent) holdData() (at func(string) string, release func()) {
+	live := func(rel string) string { return a.path(rel) }
+	snapshot := a.path(dataSnapshot)
+	drop := func() { _, _ = a.Run("btrfs", "-q", "subvolume", "delete", snapshot) }
+	if _, err := os.Lstat(snapshot); err == nil {
+		drop() // left by a backup cut short
 	}
-	installed := slices.ContainsFunc(a.backupApps(), func(p backupPart) bool { return p.ID == id })
-	return installed && !contains(s.LeftOut, id)
+	data := a.path("data")
+	if inside, err := a.Run("btrfs", "subvolume", "list", "-o", data); err != nil || strings.TrimSpace(string(inside)) != "" {
+		return live, func() {}
+	}
+	if _, err := a.Run("btrfs", "-q", "subvolume", "snapshot", "-r", data, snapshot); err != nil {
+		return live, func() {}
+	}
+	if _, err := os.Stat(snapshot); err != nil {
+		return live, func() {}
+	}
+	return func(rel string) string {
+		inData, ok := strings.CutPrefix(rel, "data/")
+		if !ok || strings.HasPrefix("/"+rel, libraryMounts) {
+			return live(rel)
+		}
+		held := filepath.Join(snapshot, inData)
+		if _, err := os.Lstat(held); err != nil {
+			return live(rel)
+		}
+		return held
+	}, drop
 }
 
 // ensureBackupRole: the role the dumps are made as. It reads every database
@@ -374,9 +422,15 @@ func (a *Agent) backupPartTo(part backupPart, root, setDir string, key []byte, t
 			return done, err
 		}
 	}
+	at, release := a.holdData()
+	defer release()
 	used := map[string]bool{}
+	copied := []listedFile{}
 	for i := range listed {
-		as, err := a.copyListed(part, &listed[i], root, today, index, next, used)
+		as, err := a.copyListed(part, &listed[i], at, root, today, index, next, used)
+		if errors.Is(err, errGone) {
+			continue // deleted since it was listed: not in this backup
+		}
 		if err != nil {
 			return done, err
 		}
@@ -384,7 +438,9 @@ func (a *Agent) backupPartTo(part backupPart, root, setDir string, key []byte, t
 		if !filepath.IsAbs(listed[i].Path) {
 			skip[filepath.Join(part.Data, listed[i].Path)] = true
 		}
+		copied = append(copied, listed[i])
 	}
+	listed = copied
 	for _, f := range part.Skip {
 		skip[f] = true
 	}
@@ -428,7 +484,7 @@ func (a *Agent) backupPartTo(part backupPart, root, setDir string, key []byte, t
 			}
 		}
 		for _, t := range part.trees() {
-			if err := tarTree(tw, a.path(t.Dir), t.Prefix, t.Dir, skip); err != nil {
+			if err := tarTree(tw, at(t.Dir), t.Prefix, t.Dir, skip); err != nil {
 				return err
 			}
 		}
@@ -542,7 +598,8 @@ func drivePath(as string) string {
 
 // copyListed copies one listed file to the drive, unless its copy there is
 // already the same; the copy before a change goes to Older versions.
-func (a *Agent) copyListed(part backupPart, l *listedFile, root, today string,
+// errGone when it was deleted since the app listed it.
+func (a *Agent) copyListed(part backupPart, l *listedFile, at func(string) string, root, today string,
 	index, next map[string]copyEntry, used map[string]bool) (string, error) {
 	as := drivePath(l.As)
 	if as == "" {
@@ -556,8 +613,19 @@ func (a *Agent) copyListed(part backupPart, l *listedFile, root, today string,
 	}
 	used[strings.ToLower(as)] = true
 
-	src := a.path(listedPlace(part.Data, l.Path))
+	place := strings.TrimPrefix(listedPlace(part.Data, l.Path), "/")
+	src := at(place)
+	base := a.path(part.Data)
+	if filepath.IsAbs(l.Path) {
+		base = a.path(strings.TrimPrefix(libraryMounts, "/"))
+	}
+	if throughLink(base, a.path(place)) {
+		return "", refuse("%s is behind a link", l.Path)
+	}
 	info, err := os.Lstat(src)
+	if errors.Is(err, fs.ErrNotExist) && a.folderIsThere(place) {
+		return "", errGone
+	}
 	if err != nil || !info.Mode().IsRegular() {
 		return "", refuse("%s is listed but isn't there", l.Path)
 	}
@@ -582,6 +650,17 @@ func (a *Agent) copyListed(part backupPart, l *listedFile, root, today string,
 	next[as] = copyEntry{App: part.ID, Path: l.Path, Size: info.Size(), Modified: info.ModTime().Unix(), SHA256: sum}
 	l.SHA256, l.Size = sum, info.Size()
 	return as, nil
+}
+
+// errGone: a listed file was deleted before it could be copied.
+var errGone = errors.New("deleted since it was listed")
+
+// folderIsThere: the folder of a missing file is there with something in it,
+// so the file was deleted. An empty or missing one may be a library drive that
+// isn't mounted: then every copy of it would look deleted.
+func (a *Agent) folderIsThere(place string) bool {
+	entries, err := os.ReadDir(filepath.Dir(a.path(place)))
+	return err == nil && len(entries) > 0
 }
 
 // copyChecked copies a file, syncs it, reads the copy back and checks it
@@ -715,10 +794,20 @@ func tarFile(tw *tar.Writer, name, path string) error {
 	return err
 }
 
+type zeros struct{}
+
+func (zeros) Read(p []byte) (int, error) {
+	clear(p)
+	return len(p), nil
+}
+
 // tarTree adds a folder under prefix, with owners, modes and times, leaving
 // out the files in skip (relative to it).
 func tarTree(tw *tar.Writer, dir, prefix, place string, skip map[string]bool) error {
 	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if errors.Is(err, fs.ErrNotExist) && path != dir {
+			return nil // deleted meanwhile
+		}
 		if err != nil {
 			return err
 		}
@@ -729,8 +818,27 @@ func tarTree(tw *tar.Writer, dir, prefix, place string, skip map[string]bool) er
 			return nil
 		}
 		info, err := os.Lstat(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
 		if err != nil {
 			return err
+		}
+		// Opened before it is named in the archive: one deleted meanwhile is
+		// left out, and never stops the rest.
+		var file *os.File
+		if info.Mode().IsRegular() && !empty {
+			file, err = os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+			if errors.Is(err, fs.ErrNotExist) {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			defer file.Close()
+			if info, err = file.Stat(); err != nil {
+				return err
+			}
 		}
 		link := ""
 		if info.Mode()&fs.ModeSymlink != 0 {
@@ -753,15 +861,15 @@ func tarTree(tw *tar.Writer, dir, prefix, place string, skip map[string]bool) er
 		if empty {
 			return filepath.SkipDir
 		}
-		if !info.Mode().IsRegular() {
+		if file == nil {
 			return nil
 		}
-		f, err := os.Open(path)
-		if err != nil {
-			return err
+		// One that got shorter meanwhile is filled up with zeros to the size
+		// named, as tar does.
+		n, err := io.Copy(tw, io.LimitReader(file, info.Size()))
+		if err == nil && n < info.Size() {
+			_, err = io.CopyN(tw, zeros{}, info.Size()-n)
 		}
-		defer f.Close()
-		_, err = io.CopyN(tw, f, info.Size())
 		return err
 	})
 }

@@ -117,7 +117,7 @@ each update.
 
 ## Resetting the box
 
-To set up the box from scratch, open Control Panel › Restore & Reset and
+To set up the box from scratch, open Control Panel › Restore & reset and
 choose **Erase everything**. You will need your password and the box's setup
 code. You can also reinstall from the USB stick.
 

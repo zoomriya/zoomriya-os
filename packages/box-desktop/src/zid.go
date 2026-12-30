@@ -206,14 +206,18 @@ func (z *ZoomriyaID) signingIn(from Visitor, method, path string, body any, toke
 	case a.Status == 400 && strings.HasSuffix(path, "/new-password"):
 		return nil, problem(400, "password_in_use")
 	case a.Status == 429:
-		// ZOOMRIYA ID locks one person's sign-in for 15 minutes after five
-		// wrong passwords, wherever they were typed.
-		if wait, _ := strconv.Atoi(a.Header.Get("Retry-After")); wait > 60 {
-			return nil, problem(429, "locked")
-		}
-		return nil, problem(429, "too_many")
+		return nil, tooMany(a)
 	}
 	return nil, problem(http.StatusBadGateway, "id_failed")
+}
+
+// tooMany: ZOOMRIYA ID locks one person's password for 15 minutes after five
+// wrong ones, wherever they were typed; a shorter wait is for too many tries.
+func tooMany(a *idAnswer) *Problem {
+	if wait, _ := strconv.Atoi(a.Header.Get("Retry-After")); wait > 60 {
+		return problem(429, "locked")
+	}
+	return problem(429, "too_many")
 }
 
 // SignIn: the password; trusted is the token a device got when it last
@@ -303,12 +307,14 @@ func (z *ZoomriyaID) PasswordIs(login *Login, password string) (bool, *Problem) 
 		switch {
 		case a.Status < 300:
 			return true, nil
+		case a.Status == 401 && str(a.Body, "code") == "wrong_password":
+			return false, nil // asked once: each wrong try counts
 		case a.Status == 401 && attempt == 1 && z.Renew(login):
 			continue
 		case a.Status == 401:
-			return false, nil
+			return false, problem(401, "sign_in_again")
 		case a.Status == 429:
-			return false, problem(429, "too_many")
+			return false, tooMany(a)
 		default:
 			return false, problem(http.StatusBadGateway, "check_failed")
 		}

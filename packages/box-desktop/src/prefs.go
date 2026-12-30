@@ -89,6 +89,10 @@ func (s *Store) Load(memberID int) Prefs {
 	return checkPrefs(saved)
 }
 
+// keyboardLayout: a layout as the agent lists them, "fr" or "ch:fr". It ends
+// up in a command to the screen (screen.go), so nothing else may be in it.
+var keyboardLayout = regexp.MustCompile(`^[a-z]{2,8}(:[a-z0-9_-]{1,16})?$`)
+
 // checkPrefs keeps what's right of saved, over the defaults (prefs.py's load).
 func checkPrefs(saved map[string]any) Prefs {
 	prefs := defaultPrefs()
@@ -112,7 +116,7 @@ func checkPrefs(saved map[string]any) Prefs {
 	if t, _ := prefs["widget_tab"].(string); !slices.Contains(widgetTabs, t) {
 		prefs["widget_tab"] = "space"
 	}
-	if _, ok := prefs["keyboard"].(string); !ok {
+	if k, _ := prefs["keyboard"].(string); !keyboardLayout.MatchString(k) {
 		prefs["keyboard"] = ""
 	}
 	mouse, _ := prefs["mouse"].(map[string]any)
@@ -270,7 +274,12 @@ func (s *Store) write(path string, data []byte) error {
 		return err
 	}
 	os.Chmod(s.Folder, 0o700)
-	f, err := os.CreateTemp(s.Folder, ".new-")
+	return writeWhole(path, data)
+}
+
+// writeWhole writes a file, whole or not at all, in a folder that is there.
+func writeWhole(path string, data []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), ".new-")
 	if err != nil {
 		return err
 	}

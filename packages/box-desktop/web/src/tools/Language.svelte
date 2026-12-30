@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Control Panel › Language & Region (control.py's cp_language): the box's
+	// Control Panel › Language & region (control.py's cp_language): the box's
 	// language, its country or region, its state or province, and the town
 	// for the box's weather (weather.md). A new language changes every word on
 	// the page at once; a new country forgets the old one's town.
@@ -102,7 +102,7 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Language & Region')} icon="globe">
+	<Group>
 		<Row big icon="globe" title={_('Language')}>
 			{#snippet ends()}<Dropdown names={langs.map((l) => l.name)} bind:selected={langPick} changed={save} label={_('Language')} />{/snippet}
 		</Row>

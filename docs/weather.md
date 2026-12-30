@@ -19,7 +19,7 @@ world (W-4), and the phone app's notifications.
 | The weather service needs nothing from the apps: it works on a box with no apps, never calls one, reads none of their data and joins none of their groups. The apps get the weather from the box, and each decides what to show (16 November 2026) | Decided |
 | No paid weather service: each country's government weather service, or MET Norway elsewhere, all free with commercial use allowed | Decided (1 November 2026) |
 | Only the box talks to the weather services. Phones, laptops and browsers never do, and the apps never do | Decided (1 November 2026) |
-| The family's town is chosen by the person installing, in the first setup's Town step right after the country, and must be filled in before Next. An admin changes it in Control Panel › Language & Region later; choosing another country forgets the old one's town | Decided (16 November 2026); built in the first setup, not the installer, which never asks the country |
+| The family's town is chosen by the person installing, in the first setup's Town step right after the country, and must be filled in before Next. An admin changes it in Control Panel › Language & region later; choosing another country forgets the old one's town | Decided (16 November 2026); built in the first setup, not the installer, which never asks the country |
 | The OS image is built with no town: nothing is chosen at build time, and weather stays **not activated** (`zoomriya-weather` fetches nothing) until a town is chosen | Decided (16 November 2026) |
 | Once the town is chosen, weather is on, and the same step says so: what leaves the box (the town, never anyone's name) and to whom. It has its own switch in Security › Internet Access | Decided (16 November 2026) |
 | Alerts come from an official, free source that allows commercial use, for the family's one town only: Canada, the US, Norway and MeteoAlarm's European countries (§2). Elsewhere the forecast comes without alerts, and the box says "Weather alerts aren't available for your country yet." until we add a source for it (W-4) | Decided (16 November 2026) |
@@ -73,7 +73,7 @@ Checked 16 November 2026; checked again before each release.
 | MET Norway's MetAlerts | The same: CC BY 4.0 | Allowed, free, no account | "Weather alerts from MET Norway, CC BY 4.0." |
 | EUMETNET – MeteoAlarm | Its terms and conditions: the warnings may be used and passed on under terms equivalent to CC BY 4.0, commercial use included; each warning stays its national service's | Allowed, free, no account (the Atom feeds; its other APIs need a token) | "Weather warnings: EUMETNET – MeteoAlarm (meteoalarm.org), CC BY 4.0.", with a link to meteoalarm.org, as its terms ask for more than one country's warnings in an internet application |
 
-Credits are shown on the pages of data sources only (Control Panel › System Info, and
+Credits are shown on the pages of data sources only (Control Panel › System info, and
 General Settings › Data sources), never beside the weather (decided 19 December 2026).
 
 The credit and the licence's version are kept with each forecast, so whatever

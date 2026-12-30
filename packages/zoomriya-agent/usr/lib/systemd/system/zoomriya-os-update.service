@@ -1,4 +1,4 @@
-# Control Panel › OS Update, Update now (design §6.8): installs the ZOOMRIYA
+# Control Panel › OS update, Update now (design §6.8): installs the ZOOMRIYA
 # OS update the last check found, with a restore point before and after
 # (snapper's apt hook). A unit of its own, so it goes on while the update
 # replaces the agent and Box Desktop. Only ever started by an admin.

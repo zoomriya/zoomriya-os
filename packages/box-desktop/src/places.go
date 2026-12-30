@@ -1,4 +1,4 @@
-// Control Panel › Language & Region and Date and time: the languages our
+// Control Panel › Language & region and Date & time: the languages our
 // screens come in, the countries and their states or provinces (named in the
 // admin's language, as Debian's iso-codes translates them), the time zones,
 // and the locale for a language in a region. The same lists and rules as the

@@ -1,5 +1,5 @@
 // Package zapp is a ZOOMRIYA app package (design §6.9): one uncompressed tar
-// file, <id>-<version>.zapp, that App Center installs from a USB stick.
+// file, <id>-<version>.zapp, that App Center installs.
 //
 // Its first entry is manifest.json and its second manifest.sig, an Ed25519
 // signature of the manifest's exact bytes by ZOOMRIYA's app key. Every other

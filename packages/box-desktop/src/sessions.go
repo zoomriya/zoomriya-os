@@ -256,10 +256,10 @@ func (ss *Sessions) PendingUser(ticket string) string {
 }
 
 // Stream counts a page's event stream open (+1) or closed (-1).
-func (s *Session) Stream(delta int) {
+func (s *Session) Stream(now time.Time, delta int) {
 	s.mu.Lock()
 	s.streams += delta
-	s.seen = time.Now()
+	s.seen = now
 	s.mu.Unlock()
 }
 

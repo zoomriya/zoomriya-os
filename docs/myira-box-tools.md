@@ -68,7 +68,7 @@ Use the **Notes** column to mark what is missing or wrong.
 
 | Window | Pages |
 |---|---|
-| Control Panel | Network, Devices, Remote access, Display, Appearance, Sound, Keyboard & Mouse, Language & Region, Date and time, People, Notifications, Security, Sign-in codes, Advanced access, Restarts, Restore & Reset, System Info |
+| Control Panel | Network, Devices, Remote access, People, Sign-in codes, Notifications, Appearance, Display, Sound, Keyboard & mouse, Language & region, Date & time, Security, Advanced access, OS update, Restarts, Restore & reset, System info |
 | Storage Manager | Overview, Drives, Space, Backups |
 | App Center | Installed, Add from file |
 | Resource Monitor | Overview, By app, Temperature |
@@ -82,7 +82,7 @@ These are risky, so the admin does them on the page.
 | Task | Page she opens |
 |---|---|
 | Restart or shut down | Control Panel > Restarts |
-| Erase, reset, restore | Control Panel > Restore & Reset |
+| Erase, reset, restore | Control Panel > Restore & reset |
 | Add or change people | Control Panel > People |
 | Remove an app | App Center > Installed |
 | Turn remote access on or off | Control Panel > Remote access |

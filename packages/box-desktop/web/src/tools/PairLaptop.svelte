@@ -6,11 +6,14 @@
 	// tries; the sheet closes by itself when the laptop is paired.
 	import { onDestroy } from 'svelte';
 	import { _, _n, fill } from '../lib/i18n.svelte';
+	import Password from '../components/Password.svelte';
 	import Sheet from '../components/Sheet.svelte';
 	import { deviceWords, devices, laptopPairing, stopPairing } from './devices';
 
 	let { done, close }: { done: () => void; close: () => void } = $props();
 	let name = $state('');
+	let password = $state('');
+	let busy = $state(false);
 	let code = $state('');
 	let left = $state(0);
 	let problem = $state('');
@@ -19,16 +22,21 @@
 	let tick: ReturnType<typeof setInterval> | undefined;
 
 	async function show(): Promise<void> {
+		if (busy) return;
+		busy = true;
 		problem = '';
 		try {
 			known = new Set((await devices()).map((d) => d.id));
-			const p = await laptopPairing(name.trim());
+			const p = await laptopPairing(name.trim(), password);
 			code = p.code;
 			left = p.expires_in;
 			clearInterval(tick);
 			tick = setInterval(watch, 2000);
 		} catch (e) {
 			problem = deviceWords(e);
+		} finally {
+			password = '';
+			busy = false;
 		}
 	}
 
@@ -75,8 +83,9 @@
 		<p class="lead">{_('Pair each laptop once, at home. It needs the ZOOMRIYA app.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input type="text" bind:value={name} placeholder={_("Laptop's name, like Anna's laptop")} aria-label={_("Laptop's name, like Anna's laptop")} autofocus />
+		<Password bind:value={password} placeholder={_('Your password')} enter={show} />
 		{#if problem}<p class="error" role="alert">{problem}</p>{/if}
-		<div class="row-end"><button class="primary" onclick={show}>{_('Show the code')}</button></div>
+		<div class="row-end"><button class="primary" onclick={show} disabled={busy}>{_('Show the code')}</button></div>
 	{/if}
 </Sheet>
 

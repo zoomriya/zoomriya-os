@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { sections, TOOLS } from './desk.svelte';
+import { grouped, sections, TOOLS } from './desk.svelte';
 import { appLetters, duration, initials, size } from './format';
 import { withTool } from './myira';
 import { fixedSettings, maskOf, prefixLength } from './network';
@@ -34,6 +34,22 @@ describe("the top bar's search", () => {
 
 	it('can find every section', () => {
 		expect(new Set(SECTION_WORDS.map(([k, s]) => `${k} ${s}`))).toEqual(new Set(everySection().keys()));
+	});
+
+	it('lists each setting once', () => {
+		const all = SETTINGS.map((s) => s.join(' '));
+		expect(all.filter((s, i) => all.indexOf(s) !== i)).toEqual([]);
+	});
+
+	it("groups Control Panel's sections under titles, each once", () => {
+		for (const withSound of [true, false]) {
+			const groups = grouped('control', withSound);
+			expect(groups.map((g) => g.title)).toEqual(['Connections', 'Hardware', 'People & security', 'Preferences', 'System']);
+			const ids = groups.flatMap((g) => g.items.map(([id]) => id));
+			expect(ids).toEqual(sections('control', withSound).map(([id]) => id));
+			expect(new Set(ids).size).toBe(ids.length);
+		}
+		expect(grouped('storage', true).map((g) => g.title)).toEqual(['']);
 	});
 
 	it('finds what people type', () => {

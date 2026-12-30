@@ -72,6 +72,7 @@ type Server struct {
 	Hardware Hardware
 	Places   *Places
 	Progress *setupProgress
+	connectd *http.Client
 }
 
 func NewServer(cfg Config) (*Server, error) {
@@ -91,6 +92,7 @@ func NewServer(cfg Config) (*Server, error) {
 		Places:   &Places{Root: cfg.Root},
 		Progress: &setupProgress{path: filepath.Join(strings.Split(cfg.StateDir, ":")[0], "setup.json")},
 	}
+	s.connectd = s.connectdClient()
 	if cfg.Fake {
 		s.Hardware = NewFakeHardware()
 	} else {
@@ -188,6 +190,7 @@ func (s *Server) Handler(l Listener) http.Handler {
 	// ZOOMRIYA Connect's tool: on to connectd (connect.go).
 	signed("GET /api/connect/{path...}", s.connect)
 	signed("POST /api/connect/{path...}", s.connect)
+	signed("PUT /api/connect/{path...}", s.connect)
 	signed("DELETE /api/connect/{path...}", s.connect)
 	signed("GET /api/info", s.info)
 	signed("GET /api/sound", s.soundGet)
@@ -784,8 +787,8 @@ func shownName(person map[string]any) string {
 }
 
 // personChange: a change to someone's account. Making or removing an admin
-// and turning an account off ask for the password again, and so does an
-// admin changing their own password.
+// and turning an account off ask for the password again, and so does a new
+// password, anyone's: with it someone could sign in as them.
 func (s *Server) personChange(w http.ResponseWriter, r *http.Request, l Listener, se *Session) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id <= 0 {
@@ -804,11 +807,14 @@ func (s *Server) personChange(w http.ResponseWriter, r *http.Request, l Listener
 	_, role := b.Fields["role"]
 	off := b.Fields["is_active"] == false
 	_, newPassword := b.Fields["password"]
-	if role || off || (newPassword && id == login.Member.ID) {
+	if role || off || newPassword {
 		if p := s.passwordAgain(login, b.Password); p != nil {
 			writeProblem(w, p)
 			return
 		}
+	}
+	if newPassword && id == login.Member.ID {
+		b.Fields["current_password"] = *b.Password // ZOOMRIYA ID asks it too
 	}
 	answer, p := s.ID.Ask(login, "PATCH", "/users/"+strconv.Itoa(id), b.Fields)
 	if p != nil {
@@ -910,8 +916,8 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request, l Listener, se *
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("X-Accel-Buffering", "no")
-	se.Stream(1)
-	defer se.Stream(-1)
+	se.Stream(s.Sessions.Now(), 1)
+	defer func() { se.Stream(s.Sessions.Now(), -1) }()
 	io.WriteString(w, "retry: 3000\n\n")
 	flusher.Flush()
 	beat := time.NewTicker(20 * time.Second)

@@ -175,7 +175,9 @@ class IDHandler(BaseHTTPRequestHandler):
         if member is None:
             return self.answer(401)
         if path == "/auth/me/confirm-password":
-            return self.answer(200 if ID.password_is(member, b.get("password", "")) else 401)
+            if ID.password_is(member, b.get("password", "")):
+                return self.answer(200)
+            return self.answer(401, {"code": "wrong_password", "detail": "Your password is not correct"})
         if path == "/auth/logout":
             return self.answer(200)
         if path == "/auth/second-step/setup":

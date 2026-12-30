@@ -4,14 +4,18 @@
 	// and why under its arrow), and what the firewall stopped lately. What the
 	// switches do is explained in docs/box-desktop.md §4.
 	import { ask, type Answer } from '../lib/api';
+	import { byApp } from '../lib/connections';
 	import { desk } from '../lib/desk.svelte';
 	import { _, fill } from '../lib/i18n.svelte';
 	import Connections from '../components/Connections.svelte';
 	import Group from '../components/Group.svelte';
 	import MoreButton from '../components/MoreButton.svelte';
 	import Row from '../components/Row.svelte';
+	import ShowRow from '../components/ShowRow.svelte';
 	import Switch from '../components/Switch.svelte';
 
+	/** connections: where the OS itself connects; sent: what went out lately. */
+	let { connections = [], sent = null }: { connections?: Answer[]; sent?: Answer | null } = $props();
 	let answer = $state<Answer | null>(null);
 	let problem = $state('');
 	/** Draws the switch again, as it was, when an admin cancels. */
@@ -63,30 +67,59 @@
 				{#key redrawn}<Switch on={allOff} changed={everythingOffline} label={_('Everything offline')} />{/key}
 			{/snippet}
 		</Row>
-		{#each answer.declared ?? [] as d (d.id)}
-			<Row icon="globe" iconPx={26} title={d.name ?? ''}>
-				{#snippet ends()}
-					{#if d.optional}
-						<Switch on={!d.off && !allOff && !appsOff} disabled={allOff || appsOff} changed={(on) => change({ action: on ? 'allow' : 'stop', name: d.id })} label={d.name} />
-					{:else}
-						<span class="row-value">{d.allowed ? _('Allowed') : _('Blocked')}</span>
-					{/if}
-					<MoreButton bind:open={opened[d.id]} />
+		{#if (answer.declared ?? []).length}
+			<ShowRow icon="app" title={_('App connections')} count={answer.declared.length}>
+				{#snippet listed()}
+				{#each answer?.declared ?? [] as d (d.id)}
+					<Row icon="globe" iconPx={26} title={d.name ?? ''}>
+						{#snippet ends()}
+							{#if d.optional}
+								<Switch on={!d.off && !allOff && !appsOff} disabled={allOff || appsOff} changed={(on) => change({ action: on ? 'allow' : 'stop', name: d.id })} label={d.name} />
+							{:else}
+								<span class="row-value">{d.allowed ? _('Allowed') : _('Blocked')}</span>
+							{/if}
+							<MoreButton bind:open={opened[d.id]} />
+						{/snippet}
+						{#snippet below()}
+							{#if opened[d.id]}
+								<div class="details">
+									{#if d.feature}<span class="row-sub">{fill(_('For: {feature}'), { feature: d.feature })}</span>{/if}
+									<span class="row-sub">{fill(_('What is sent: {what}'), { what: d.what ?? '' })}</span>
+									{#if d.why}<span class="row-sub">{fill(_('Why: {why}'), { why: d.why })}</span>{/if}
+									{#if d.when}<span class="row-sub">{fill(_('When: {when}'), { when: d.when })}</span>{/if}
+								</div>
+							{/if}
+						{/snippet}
+					</Row>
+				{/each}
 				{/snippet}
-				{#snippet below()}
-					{#if opened[d.id]}
-						<div class="details">
-							{#if d.feature}<span class="row-sub">{fill(_('For: {feature}'), { feature: d.feature })}</span>{/if}
-							<span class="row-sub">{fill(_('What is sent: {what}'), { what: d.what ?? '' })}</span>
-							{#if d.why}<span class="row-sub">{fill(_('Why: {why}'), { why: d.why })}</span>{/if}
-							{#if d.when}<span class="row-sub">{fill(_('When: {when}'), { when: d.when })}</span>{/if}
-						</div>
-					{/if}
-				{/snippet}
-			</Row>
-		{/each}
-	</Group>
-	<Group title={fill(_('Blocked in the last {days} days'), { days: answer.days ?? 7 })} icon="globe">
-		<Connections listed={answer.blocked ?? []} />
+			</ShowRow>
+		{/if}
+		<ShowRow icon="package" title={_('Sent out by the OS')} count={connections.length}>
+			{#snippet listed()}
+				{#each connections as c, i (i)}
+					<Row icon={c.icon || 'package'} iconPx={26} title={c.title || c.host}>
+						{#snippet ends()}<MoreButton bind:open={opened[`os ${i}`]} />{/snippet}
+						{#snippet below()}
+							{#if opened[`os ${i}`]}
+								<div class="details">
+									{#if c.what}<span class="row-sub">{c.what}</span>{/if}
+									<span class="row-sub">{fill(_('Address: {host}'), { host: c.host ?? '' })}</span>
+									{#if c.when}<span class="row-sub">{fill(_('When: {when}'), { when: _(c.when) })}</span>{/if}
+								</div>
+							{/if}
+						{/snippet}
+					</Row>
+				{/each}
+			{/snippet}
+		</ShowRow>
+		{#if sent}
+			<ShowRow icon="send" title={fill(_('Sent in the last {days} days'), { days: sent.days ?? 7 })} count={byApp(sent.connections ?? []).length}>
+				{#snippet listed()}<Connections listed={sent?.connections ?? []} />{/snippet}
+			</ShowRow>
+		{/if}
+		<ShowRow icon="firewall" title={fill(_('Blocked in the last {days} days'), { days: answer.days ?? 7 })} count={byApp(answer.blocked ?? []).length}>
+			{#snippet listed()}<Connections listed={answer?.blocked ?? []} />{/snippet}
+		</ShowRow>
 	</Group>
 {/if}

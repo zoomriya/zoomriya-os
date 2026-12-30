@@ -7,9 +7,10 @@
 //
 // Protocol: one JSON object per line in, one per line out
 // ({"op": "status", "by": "<member>"} -> {"ok": true, ...} or
-// {"ok": false, "error": "..."}), one request per connection. Requests are
-// answered one at a time, so two restores can never run together. Every
-// request goes into the audit log with who asked.
+// {"ok": false, "error": "..."}), one request per connection. Changes are made
+// one at a time, so two restores can never run together; requests that only
+// look are answered beside them, so the desktop never waits for a long change.
+// Every request goes into the audit log with who asked.
 //
 // `zoomriya-agent ask '<request>'` sends one request and prints the answer,
 // for the VM tests and for support over SSH. `zoomriya-agent maintenance` is
@@ -18,8 +19,10 @@
 // `zoomriya-agent watch` writes the notifications (watch.go); `zoomriya-agent
 // release-holds` lets go of the holds a restore left once Debian has a newer
 // fix (holds.go); `zoomriya-agent ssh-apply` opens or closes SSH as advanced
-// access says (access.go), and the console on the box's screen (console.go); `zoomriya-agent app-job install DEVICE FILE BY`
-// installs an app from a USB stick (apps.go); `zoomriya-agent backup-job
+// access says (access.go), and the console on the box's screen (console.go);
+// `zoomriya-agent app-job install UPLOAD NAME BY` installs an app (apps.go);
+// `zoomriya-agent carry-over OLD NEW` keeps the apps and their keys through a
+// restore point or a reset (carryover.go); `zoomriya-agent backup-job
 // run|restore` makes a backup or brings one back (backuprun.go).
 package main
 
@@ -34,6 +37,7 @@ import (
 	"os/user"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -44,7 +48,12 @@ const (
 	// A request line is small; anything longer is refused.
 	maxRequest  = 64 << 10
 	readTimeout = 10 * time.Second
+	// Requests answered at once; the next ones wait at the socket.
+	maxAtOnce = 16
 )
+
+// changing: held by the one request that changes something.
+var changing sync.Mutex
 
 func main() {
 	if len(os.Args) == 3 && os.Args[1] == "ask" {
@@ -83,6 +92,10 @@ func main() {
 		}
 		os.Exit(0)
 	}
+	// What stays through a restore point or a reset (restore-snapshot asks).
+	if len(os.Args) == 4 && os.Args[1] == "carry-over" {
+		os.Exit(carryOverMain(os.Args[2], os.Args[3]))
+	}
 	if len(os.Args) >= 2 && os.Args[1] == "app-job" {
 		os.Exit(appJob(os.Args[2:]))
 	}
@@ -119,13 +132,19 @@ func main() {
 	}
 	agent := NewAgent()
 	audit := NewJournal()
+	places := make(chan struct{}, maxAtOnce)
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
 			log.Print(err)
+			time.Sleep(100 * time.Millisecond) // out of files, say: not at full speed
 			continue
 		}
-		serve(agent, audit, conn.(*net.UnixConn), allowedPeer)
+		places <- struct{}{}
+		go func() {
+			defer func() { <-places }()
+			serve(agent, audit, conn.(*net.UnixConn), allowedPeer)
+		}()
 	}
 }
 
@@ -277,13 +296,16 @@ func serve(agent *Agent, audit Auditor, conn *net.UnixConn, allowed func(*syscal
 		return
 	}
 
+	readOnlyRequest := onlyLooks(req)
+	if !readOnlyRequest {
+		changing.Lock()
+		defer changing.Unlock()
+	}
 	resp := answer(agent.Handle(req))
 	result := "done"
 	if resp["ok"] != true {
 		result = fmt.Sprint(resp["error"])
 	}
-	readOnlyRequest := readOnly[req.Op] || (req.Op == "maintenance-hour" && req.Hour == nil) ||
-		(readOnlyAction[req.Op] && (req.Action == nil || *req.Action == "list" || *req.Action == "show" || *req.Action == "read" || *req.Action == "usb"))
 	entry := AuditEntry{ReadOnly: readOnlyRequest, Op: req.Op, By: req.By, PeerUID: int(cred.Uid), Result: result}
 	if req.Number != nil {
 		entry.Number = strconv.Itoa(*req.Number)
@@ -294,6 +316,21 @@ func serve(agent *Agent, audit Auditor, conn *net.UnixConn, allowed func(*syscal
 		agent.recordOSFiles()
 	}
 	reply(resp)
+}
+
+// onlyLooks: the request changes nothing on the box.
+func onlyLooks(req Request) bool {
+	if readOnly[req.Op] || (req.Op == "maintenance-hour" && req.Hour == nil) {
+		return true
+	}
+	if !readOnlyAction[req.Op] {
+		return false
+	}
+	switch deref(req.Action) {
+	case "", "list", "show", "read", "usb":
+		return true
+	}
+	return false
 }
 
 // detail is what a change was about, for the audit log.

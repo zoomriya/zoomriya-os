@@ -22,12 +22,15 @@ const streetMap = `{"id": "street-map", "account": "zoomriya-maps", "name": "Str
 // The rules the agent put in outbound_policy, one line each.
 func policyRules(box *fakeBox) []string {
 	var rules []string
-	for _, cmd := range box.ran {
-		line := strings.Join(cmd, " ")
-		if strings.HasPrefix(line, "nft flush chain inet zoomriya outbound_policy") {
-			rules = nil
-		} else if strings.HasPrefix(line, "nft add rule inet zoomriya outbound_policy ") {
-			rules = append(rules, strings.TrimPrefix(line, "nft add rule inet zoomriya outbound_policy "))
+	for _, script := range box.inputs {
+		if !strings.HasPrefix(script, "flush chain inet zoomriya outbound_policy\n") {
+			continue
+		}
+		rules = nil
+		for _, line := range strings.Split(script, "\n") {
+			if rule, ok := strings.CutPrefix(line, "add rule inet zoomriya outbound_policy "); ok {
+				rules = append(rules, rule)
+			}
 		}
 	}
 	return rules

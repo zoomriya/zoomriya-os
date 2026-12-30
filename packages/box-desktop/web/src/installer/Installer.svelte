@@ -41,7 +41,7 @@
 		`stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name]}</svg>`;
 
 	interface Segment { name: string; size: number; size_text: string; colour: string }
-	interface Disk { path: string; title: string; kind: string; bus: string; size_text: string; usable: boolean; reason: string;
+	interface Disk { id: string; path: string; title: string; kind: string; bus: string; size_text: string; usable: boolean; reason: string;
 		parts: string[]; now: Segment[]; after: Segment[] }
 	interface State {
 		language: string; os: string; looking: boolean; online: boolean | null; log: string;
@@ -73,7 +73,12 @@
 		}
 		const disks = box!.disks;
 		// The chosen drive, or else the first that can be chosen.
-		if (!disks.some((d) => d.path === chosen && d.usable)) chosen = disks.find((d) => d.usable)?.path ?? '';
+		if (!disks.some((d) => d.id === chosen && d.usable)) {
+			chosen = disks.find((d) => d.usable)?.id ?? '';
+			// Another drive than the one agreed to: chosen and agreed to again.
+			eraseOk = false;
+			if (step === SUMMARY) step = DRIVE;
+		}
 		if (step === INSTALL && box!.install.done) step = DONE;
 	}
 
@@ -90,7 +95,7 @@
 		await refresh();
 	}
 
-	const disk = $derived(box?.disks.find((d) => d.path === chosen) ?? null);
+	const disk = $derived(box?.disks.find((d) => d.id === chosen) ?? null);
 	const failed = $derived(box?.install.problem ?? '');
 	const ready = $derived(
 		step === WELCOME ? !!box && box.requirements.every((r) => r.ok)
@@ -199,8 +204,8 @@
 					<p class="lead">{_('The chosen drive is erased; others aren\'t touched. Plugged one in? Press Look again.')}</p>
 					<div class="disks" role="listbox" aria-label={_('Drive')}>
 						{#each box?.disks ?? [] as d (d.path)}
-							<button class={['disk', { on: chosen === d.path }]} disabled={!d.usable} role="option" aria-selected={chosen === d.path}
-								onclick={() => (chosen = d.path)}>
+							<button class={['disk', { on: chosen === d.id }]} disabled={!d.usable} role="option" aria-selected={chosen === d.id}
+								onclick={() => (chosen = d.id)}>
 								<span class="disk-icon">{@html glyph(d.bus === 'USB' ? 'usb' : d.bus === 'SD card' ? 'sd-card' : 'disk', 32, d.usable ? 'var(--accent)' : 'var(--muted)')}</span>
 								<span class="disk-words">
 									<span class="disk-name">{d.title}</span>

@@ -1,4 +1,5 @@
-// The API, on loopback only (127.0.0.1:8070, never behind the gateway). The
+// The API, on its socket only (/run/zoomriya/model.sock, never behind the
+// gateway). The
 // same routes, fields, limits and answers the apps' model service had, so
 // the apps change nothing but where it is installed from:
 //

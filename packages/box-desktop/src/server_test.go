@@ -85,7 +85,7 @@ func fakeID(t *testing.T) *httptest.Server {
 			answer(w, 200, map[string]any{})
 			return
 		}
-		answer(w, 401, map[string]any{})
+		answer(w, 401, map[string]any{"code": "wrong_password"})
 	})
 	mux.HandleFunc("POST /id/api/v1/auth/logout", func(w http.ResponseWriter, r *http.Request) { answer(w, 200, nil) })
 	mux.HandleFunc("GET /id/api/v1/users", func(w http.ResponseWriter, r *http.Request) {
@@ -467,6 +467,76 @@ func TestPeopleRoleNeedsPasswordAndSignsOut(t *testing.T) {
 	b.do("PATCH", "/api/people/1", change)
 	if _, a := b.do("GET", "/api/session", nil); a["signed_in"] != false {
 		t.Errorf("still signed in after turning off their own account: %v", a)
+	}
+}
+
+func TestAnyonesNewPasswordNeedsTheAdminsOwn(t *testing.T) {
+	b := newBox(t)
+	b.signIn()
+	change := map[string]any{"fields": map[string]any{"password": "a new one", "temporary": false}}
+	for _, person := range []string{"1", "3"} {
+		if _, a := b.do("PATCH", "/api/people/"+person, change); a["code"] != "password_needed" {
+			t.Errorf("person %s: %v", person, a)
+		}
+	}
+	change["password"] = "right"
+	if w, _ := b.do("PATCH", "/api/people/3", change); w.Code != 200 {
+		t.Errorf("%d", w.Code)
+	}
+}
+
+func TestAWrongPasswordIsAskedOnce(t *testing.T) {
+	asked := 0
+	answer := func(w http.ResponseWriter, status int, v any) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		json.NewEncoder(w).Encode(v)
+	}
+	id := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/confirm-password") {
+			if asked++; asked > 1 {
+				w.Header().Set("Retry-After", "900")
+				answer(w, 429, map[string]any{})
+				return
+			}
+			answer(w, 401, map[string]any{"code": "wrong_password"})
+			return
+		}
+		answer(w, 200, map[string]any{"access_token": "again"})
+	}))
+	defer id.Close()
+	z := NewZoomriyaID(id.URL + "/id/api/v1")
+	login := &Login{Token: "t", Session: "s"}
+	if ok, p := z.PasswordIs(login, "wrong"); ok || p != nil || asked != 1 {
+		t.Errorf("%v %v, asked %d times", ok, p, asked)
+	}
+	if _, p := z.PasswordIs(login, "wrong"); p == nil || p.Code != "locked" {
+		t.Errorf("locked: %v", p)
+	}
+}
+
+func TestAKeyboardIsOnlyALayout(t *testing.T) {
+	for in, want := range map[string]string{"us": "us", "ch:fr": "ch:fr", "": "", "us; exec true": "", "us:intl\nx": "", "[a]": ""} {
+		if got := checkPrefs(map[string]any{"keyboard": in})["keyboard"]; got != want {
+			t.Errorf("%q kept as %q", in, got)
+		}
+	}
+}
+
+func TestTheSetupsProgressSaysWhenItIsNotKept(t *testing.T) {
+	p := &setupProgress{path: filepath.Join(t.TempDir(), "state", "setup.json")}
+	if _, err := p.save(map[string]any{"language": "fr", "other": 1}); err != nil {
+		t.Fatal(err)
+	}
+	if found := p.load(); found["language"] != "fr" || len(found) != 1 {
+		t.Errorf("%v", found)
+	}
+	blocked := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(blocked, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (&setupProgress{path: filepath.Join(blocked, "setup.json")}).save(map[string]any{"zone": "x"}); err == nil {
+		t.Error("not kept, and nothing said")
 	}
 }
 

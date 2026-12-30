@@ -1,8 +1,8 @@
 // App Center (design §6.9, box-desktop.md §4): ZOOMRIYA's apps, installed by
-// an admin from a USB stick, for now. Only packages signed by ZOOMRIYA's app
+// an admin from the store or a file. Only packages signed by ZOOMRIYA's app
 // key (zoomriya-base's app-keys) install; anything else is refused before
 // anything changes. Installing runs as its own unit (`zoomriya-agent app-job`),
-// as it can take minutes: copy from the stick, check every file, import the
+// as it can take minutes: copy the package, check every file, import the
 // image, migrate, start, check it runs, and go back to the release before if
 // it doesn't. The current and the previous release of each app are kept, for
 // Restore previous version.
@@ -101,12 +101,26 @@ type AppJob struct {
 
 func (a *Agent) appKeys() int { return len(a.trustedKeys()) }
 
-func (a *Agent) loadApps() map[string]*InstalledApp {
+// loadApps: the apps on the box, none when there is no list yet. A list that
+// can't be read is an error, never "no apps": saving would write over it.
+func (a *Agent) loadApps() (map[string]*InstalledApp, error) {
 	apps := map[string]*InstalledApp{}
-	if data, err := os.ReadFile(a.path(appsState)); err == nil {
-		_ = json.Unmarshal(data, &apps)
+	data, err := os.ReadFile(a.path(appsState))
+	if errors.Is(err, os.ErrNotExist) {
+		return apps, nil
 	}
-	return apps
+	if err != nil {
+		return nil, fmt.Errorf("the list of apps couldn't be read: %w", err)
+	}
+	if err := json.Unmarshal(data, &apps); err != nil || apps == nil {
+		return nil, refuse("The box's list of apps is damaged. Go back to an earlier restore point to repair it; the apps' data is kept.")
+	}
+	for id, app := range apps {
+		if app == nil {
+			delete(apps, id)
+		}
+	}
+	return apps, nil
 }
 
 func (a *Agent) saveApps(apps map[string]*InstalledApp) error {
@@ -135,7 +149,7 @@ func (a *Agent) appsRequest(req Request) (Response, error) {
 	}
 	switch str(req.Action) {
 	case "":
-		return a.appsList(), nil
+		return a.appsList()
 	case "install":
 		// A package uploaded with Add from file (Box Desktop's apps_upload.go):
 		// only a name in that one folder, never a path.
@@ -163,7 +177,7 @@ func (a *Agent) appsRequest(req Request) (Response, error) {
 			_ = os.Remove(a.path(appJobFile))
 			return nil, err
 		}
-		return a.appsList(), nil
+		return a.appsList()
 	case "restore":
 		if job := a.runningJob(); job != nil {
 			return nil, refuse("App Center is busy with %s. Try again when it's done.", job.Name)
@@ -171,7 +185,7 @@ func (a *Agent) appsRequest(req Request) (Response, error) {
 		if err := a.restoreApp(str(req.Name), req.By); err != nil {
 			return nil, err
 		}
-		return a.appsList(), nil
+		return a.appsList()
 	case "remove":
 		if job := a.runningJob(); job != nil {
 			return nil, refuse("App Center is busy with %s. Try again when it's done.", job.Name)
@@ -179,7 +193,7 @@ func (a *Agent) appsRequest(req Request) (Response, error) {
 		if err := a.removeApp(str(req.Name), req.By, contains(req.Include, "data")); err != nil {
 			return nil, err
 		}
-		return a.appsList(), nil
+		return a.appsList()
 	}
 	return nil, refuse("List, install, restore or remove an app?")
 }
@@ -213,8 +227,11 @@ func appRoute(id, route string) string {
 	return "/" + id + "/"
 }
 
-func (a *Agent) appsList() Response {
-	apps := a.loadApps()
+func (a *Agent) appsList() (Response, error) {
+	apps, err := a.loadApps()
+	if err != nil {
+		return nil, err
+	}
 	list := []AppStatus{}
 	for _, app := range apps {
 		r := app.Releases[app.Active]
@@ -232,7 +249,7 @@ func (a *Agent) appsList() Response {
 	if job := a.readJob(); job != nil {
 		resp["job"] = job
 	}
-	return resp
+	return resp, nil
 }
 
 // appHealth: an app of pages only is running while its pages are in place.
@@ -439,7 +456,7 @@ func (a *Agent) installPackage(file, by, copying string, fetch func(copied strin
 	if err := a.addRelease(m, filepath.Join(incoming, "files"), by, step); err != nil {
 		// What came new with it goes again: nothing installed came with it.
 		for _, id := range added {
-			if apps := a.loadApps(); apps[id] != nil && len(neededBy(id, apps)) == 0 {
+			if apps, err := a.loadApps(); err == nil && apps[id] != nil && len(neededBy(id, apps)) == 0 {
 				_ = a.removeApp(id, by, false)
 			}
 		}
@@ -479,7 +496,10 @@ func (a *Agent) addRelease(m zapp.Manifest, files, by string, step func(string))
 		release.Units = append(release.Units, base)
 	}
 
-	apps := a.loadApps()
+	apps, err := a.loadApps()
+	if err != nil {
+		return err
+	}
 	app := apps[m.ID]
 	if app == nil {
 		app = &InstalledApp{ID: m.ID, Releases: map[string]Release{}}
@@ -551,7 +571,11 @@ func (a *Agent) installWith(m zapp.Manifest, w zapp.With, keys []ed25519.PublicK
 	if _, byHand := a.appsByHand()[inner.ID]; byHand {
 		return false, nil // put on by hand: left to the way it was installed
 	}
-	have := a.loadApps()[inner.ID]
+	apps, err := a.loadApps()
+	if err != nil {
+		return false, err
+	}
+	have := apps[inner.ID]
 	if have != nil && compareVersions(inner.Version, have.Active) <= 0 {
 		return false, nil
 	}
@@ -567,13 +591,17 @@ func (a *Agent) canInstall(m zapp.Manifest) error {
 	if have, _ := strconv.Atoi(a.osRelease()["VERSION_ID"]); have > 0 && m.MinOS > have {
 		return refuse("%s %s needs ZOOMRIYA OS %d or newer. Update the box first.", m.Name, m.Version, m.MinOS)
 	}
-	if app := a.loadApps()[m.ID]; app != nil {
+	apps, err := a.loadApps()
+	if err != nil {
+		return err
+	}
+	if app := apps[m.ID]; app != nil {
 		if _, have := app.Releases[m.Version]; have {
 			return refuse("%s %s is already on the box.", m.Name, m.Version)
 		}
 	}
 	if m.Route == "/" {
-		for id, app := range a.loadApps() {
+		for id, app := range apps {
 			if r := app.Releases[app.Active]; id != m.ID && r.Route == "/" {
 				return refuse("%s can't be installed: %s is the box's front page.", m.Name, app.Name)
 			}
@@ -591,14 +619,40 @@ func (a *Agent) canInstall(m zapp.Manifest) error {
 
 // switchRelease stops from (if any) and starts to, migrating first; if to
 // doesn't run, it's stopped and from started again.
+//
+// A release that updates the databases has them dumped first, while nothing
+// writes to them: the release before can't use a database the new one changed,
+// so going back puts both back.
 func (a *Agent) switchRelease(app *InstalledApp, from string, to Release) error {
 	old, hadOld := app.Releases[from]
+	// Its account is blocked, or allowed, before it runs.
+	if err := a.internetApply(); err != nil {
+		return refuse("The firewall didn't take the app's rules, so nothing was changed.")
+	}
+	var dumps map[string]string
 	if hadOld {
 		a.stopRelease(old)
+		if to.Migrate != "" {
+			var err error
+			if dumps, err = a.dumpBeforeUpdate(app.Databases); err != nil {
+				_ = os.RemoveAll(a.path(updateDumps))
+				if a.startRelease(app.ID, old) != nil {
+					return fmt.Errorf("its databases couldn't be saved first (%w), and %s didn't start again", err, old.Version)
+				}
+				return refuse("%s wasn't updated: its databases couldn't be saved first. Is the box full?", app.Name)
+			}
+		}
 	}
 	if err := a.startRelease(app.ID, to); err != nil {
 		a.stopRelease(to)
 		if hadOld {
+			for db, file := range dumps {
+				if back := a.restoreDatabase(db, file); back != nil {
+					// The dumps stay, for support: they are all there is of it.
+					return fmt.Errorf("%w And its database %s from before the update couldn't be put back; it is kept in /%s", err, db, updateDumps)
+				}
+			}
+			_ = os.RemoveAll(a.path(updateDumps))
 			if a.startRelease(app.ID, old) != nil {
 				return fmt.Errorf("%s: and %s didn't start again either", err.Error(), old.Version)
 			}
@@ -606,7 +660,38 @@ func (a *Agent) switchRelease(app *InstalledApp, from string, to Release) error 
 		}
 		return err
 	}
+	_ = os.RemoveAll(a.path(updateDumps))
 	return nil
+}
+
+// updateDumps: an app's databases as they were before its update, while it
+// runs. Only root and postgres reach them.
+const updateDumps = "var/lib/zoomriya-agent/update-dumps"
+
+// dumpBeforeUpdate dumps the databases there are, whole (private chats too:
+// it never leaves the box and goes when the update worked).
+func (a *Agent) dumpBeforeUpdate(databases []string) (map[string]string, error) {
+	_ = os.RemoveAll(a.path(updateDumps))
+	dumps := map[string]string{}
+	for _, db := range databases {
+		out, err := a.Run("runuser", "-u", "postgres", "--", "psql", "-qtAc", "SELECT datname FROM pg_database WHERE datname = '"+db+"'")
+		if err != nil {
+			return nil, err
+		}
+		if strings.TrimSpace(string(out)) == "" {
+			continue // new in this release
+		}
+		folder := filepath.Join(a.path(updateDumps), db)
+		if _, err := a.Run("install", "-d", "-o", "postgres", "-m", "0700", folder); err != nil {
+			return nil, err
+		}
+		file := filepath.Join(folder, db+".dump")
+		if err := a.asPostgres("pg_dump", "-Fc", "-f", file, db); err != nil {
+			return nil, err
+		}
+		dumps[db] = file
+	}
+	return dumps, nil
 }
 
 // startRelease puts the release's units in place, migrates and starts it,
@@ -669,7 +754,10 @@ func (a *Agent) pruneReleases(app *InstalledApp) {
 // restoreApp goes back to the release before (design §6.2's Restore previous
 // version), and keeps the newer one to go forward to.
 func (a *Agent) restoreApp(id, by string) error {
-	apps := a.loadApps()
+	apps, err := a.loadApps()
+	if err != nil {
+		return err
+	}
 	app := apps[id]
 	if app == nil {
 		if err := a.refuseByHand(id); err != nil {
@@ -698,7 +786,10 @@ func (a *Agent) restoreApp(id, by string) error {
 // removeApp stops the app and removes its releases and units; with data, its
 // folder under /data/apps and its databases too.
 func (a *Agent) removeApp(id, by string, data bool) error {
-	apps := a.loadApps()
+	apps, err := a.loadApps()
+	if err != nil {
+		return err
+	}
 	app := apps[id]
 	if app == nil {
 		if hand, ok := a.appsByHand()[id]; ok {
@@ -756,6 +847,9 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 	if err := a.saveApps(apps); err != nil {
 		return err
 	}
+	if err := a.internetApply(); err != nil {
+		return fmt.Errorf("%s was removed, but the firewall didn't take the change: %w", app.Name, err)
+	}
 	kept := " Its data is kept."
 	if data {
 		kept = " Its data was deleted."
@@ -763,7 +857,11 @@ func (a *Agent) removeApp(id, by string, data bool) error {
 	a.notify("apps", "info", fmt.Sprintf("%s was removed by %s.%s", app.Name, by, kept))
 	// An app it came with goes with the last app that came with it.
 	for _, w := range app.With {
-		if left := a.loadApps(); left[w] != nil && len(neededBy(w, left)) == 0 {
+		left, err := a.loadApps()
+		if err != nil {
+			return err
+		}
+		if left[w] != nil && len(neededBy(w, left)) == 0 {
 			if err := a.removeApp(w, by, data); err != nil {
 				return err
 			}

@@ -323,7 +323,11 @@ type BackupAppChoice struct {
 
 func (a *Agent) backupAppsChoice(s BackupSettings) []BackupAppChoice {
 	list := []BackupAppChoice{{ID: idPart, Name: "ZOOMRIYA ID", In: true, Required: true}}
-	for _, app := range a.backupApps() {
+	apps, err := a.backupApps()
+	if err != nil {
+		return list // App Center says what is wrong with the list
+	}
+	for _, app := range apps {
 		list = append(list, BackupAppChoice{ID: app.ID, Name: app.Name, In: !contains(s.LeftOut, app.ID)})
 	}
 	return list
@@ -453,11 +457,17 @@ func (a *Agent) withBackupDrive(device, fstype string, writable bool, fn func(di
 	if !ok {
 		return refuse("The box can't use a drive formatted that way.")
 	}
+	release, err := a.holdMount(backupMount)
+	if err != nil {
+		return refuse("The backup drive is in use. Try again in a minute.")
+	}
+	defer release()
 	dir := a.path(backupMount)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	options := "nosuid,nodev,noexec,noatime"
+	// Links on it are never followed: one could lead to a file of the box.
+	options := "nosuid,nodev,noexec,noatime,nosymfollow"
 	if !writable {
 		options += ",ro"
 	}
@@ -605,7 +615,11 @@ func (a *Agent) backupApp(id string, in bool) (Response, error) {
 	if id == idPart {
 		return nil, refuse("The accounts are always backed up: no app opens without them.")
 	}
-	if !slices.ContainsFunc(a.backupApps(), func(p backupPart) bool { return p.ID == id }) {
+	apps, err := a.backupApps()
+	if err != nil {
+		return nil, err
+	}
+	if !slices.ContainsFunc(apps, func(p backupPart) bool { return p.ID == id }) {
 		return nil, refuse("There's no such app.")
 	}
 	s := a.loadBackupSettings()

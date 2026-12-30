@@ -58,4 +58,23 @@ func TestADatabaseWithAnExtensionComesBack(t *testing.T) {
 	if got := psql(db, "SELECT id || ' ' || v || ' ' || (SELECT tableowner FROM pg_tables WHERE tablename = 'e') FROM e"); got != "1 [1,2,3] agent_test_owner" {
 		t.Errorf("came back as %q", got)
 	}
+
+	// A dump cut short: refused, and the database there stays, whole.
+	psql(db, "INSERT INTO e VALUES (2, '[4,5,6]')")
+	data, err := os.ReadFile(dump)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dump, data[:len(data)*2/3], 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.restoreDatabase(db, dump); err == nil {
+		t.Error("a dump cut short was restored")
+	}
+	if got := psql(db, "SELECT count(*) FROM e"); got != "2" {
+		t.Errorf("the database there has %s rows", got)
+	}
+	if got := psql("postgres", "SELECT count(*) FROM pg_database WHERE datname LIKE '"+db+"%'"); got != "1" {
+		t.Errorf("%s databases left", got)
+	}
 }

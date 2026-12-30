@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -124,10 +123,7 @@ func (a *Agent) watch(n Notifier) error {
 	now.BackupRemind = a.remindBackup(n, last.BackupRemind)
 
 	data, _ := json.Marshal(now)
-	if err := os.MkdirAll(filepath.Dir(a.path(watchState)), 0o700); err != nil {
-		return err
-	}
-	if err := os.WriteFile(a.path(watchState), data, 0o600); err != nil {
+	if err := writeFileAtomic(a.path(watchState), data, 0o600); err != nil {
 		return err
 	}
 	a.publishBackups()
@@ -140,7 +136,13 @@ const appDownWait = time.Minute
 // appsDown: the apps that aren't running, by id, with their names.
 func (a *Agent) appsDown() map[string]string {
 	down := map[string]string{}
-	for _, app := range a.appsList()["apps"].([]AppStatus) {
+	list, err := a.appsList()
+	if err != nil {
+		// Damaged, or unreadable: App Center says what to do.
+		down["apps-list"] = "The list of apps"
+		return down
+	}
+	for _, app := range list["apps"].([]AppStatus) {
 		if app.Health != "running" {
 			down[app.ID] = app.Name
 		}

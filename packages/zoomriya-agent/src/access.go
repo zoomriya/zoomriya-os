@@ -18,6 +18,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -398,18 +399,46 @@ func (a *Agent) anyAccessOn() bool {
 	return a.accessIsOn() != nil || a.consoleIsOn() != nil
 }
 
+// writeFileAtomic writes a file whole beside the old one, onto the disk, and
+// then in its place: a power cut leaves the old one or the new one, never half.
 func writeFileAtomic(path string, data []byte, mode os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	temp := path + ".new"
-	if err := os.WriteFile(temp, data, mode); err != nil {
+	// Its own name (root's, 0600): two requests may write the same file at once.
+	f, err := os.CreateTemp(dir, "."+filepath.Base(path)+".*.new")
+	if err != nil {
 		return err
 	}
-	if err := os.Chmod(temp, mode); err != nil {
+	temp := f.Name()
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Chmod(mode)
+	}
+	if err == nil {
+		err = f.Sync()
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil {
+		err = os.Rename(temp, path)
+	}
+	if err != nil {
+		_ = os.Remove(temp)
 		return err
 	}
-	return os.Rename(temp, path)
+	return syncDir(dir)
+}
+
+func syncDir(dir string) error {
+	d, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	defer d.Close()
+	return d.Sync()
 }
 
 // --- USB sticks -----------------------------------------------------------------
@@ -468,7 +497,8 @@ func (a *Agent) usbSticks() ([]Stick, error) {
 			}
 			mounted := false
 			for _, m := range part.Mountpoints {
-				mounted = mounted || m != nil
+				// Open for another request's moment: still a stick to use.
+				mounted = mounted || (m != nil && *m != a.path(usbMount))
 			}
 			if !mounted {
 				sticks = append(sticks, Stick{Device: part.Name, Label: deref(part.Label), FSType: deref(part.FSType), Size: part.Size})
@@ -478,9 +508,44 @@ func (a *Agent) usbSticks() ([]Stick, error) {
 	return sticks, nil
 }
 
+// holdMount: one user of a mount folder at a time, among the requests and the
+// jobs (each its own process). It waits a little for the one before.
+func (a *Agent) holdMount(folder string) (release func(), err error) {
+	path := a.path(folder + ".lock")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	for tries := 0; ; tries++ {
+		err = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+		if err == nil {
+			return func() { f.Close() }, nil
+		}
+		if tries == mountTries {
+			f.Close()
+			return nil, err
+		}
+		a.sleep(mountWait)
+	}
+}
+
+// How long a request waits for a stick or drive another one has open.
+const (
+	mountWait  = 250 * time.Millisecond
+	mountTries = 80
+)
+
 // withStick mounts a stick for fn, read-only unless writable, never running
 // anything from it, and unmounts it after.
 func (a *Agent) withStick(device string, writable bool, fn func(dir string) error) error {
+	release, err := a.holdMount(usbMount)
+	if err != nil {
+		return refuse("The USB stick is in use. Try again in a minute.")
+	}
+	defer release()
 	sticks, err := a.usbSticks()
 	if err != nil {
 		return err
@@ -498,7 +563,8 @@ func (a *Agent) withStick(device string, writable bool, fn func(dir string) erro
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	options := "nosuid,nodev,noexec,noatime"
+	// Links on it are never followed: one could lead to a file of the box.
+	options := "nosuid,nodev,noexec,noatime,nosymfollow"
 	if !writable {
 		options += ",ro"
 	}

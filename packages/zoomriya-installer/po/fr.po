@@ -6,7 +6,7 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
-#: Installer.svelte:13 Installer.svelte:166
+#: Installer.svelte:13 Installer.svelte:171
 #, fuzzy
 msgid "Language"
 msgstr "Langue"
@@ -16,7 +16,7 @@ msgstr "Langue"
 msgid "Welcome"
 msgstr "Bienvenue"
 
-#: Installer.svelte:13 Installer.svelte:200 Installer.svelte:222
+#: Installer.svelte:13 Installer.svelte:205 Installer.svelte:227
 #, fuzzy
 msgid "Drive"
 msgstr "Disque"
@@ -101,197 +101,197 @@ msgstr "Un pare-feu bloque tout ce qui n'est pas invité ; l'accès à distance 
 msgid "Something went wrong."
 msgstr "Une erreur s'est produite."
 
-#: Installer.svelte:129
+#: Installer.svelte:134
 #, fuzzy
 msgid "Erase and install"
 msgstr "Effacer et installer"
 
-#: Installer.svelte:129
+#: Installer.svelte:134
 #, fuzzy
 msgid "Try again"
 msgstr "Réessayer"
 
-#: Installer.svelte:129
+#: Installer.svelte:134
 #, fuzzy
 msgid "Restart now"
 msgstr "Redémarrer"
 
-#: Installer.svelte:129
+#: Installer.svelte:134
 #, fuzzy
 msgid "Next"
 msgstr "Suivant"
 
-#: Installer.svelte:152
+#: Installer.svelte:157
 #, fuzzy
 msgid "OS Installer"
 msgstr "Installateur OS"
 
-#: Installer.svelte:164
+#: Installer.svelte:169
 #, fuzzy
 msgid "Choose your language"
 msgstr "Choisissez votre langue"
 
-#: Installer.svelte:165
+#: Installer.svelte:170
 #, fuzzy
 msgid "For the installer. The box's language is chosen at first setup."
 msgstr "Pour l'installateur. La langue de la box se choisit à la première configuration."
 
-#: Installer.svelte:183
+#: Installer.svelte:188
 #, fuzzy
 msgid "Install ZOOMRIYA OS"
 msgstr "Installer ZOOMRIYA OS"
 
-#: Installer.svelte:184
+#: Installer.svelte:189
 #, fuzzy
 msgid "Turns this computer into a ZOOMRIYA Box in about five minutes. The drive you choose next is erased."
 msgstr "Fait de cet ordinateur une ZOOMRIYA Box en cinq minutes environ. Le disque choisi ensuite est effacé."
 
-#: Installer.svelte:189
+#: Installer.svelte:194
 #, fuzzy
 msgid "Checking the internet…"
 msgstr "Recherche de la connexion internet…"
 
-#: Installer.svelte:190
+#: Installer.svelte:195
 #, fuzzy
 msgid "Internet: connected"
 msgstr "Internet : connecté"
 
-#: Installer.svelte:191
+#: Installer.svelte:196
 #, fuzzy
 msgid "No internet. Installing anyway; updates arrive once the box is online. Plug in a network cable to connect."
 msgstr "Pas d'internet. L'installation continue ; les mises à jour arriveront une fois la box en ligne. Branchez un câble réseau pour vous connecter."
 
-#: Installer.svelte:195
+#: Installer.svelte:200
 #, fuzzy
 msgid "Where should ZOOMRIYA OS go?"
 msgstr "Où installer ZOOMRIYA OS ?"
 
-#: Installer.svelte:197
+#: Installer.svelte:202
 #, fuzzy
 msgid "Look again"
 msgstr "Actualiser"
 
-#: Installer.svelte:199
+#: Installer.svelte:204
 #, fuzzy
 msgid "The chosen drive is erased; others aren't touched. Plugged one in? Press Look again."
 msgstr "Le disque choisi est effacé ; les autres ne sont pas touchés. Vous venez d'en brancher un ? Appuyez sur Actualiser."
 
-#: Installer.svelte:215
+#: Installer.svelte:220
 #, fuzzy
 msgid "Now"
 msgstr "Maintenant"
 
-#: Installer.svelte:216
+#: Installer.svelte:221
 #, fuzzy
 msgid "After installing"
 msgstr "Après l'installation"
 
-#: Installer.svelte:219
+#: Installer.svelte:224
 #, fuzzy
 msgid "Ready to install"
 msgstr "Prêt à installer"
 
-#: Installer.svelte:220
+#: Installer.svelte:225
 #, fuzzy
 msgid "Check the drive. Nothing has changed yet."
 msgstr "Vérifiez le disque. Rien n'a encore changé."
 
-#: Installer.svelte:223
+#: Installer.svelte:228
 #, fuzzy
 msgid "Size"
 msgstr "Taille"
 
-#: Installer.svelte:224
+#: Installer.svelte:229
 #, fuzzy
 msgid "Erased"
 msgstr "Effacé"
 
-#: Installer.svelte:224
+#: Installer.svelte:229
 #, fuzzy
 msgid "Nothing: the drive is empty"
 msgstr "Rien : le disque est vide"
 
-#: Installer.svelte:225
+#: Installer.svelte:230
 #, fuzzy
 msgid "Installed"
 msgstr "Installé"
 
-#: Installer.svelte:227
+#: Installer.svelte:232
 #, fuzzy
 msgid "The drive after installing"
 msgstr "Le disque après l'installation"
 
-#: Installer.svelte:231
+#: Installer.svelte:236
 #, fuzzy
 msgid "Erase everything on {drive} ({size})"
 msgstr "Tout effacer sur {drive} ({size})"
 
-#: Installer.svelte:234
+#: Installer.svelte:239
 #, fuzzy
 msgid "Installing ZOOMRIYA OS"
 msgstr "Installation de ZOOMRIYA OS"
 
-#: Installer.svelte:246
+#: Installer.svelte:251
 #, fuzzy
 msgid "Keep the computer on and the USB stick in until done."
 msgstr "Laissez l'ordinateur allumé et la clé USB branchée jusqu'à la fin."
 
-#: Installer.svelte:254
+#: Installer.svelte:259
 #, fuzzy
 msgid "The install didn't finish"
 msgstr "L'installation n'a pas abouti"
 
-#: Installer.svelte:254
+#: Installer.svelte:259
 #, fuzzy
 msgid "ZOOMRIYA OS is installed"
 msgstr "ZOOMRIYA OS est installé"
 
-#: Installer.svelte:255
+#: Installer.svelte:260
 #, fuzzy
 msgid "The drive may not start now; installing again fixes it."
 msgstr "Le disque risque de ne plus démarrer ; réinstaller corrige cela."
 
-#: Installer.svelte:255
+#: Installer.svelte:260
 #, fuzzy
 msgid "Your ZOOMRIYA Box is ready for its first start."
 msgstr "Votre ZOOMRIYA Box est prête pour son premier démarrage."
 
-#: Installer.svelte:257
+#: Installer.svelte:262
 #, fuzzy
 msgid "Check the drive's connection, or try another drive."
 msgstr "Vérifiez le branchement du disque, ou essayez-en un autre."
 
-#: Installer.svelte:257
+#: Installer.svelte:262
 #, fuzzy
 msgid "Press Try again."
 msgstr "Appuyez sur Réessayer."
 
-#: Installer.svelte:258
+#: Installer.svelte:263
 #, fuzzy
 msgid "If it fails again, support notes are in {file}."
 msgstr "Si cela échoue encore, les notes pour l'assistance sont dans {file}."
 
-#: Installer.svelte:259
+#: Installer.svelte:264
 #, fuzzy
 msgid "Take out the USB stick."
 msgstr "Retirez la clé USB."
 
-#: Installer.svelte:259
+#: Installer.svelte:264
 #, fuzzy
 msgid "Press Restart now to set it up, or Power off to leave it for its owner."
 msgstr "Appuyez sur Redémarrer pour la configurer, ou sur Éteindre pour laisser cela à son propriétaire."
 
-#: Installer.svelte:260
+#: Installer.svelte:265
 #, fuzzy
 msgid "On its next start, the box opens its first setup on this screen."
 msgstr "Au prochain démarrage, la box ouvre sa première configuration sur cet écran."
 
-#: Installer.svelte:270
+#: Installer.svelte:275
 #, fuzzy
 msgid "Back"
 msgstr "Retour"
 
-#: Installer.svelte:272
+#: Installer.svelte:277
 #, fuzzy
 msgid "Power off"
 msgstr "Éteindre"
@@ -301,82 +301,82 @@ msgstr "Éteindre"
 msgid "Recovery"
 msgstr "Récupération"
 
-#: disks.py:75
+#: disks.py:82
 #, fuzzy
 msgid "SD card"
 msgstr "Carte SD"
 
-#: disks.py:76
+#: disks.py:83
 #, fuzzy
 msgid "Virtual"
 msgstr "Virtuel"
 
-#: disks.py:79
+#: disks.py:86
 #, fuzzy
 msgid "Removable"
 msgstr "Amovible"
 
-#: disks.py:79
+#: disks.py:86
 #, fuzzy
 msgid "Internal"
 msgstr "Interne"
 
-#: disks.py:91
+#: disks.py:98
 #, fuzzy
 msgid "Swap"
 msgstr "Swap"
 
-#: disks.py:92
+#: disks.py:99
 #, fuzzy
 msgid "Encrypted"
 msgstr "Chiffré"
 
-#: disks.py:92
+#: disks.py:99
 #, fuzzy
 msgid "RAID member"
 msgstr "Membre RAID"
 
-#: disks.py:70
+#: disks.py:77
 #, fuzzy
 msgid "{size} bytes"
 msgstr "{size} octets"
 
-#: disks.py:94
+#: disks.py:101
 #, fuzzy
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: disks.py:118
+#: disks.py:126
 #, fuzzy
 msgid "The installer is running from this drive."
 msgstr "L'installateur fonctionne depuis ce disque."
 
-#: disks.py:120
+#: disks.py:128
 #, fuzzy
 msgid "This drive is read-only."
 msgstr "Ce disque est en lecture seule."
 
-#: disks.py:55
+#: disks.py:62
 #, fuzzy
 msgid "Drive {name}"
 msgstr "Disque {name}"
 
-#: disks.py:61
+#: disks.py:68
 #, fuzzy
 msgid "Hard disk"
 msgstr "Disque dur"
 
-#: disks.py:61
+#: disks.py:68
 #, fuzzy
 msgid "SSD"
 msgstr "SSD"
 
-#: disks.py:124
+#: disks.py:132
 #, fuzzy
 msgid "This drive is in use."
 msgstr "Ce disque est utilisé."
 
-#: disks.py:122
+#: disks.py:130
 #, fuzzy
 msgid "Too small: ZOOMRIYA OS needs at least {size}."
 msgstr "Trop petit : ZOOMRIYA OS a besoin d'au moins {size}."
@@ -451,7 +451,7 @@ msgstr "ZOOMRIYA OS n'a pas pu être copié sur le disque."
 msgid "The new system partition couldn't be closed."
 msgstr "La nouvelle partition système n'a pas pu être fermée."
 
-#: server.py:148
+#: server.py:153
 #, fuzzy
 msgid "ZOOMRIYA OS is being installed already."
 msgstr "ZOOMRIYA OS est déjà en cours d'installation."
@@ -471,7 +471,7 @@ msgstr "Vide"
 msgid "Started in UEFI mode"
 msgstr "Démarré en mode UEFI"
 
-#: server.py:150
+#: server.py:157
 #, fuzzy
 msgid "That drive isn't here any more. Press Look again."
 msgstr "Ce disque n'est plus là. Appuyez sur Actualiser."
@@ -486,7 +486,7 @@ msgstr "Mémoire : {have} ({need} requis)"
 msgid "A drive of {size} or more"
 msgstr "Un disque d'au moins {size}"
 
-#: server.py:164
+#: server.py:171
 #, fuzzy
 msgid "The install stopped: {problem}"
 msgstr "L'installation s'est arrêtée : {problem}"

@@ -61,7 +61,12 @@ var redactions = []struct {
 }{
 	{regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----`), "[private key removed]"},
 	{regexp.MustCompile(`(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}`), "$1 [removed]"},
-	{regexp.MustCompile(`(?i)\b(password|passwd|passphrase|secret|token|api[_-]?key|access[_-]?key|setup[_-]?code)("?\s*[:=]\s*"?)[^\s",;&]+`), "$1$2[removed]"},
+	{regexp.MustCompile(`(?i)\b(authorization\\?["']?\s*[:=]\s*\\?["']?basic)\s+[A-Za-z0-9+/=]+`), "$1 [removed]"},
+	{regexp.MustCompile(`(?i)\b((?:set-)?cookie\\?["']?\s*[:=]\s*\\?["']?)[^\r\n"'\\]+`), "$1[removed]"},
+	{regexp.MustCompile(`(://[^\s/:@]+:)[^\s/@]+@`), "$1[removed]@"},
+	// Its value quoted with \", " or ' (all of it, spaces too), or one word.
+	{regexp.MustCompile(`(?i)([\w-]*(?:password|passwd|passphrase|secret|token|session|api[_-]?key|access[_-]?key|setup[_-]?code)\\?["']?\s*[:=]\s*)` +
+		`(?:(\\")[^"\\]*|(")(?:[^"\\]|\\.)*|(')[^'\n]*|[^\s"'\\,;&]+)`), "$1$2$3$4[removed]"},
 }
 
 func redact(text string) (string, int) {
@@ -562,7 +567,8 @@ func copyDurably(from, to string) error {
 	}
 	defer src.Close()
 	temp := to + ".part"
-	dst, err := os.OpenFile(temp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
+	_ = os.Remove(temp)
+	dst, err := os.OpenFile(temp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 	if err != nil {
 		return refuse("The box couldn't write to that USB stick. Is it full, or locked?")
 	}

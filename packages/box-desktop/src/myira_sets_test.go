@@ -146,7 +146,7 @@ func TestALogWordThatIsntThereGivesTheNewest(t *testing.T) {
 
 func TestTheGuideFindsTheTopic(t *testing.T) {
 	for question, where := range map[string]string{
-		"how do I pair my phone?": "Control Panel > Devices", "where is the serial number": "Control Panel > System Info",
+		"how do I pair my phone?": "Control Panel > Devices", "where is the serial number": "Control Panel > System info",
 		"how do I uninstall an app": "App Center > Installed", "set a fixed ip address": "Control Panel > Network",
 	} {
 		topics, _ := guideFor(question, "en")["topics"].([]map[string]any)

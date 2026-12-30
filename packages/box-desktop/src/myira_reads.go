@@ -140,9 +140,7 @@ func remoteTool(s *Server, _ string, _ map[string]any) (any, error) {
 	var status struct {
 		Away  bool `json:"away"`
 		Reach struct {
-			PortMapped *string  `json:"port_mapped"`
-			IPv6       []string `json:"ipv6"`
-			DoubleNAT  *bool    `json:"double_nat"`
+			IPv6 []string `json:"ipv6"`
 		} `json:"reach"`
 	}
 	if err := s.connectGet("/v1/status", &status); err != nil {
@@ -158,13 +156,10 @@ func remoteTool(s *Server, _ string, _ map[string]any) (any, error) {
 	if err := s.connectGet("/v1/devices", &devices); err != nil {
 		return nil, err
 	}
-	double := status.Reach.DoubleNAT != nil && *status.Reach.DoubleNAT
 	how := "Paired phones and laptops can connect, but it may take a few seconds. Control Panel > Remote access says what would make it faster."
 	switch {
 	case !status.Away:
 		how = "Paired phones and laptops reach the box on the home network only."
-	case status.Reach.PortMapped != nil && !double:
-		how = "Reached directly from anywhere."
 	case len(status.Reach.IPv6) > 0:
 		how = "Reached directly over IPv6; a few seconds slower from other networks."
 	}

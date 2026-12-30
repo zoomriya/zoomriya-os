@@ -140,7 +140,7 @@ func TestUpdateRollsBackAndRestore(t *testing.T) {
 	if !ranCommand(box, "machinectl remove zoomriya-notes-1.3.0") || !ranCommand(box, "systemctl start zoomriya-notes-api@1.2.0.service") {
 		t.Errorf("ran %v", box.ran)
 	}
-	if app := agent.loadApps()["notes"]; app.Active != "1.2.0" || app.Previous != "" {
+	if app := loadedApp(t, agent, "notes"); app.Active != "1.2.0" || app.Previous != "" {
 		t.Errorf("app = %+v", app)
 	}
 
@@ -148,13 +148,13 @@ func TestUpdateRollsBackAndRestore(t *testing.T) {
 	if _, err := agent.installUpload(onStick(t, box, key, "1.3.1"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
-	if app := agent.loadApps()["notes"]; app.Active != "1.3.1" || app.Previous != "1.2.0" {
+	if app := loadedApp(t, agent, "notes"); app.Active != "1.3.1" || app.Previous != "1.2.0" {
 		t.Errorf("after update %+v", app)
 	}
 	if _, err := agent.Handle(Request{Op: "apps", Action: str("restore"), Name: str("notes"), By: "laura"}); err != nil {
 		t.Fatal(err)
 	}
-	if app := agent.loadApps()["notes"]; app.Active != "1.2.0" || app.Previous != "1.3.1" {
+	if app := loadedApp(t, agent, "notes"); app.Active != "1.2.0" || app.Previous != "1.3.1" {
 		t.Errorf("after restore %+v", app)
 	}
 
@@ -162,7 +162,7 @@ func TestUpdateRollsBackAndRestore(t *testing.T) {
 	if _, err := agent.installUpload(onStick(t, box, key, "1.4.0"), "", "laura"); err != nil {
 		t.Fatal(err)
 	}
-	app := agent.loadApps()["notes"]
+	app := loadedApp(t, agent, "notes")
 	if len(app.Releases) != 2 || !ranCommand(box, "machinectl remove zoomriya-notes-1.3.1") {
 		t.Errorf("releases %v", app.Releases)
 	}
@@ -224,4 +224,14 @@ func TestNoKeyNoApps(t *testing.T) {
 	if _, err := agent.Handle(Request{Op: "apps", Action: str("install"), Upload: str("here.zapp"), Name: str("../x.zapp")}); err == nil {
 		t.Error("a name that isn't a package's accepted")
 	}
+}
+
+// loadedApp is an app as the box's list has it.
+func loadedApp(t *testing.T, agent *Agent, id string) *InstalledApp {
+	t.Helper()
+	apps, err := agent.loadApps()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return apps[id]
 }

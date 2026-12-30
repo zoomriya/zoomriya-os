@@ -69,7 +69,7 @@ def disk_json(disk: Disk) -> dict[str, Any]:
         now.append((_("Free space") if disk.parts else _("Empty"), free, FREE_COLOUR))
     after = [(name, size, AFTER_COLOURS[name]) for name, size in layout_after(disk.size)]
     return {
-        "path": disk.path, "title": disk.title, "kind": disk.kind, "bus": disk.bus,
+        "id": disk.identity, "path": disk.path, "title": disk.title, "kind": disk.kind, "bus": disk.bus,
         "size": disk.size, "size_text": size_text(disk.size), "usable": disk.usable, "reason": disk.reason,
         "parts": [part.what for part in disk.parts], "now": segments(now), "after": segments(after),
     }
@@ -138,14 +138,21 @@ class Installer:
             "install": install,
         }
 
-    def start(self, path: str) -> str:
-        """Erases the drive and installs: "" when started, else why not."""
+    def start(self, identity: str) -> str:
+        """Erases the drive and installs: "" when started, else why not. The
+        drives are looked at again first: only the very drive the person chose
+        is erased, never another one that has its name by now."""
         from .install import InstallError
 
+        try:
+            found = self.backend.list_disks()
+        except Exception:  # noqa: BLE001 - as no drives
+            found = []
         with self.lock:
-            disk = next((d for d in self.disks if d.path == path), None)
             if self.install["running"]:
                 return _("ZOOMRIYA OS is being installed already.")
+            self.disks = found
+            disk = next((d for d in found if d.identity == identity), None)
             if disk is None or not disk.usable:
                 return disk.reason if disk else _("That drive isn't here any more. Press Look again.")
             self.install = {"running": True, "done": False, "problem": "", "stage": 0, "fraction": 0.0}
@@ -156,7 +163,7 @@ class Installer:
 
         def run() -> None:
             try:
-                self.backend.install(path, progress)
+                self.backend.install(disk.path, progress)
                 problem = ""
             except InstallError as exc:
                 problem = str(exc)

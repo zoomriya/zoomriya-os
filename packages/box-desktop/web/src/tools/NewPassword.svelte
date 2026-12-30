@@ -1,6 +1,6 @@
 <script lang="ts">
-	// A new password (people.py's new_password): they type it themselves; your
-	// own needs your current one first (box-desktopd checks it).
+	// A new password (people.py's new_password): they type it themselves, after
+	// the admin's own password (box-desktopd checks it).
 	import { patch } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
 	import { _, fill } from '../lib/i18n.svelte';
@@ -26,7 +26,7 @@
 		busy = true;
 		try {
 			const fields = { password: first, temporary: false };
-			await patch(`/api/people/${person.id}`, isMe ? { fields, password: current } : { fields });
+			await patch(`/api/people/${person.id}`, { fields, password: current });
 			close();
 			changed();
 		} catch (e) {
@@ -41,9 +41,9 @@
 <Sheet title={fill(_('New password for {name}'), { name: who })} {close}>
 	<p class="lead">{isMe ? _('Enter a new password. At least 8 characters.')
 		: fill(_("Let {name} enter a new one, at least 8 characters. They are signed out everywhere."), { name: who })}</p>
-	{#if isMe}<Password bind:value={current} placeholder={_('Your current password')} autofocus />{/if}
-	<Password bind:value={first} placeholder={_('Password')} autofocus={!isMe} autocomplete="new-password" />
-	<Password bind:value={again} placeholder={_('Password again')} enter={go} autocomplete="new-password" />
+	<Password bind:value={current} placeholder={isMe ? _('Your current password') : _('Your password')} autofocus />
+	<Password bind:value={first} placeholder={_('New password')} autocomplete="new-password" />
+	<Password bind:value={again} placeholder={_('New password again')} enter={go} autocomplete="new-password" />
 	{#if problem}<p class="error">{problem}</p>{/if}
 	<div class="row-end"><button class="primary" onclick={go} disabled={busy}>{_('Save password')}</button></div>
 </Sheet>

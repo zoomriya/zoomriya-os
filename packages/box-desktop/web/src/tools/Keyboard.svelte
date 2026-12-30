@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Control Panel › Keyboard & Mouse (control.py's cp_keyboard): each
+	// Control Panel › Keyboard & mouse (control.py's cp_keyboard): each
 	// admin's own, like the theme; on the box's screen while they're signed in
 	// there. The layout is also the box's own (the agent's keyboard-set).
 	import { ask, type Answer } from '../lib/api';

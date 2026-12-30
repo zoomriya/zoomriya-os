@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Control Panel › OS Update: ZOOMRIYA OS's own updates, only when an admin
+	// Control Panel › OS update: ZOOMRIYA OS's own updates, only when an admin
 	// asks (design §6.8), and the security fixes, every night by themselves
 	// with Check now (§6.1).
 	import { onDestroy } from 'svelte';
@@ -17,6 +17,8 @@
 	let status = $state<Answer | null>(null);
 	let update = $state<Answer | null>(null);
 	let fixes = $state<Answer>({});
+	// Updates a restore undid, held back until a newer fix.
+	let held = $state<Answer[]>([]);
 	let problem = $state('');
 	let waiting = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -48,6 +50,7 @@
 		clearTimeout(timer);
 		try {
 			const [s, u, security] = await Promise.all([ask('status'), ask('os-update'), ask('security')]);
+			held = (await ask('held').catch(() => ({ held }) as Answer)).held ?? [];
 			status = s;
 			update = u;
 			fixes = security.updates ?? {};
@@ -82,17 +85,30 @@
 		});
 	}
 
+	function letUpdate(item: Answer): void {
+		desk.confirm({
+			title: _('Update now?'),
+			text: fill(_("{package} gets its latest fix now, even if it is {taken}."),
+				{ package: item.package ?? '', taken: item.taken_back ?? '' }),
+			button: _('Update now'),
+			action: async (password) => {
+				// Lifts the hold, then installs the security fixes at once.
+				const answer = await ask('held-release', { package: item.package }, password);
+				await ask('security-check-now').catch(() => {});
+				return answer;
+			},
+			done: () => void load()
+		});
+	}
+
 	void load();
 </script>
 
 <div class="settings">
 	{#if problem}<p class="error" role="alert">{problem}</p>{/if}
 	{#if update}
-		<Group title={_('ZOOMRIYA OS')} icon="layers">
-			<Row big icon="layers" title={_('Version')}>
-				{#snippet ends()}<span class="row-value">{[status?.os, update?.version ? `(${update.version})` : ''].filter(Boolean).join(' ')}</span>{/snippet}
-			</Row>
-			<Row big icon="refresh" title={_('OS update')} sub={said}>
+		<Group>
+			<Row big icon="layers" title={[status?.os, update?.version ? `(${update.version})` : ''].filter(Boolean).join(' ')} sub={said}>
 				{#snippet ends()}
 					{#if busy}<Spinner />{/if}
 					<button disabled={busy || waiting} onclick={() => start('os-update', { action: 'check' })}>{_('Check for updates')}</button>
@@ -115,5 +131,15 @@
 				{/snippet}
 			</Row>
 		</Group>
+		{#if held.length}
+			<Group title={_('Updates on hold')} icon="held">
+				{#each held as item (item.package)}
+					<Row big icon="package" title={item.package ?? ''}
+						sub={fill(_('On {version}. Skipping {taken}.'), { version: item.version ?? '', taken: item.taken_back ?? '' })}>
+						{#snippet ends()}<button onclick={() => letUpdate(item)}>{_('Update now')}</button>{/snippet}
+					</Row>
+				{/each}
+			</Group>
+		{/if}
 	{/if}
 </div>

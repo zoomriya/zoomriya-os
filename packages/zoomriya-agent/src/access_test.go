@@ -188,7 +188,7 @@ func TestUSBKeys(t *testing.T) {
 	if len(found) != 1 || found[0].Name != "anna-laptop" || found[0].Key != edKey || found[0].Stick != "ANNA" {
 		t.Errorf("found = %+v", found)
 	}
-	if !ranCommand(box, "mount -t vfat -o nosuid,nodev,noexec,noatime,ro /dev/sdb1 "+filepath.Join(box.root, usbMount)) ||
+	if !ranCommand(box, "mount -t vfat -o nosuid,nodev,noexec,noatime,nosymfollow,ro /dev/sdb1 "+filepath.Join(box.root, usbMount)) ||
 		!ranCommand(box, "umount "+filepath.Join(box.root, usbMount)) {
 		t.Errorf("ran %v", box.ran)
 	}

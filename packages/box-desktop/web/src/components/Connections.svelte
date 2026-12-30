@@ -1,30 +1,31 @@
 <script lang="ts">
-	// Connections the firewall counted, by app: where to, how often and when
-	// last, on one line (Security: sent, and blocked). The first few; the rest
-	// when asked.
+	// Connections the firewall counted (Security: sent, and blocked), under a
+	// Show button: each app once, with how often and when last; its addresses
+	// under its arrow.
 	import type { Answer } from '../lib/api';
+	import { byApp } from '../lib/connections';
 	import { when } from '../lib/format';
-	import { _, _n, fill } from '../lib/i18n.svelte';
+	import { _, _n } from '../lib/i18n.svelte';
+	import MoreButton from './MoreButton.svelte';
 	import Row from './Row.svelte';
-	import Wide from './Wide.svelte';
-
-	const FIRST = 5;
 
 	let { listed = [] }: { listed?: Answer[] } = $props();
-	let all = $state(false);
-	const shown = $derived(all ? listed : listed.slice(0, FIRST));
+	const opened = $state<Record<string, boolean>>({});
 </script>
 
-{#each shown as c, i (i)}
-	{const times = $derived(c.count ?? 0)}
-	<Row icon="globe" iconPx={26} title={c.who || c.account || ''}
-		sub={[c.destination, _n(times, '{n} time', '{n} times'), c.last ? when(c.last) : ''].filter(Boolean).join(' · ')} />
+{#each byApp(listed) as app (app.who)}
+	<Row icon="globe" iconPx={26} title={app.who}
+		sub={[_n(app.count, '{n} time', '{n} times'), app.last ? when(app.last) : ''].filter(Boolean).join(' · ')}>
+		{#snippet ends()}<MoreButton bind:open={opened[app.who]} />{/snippet}
+		{#snippet below()}
+			{#if opened[app.who]}
+				<div class="details">
+					{#each app.to as c, i (i)}
+						<span class="row-sub selectable">{[c.destination, _n(c.count ?? 0, '{n} time', '{n} times'), c.last ? when(c.last) : ''].filter(Boolean).join(' · ')}</span>
+					{/each}
+				</div>
+			{/if}
+		{/snippet}
+	</Row>
 {/each}
 {#if !listed.length}<Row title={_('Nothing')} />{/if}
-{#if listed.length > FIRST}
-	<Wide>
-		<div class="row-end">
-			<button aria-expanded={all} onclick={() => (all = !all)}>{all ? _('Show less') : fill(_('Show all ({n})'), { n: listed.length })}</button>
-		</div>
-	</Wide>
-{/if}

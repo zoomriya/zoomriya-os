@@ -392,6 +392,9 @@ func (h *BoxHardware) Pointer(speed float64, accel, natural bool) bool {
 
 // Keyboard: a layout as the agent lists it: "fr", or "ch:fr" with its variant.
 func (h *BoxHardware) Keyboard(layout string) bool {
+	if !keyboardLayout.MatchString(layout) {
+		return false
+	}
 	name, variant, _ := strings.Cut(layout, ":")
 	if variant == "" {
 		variant = `""`

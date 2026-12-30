@@ -11,7 +11,11 @@ import (
 func listed(t *testing.T, a *Agent) map[string]AppStatus {
 	t.Helper()
 	out := map[string]AppStatus{}
-	for _, s := range a.appsList()["apps"].([]AppStatus) {
+	list, err := a.appsList()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range list["apps"].([]AppStatus) {
 		out[s.ID] = s
 	}
 	return out

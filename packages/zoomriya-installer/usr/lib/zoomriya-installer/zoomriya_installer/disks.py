@@ -22,7 +22,7 @@ MIN_BYTES = 64 * GB
 LAYOUT = [("EFI", 1 * 1024**3), (N_("Recovery"), 4 * 1024**3)]
 #: The stick's own partition (mkosi/installer/mkosi.repart).
 INSTALLER_LABEL = "zoomriya-installer"
-LSBLK_COLUMNS = "NAME,PATH,TYPE,SIZE,MODEL,VENDOR,TRAN,RM,RO,ROTA,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS"
+LSBLK_COLUMNS = "NAME,PATH,TYPE,SIZE,MODEL,VENDOR,SERIAL,TRAN,RM,RO,ROTA,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS"
 
 
 @dataclass
@@ -40,6 +40,7 @@ class Disk:
     size: int
     bus: str
     removable: bool
+    serial: str = ""
     #: A hard disk, not an SSD.
     spinning: bool = False
     parts: list[Part] = field(default_factory=list)
@@ -49,6 +50,12 @@ class Disk:
     @property
     def usable(self) -> bool:
         return not self.reason
+
+    @property
+    def identity(self) -> str:
+        """This very drive: /dev/sda may be another one after a stick is
+        pulled out or a drive plugged in."""
+        return "|".join((self.path, self.model, self.serial, str(self.size)))
 
     @property
     def title(self) -> str:
@@ -109,6 +116,7 @@ def from_lsblk(tree: dict[str, Any]) -> list[Disk]:
             size=int(dev.get("size") or 0),
             bus=bus_name(dev.get("tran"), removable),
             removable=removable,
+            serial=(dev.get("serial") or "").strip(),
             spinning=bool(dev.get("rota")),
             parts=[Part(c["name"], int(c.get("size") or 0), part_what(c))
                    for c in children if c.get("type") == "part"],

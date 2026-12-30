@@ -1,5 +1,5 @@
 // The box's own lists and hardware for the desktop's pages: places and
-// languages, System Info's extra facts, the sound, the screen, and a picture
+// languages, System info's extra facts, the sound, the screen, and a picture
 // from a USB stick made the box's background.
 package main
 
@@ -195,8 +195,8 @@ func (s *Server) soundLevel(w http.ResponseWriter, r *http.Request, l Listener, 
 		return
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
-	se.Stream(1)
-	defer se.Stream(-1)
+	se.Stream(s.Sessions.Now(), 1)
+	defer func() { se.Stream(s.Sessions.Now(), -1) }()
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 	go func() {

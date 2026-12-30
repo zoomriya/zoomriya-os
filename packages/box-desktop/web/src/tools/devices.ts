@@ -34,10 +34,10 @@ export function deviceWords(e: unknown): string {
 
 export const status = () => get<DevicesStatus>('/api/connect/v1/status');
 export const devices = () => get<Device[]>('/api/connect/v1/devices');
-export const pairing = (name: string) =>
-	post<{ url: string; expires_in: number }>('/api/connect/v1/pairing', { name });
-export const laptopPairing = (name: string) =>
-	post<{ code: string; expires_in: number }>('/api/connect/v1/pairing', { name, laptop: true });
+export const pairing = (name: string, password: string) =>
+	post<{ url: string; expires_in: number }>('/api/connect/v1/pairing', { name, password });
+export const laptopPairing = (name: string, password: string) =>
+	post<{ code: string; expires_in: number }>('/api/connect/v1/pairing', { name, laptop: true, password });
 export const stopPairing = () => del('/api/connect/v1/pairing');
 export const removeDevice = (id: string, password: string) => del(`/api/connect/v1/devices/${id}`, { password });
 

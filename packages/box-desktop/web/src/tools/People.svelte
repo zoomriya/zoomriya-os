@@ -50,7 +50,7 @@
 	{#if problem}
 		<p class="error">{problem}</p>
 	{:else if people}
-		<Group title={_('People')} icon="user">
+		<Group>
 			{#each inOrder(people) as person (person.id)}
 				<Row icon="user" role={person.is_active === false ? 'muted' : 'accent'} title={shownName(person)} sub={lines(person)} tag={tags(person)}>
 					{#snippet ends()}<button onclick={() => desk.sheet(EditPerson, { person, everyone: people, changed: load })}>{_('Edit')}</button>{/snippet}

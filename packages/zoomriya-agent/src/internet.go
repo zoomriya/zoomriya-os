@@ -16,6 +16,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -56,8 +57,14 @@ type internetChoice struct {
 
 func (a *Agent) internetChoice() internetChoice {
 	var c internetChoice
-	if data, err := os.ReadFile(a.path(internetState)); err == nil {
-		_ = json.Unmarshal(data, &c)
+	data, err := os.ReadFile(a.path(internetState))
+	if errors.Is(err, os.ErrNotExist) {
+		return c // nothing chosen yet
+	}
+	if err != nil || json.Unmarshal(data, &c) != nil {
+		// What the family chose can't be read: nothing leaves until an admin
+		// chooses again, rather than all of it being let through.
+		return internetChoice{AppsOffline: true, AllOffline: true}
 	}
 	return c
 }
@@ -145,17 +152,16 @@ func (a *Agent) outboundRules(c internetChoice) [][]string {
 }
 
 // internetApply fills outbound_policy: at each start, each firewall reload
-// (zoomriya-internet-apply.service) and each change.
+// (zoomriya-internet-apply.service), each change, and before an app's release
+// starts. In one step, all of it or none: there is never a moment with the
+// chain empty, and a rule that isn't taken leaves the ones before.
 func (a *Agent) internetApply() error {
-	if _, err := a.Run("nft", "flush", "chain", "inet", "zoomriya", "outbound_policy"); err != nil {
-		return err
-	}
+	script := []string{"flush chain inet zoomriya outbound_policy"}
 	for _, rule := range a.outboundRules(a.internetChoice()) {
-		if _, err := a.Run("nft", append([]string{"add", "rule", "inet", "zoomriya", "outbound_policy"}, rule...)...); err != nil {
-			return err
-		}
+		script = append(script, "add rule inet zoomriya outbound_policy "+strings.Join(rule, " "))
 	}
-	return nil
+	_, err := a.RunInput(strings.Join(script, "\n")+"\n", "nft", "-f", "-")
+	return err
 }
 
 func internetApplyJob() int {

@@ -73,7 +73,7 @@ class FakeBoxAgent(FakeAgent):
         self.started -= 10  # the cable is in
         self.locale, self.region = "en_CA.UTF-8", "CA"  # as the first setup left it
         self.check: dict[str, Any] = {"never_run": False, "errors": 0}
-        self.os_update: tuple[str, float] = ("", 0.0)  # OS Update: the last thing asked, and until when it works
+        self.os_update: tuple[str, float] = ("", 0.0)  # OS update: the last thing asked, and until when it works
         self.fixes_until = 0.0  # Check now's security fixes, for a few seconds
         # Advanced access: off, with one key added.
         self.access_on = False

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"sort"
 	"strconv"
 	"strings"
@@ -30,21 +31,33 @@ type Outbound struct {
 	Last        string `json:"last"`
 }
 
-// whoFor names an account the way Box Desktop shows it.
-var whoFor = map[string]string{
+// osAccounts: the OS's own accounts, the way Box Desktop shows them.
+var osAccounts = map[string]string{
 	"_apt":             "OS updates",
 	"systemd-timesync": "The clock",
 	"root":             "The OS",
 	"zoomriya-agent":   "The OS",
-	"zoomriya-photos":  "Family Photos",
-	"zoomriya-vault":   "Family Vault",
-	"zoomriya-chat":    "Family Chat",
-	"zoomriya-tracker": "Family Tracker",
-	"zoomriya-planner": "Family Planner",
-	"zoomriya-myira":   "Myira",
 	"zoomriya-id":      "ZOOMRIYA ID",
 	"zoomriya-connect": "ZOOMRIYA Connect",
 	"zoomriya-maps":    "Street map",
+}
+
+// whoFor names every account Box Desktop may show: the OS's own, and each
+// installed app's (zoomriya-<id> or zoomriya-<id>-app) by the app's name.
+func (a *Agent) whoFor() map[string]string {
+	names := maps.Clone(osAccounts)
+	add := func(id, name string) {
+		names["zoomriya-"+id], names["zoomriya-"+id+"-app"] = name, name
+	}
+	for id, app := range a.appsByHand() {
+		add(id, app.Name)
+	}
+	apps, _ := a.loadApps() // a damaged list: the accounts' own names show
+	for id, app := range apps {
+		add(id, app.Name)
+	}
+	names["zoomriya"] = names["zoomriya-photos"] // Photos' workers' account
+	return names
 }
 
 // accounts maps uid to name, from the box's /etc/passwd.
@@ -85,7 +98,7 @@ func (a *Agent) logged(prefix string) []Outbound {
 		return []Outbound{}
 	}
 	outboundPrefix := prefix
-	names := a.accounts()
+	names, shown := a.accounts(), a.whoFor()
 	found := map[string]*Outbound{}
 	for _, line := range bytes.Split(out, []byte("\n")) {
 		var entry map[string]json.RawMessage
@@ -112,7 +125,7 @@ func (a *Agent) logged(prefix string) []Outbound {
 		key := account + "|" + f["DST"] + "|" + f["PROTO"] + "|" + f["DPT"]
 		row := found[key]
 		if row == nil {
-			who := whoFor[account]
+			who := shown[account]
 			if who == "" {
 				who = account
 			}

@@ -9,6 +9,7 @@
 	import { _, _n, fill } from '../lib/i18n.svelte';
 	import Group from '../components/Group.svelte';
 	import Row from '../components/Row.svelte';
+	import ShowRow from '../components/ShowRow.svelte';
 	import StatusTile from '../components/StatusTile.svelte';
 	import Switch from '../components/Switch.svelte';
 	import { desk } from '../lib/desk.svelte';
@@ -25,6 +26,8 @@
 	let guest = $state<GuestsStatus | null>(null);
 	let problem = $state('');
 	let copied = $state(false);
+	/** Draws the switch again, as it was, when an admin cancels. */
+	let redrawn = $state(0);
 
 	async function load(): Promise<void> {
 		try {
@@ -37,16 +40,35 @@
 		}
 	}
 
-	async function change(on: boolean): Promise<void> {
+	/** Turning it on lets devices in from anywhere: the password again. */
+	function change(on: boolean): void {
+		if (!on) return void turnOff();
+		desk.confirm({
+			title: _('Turn on remote access?'),
+			text: _('Paired phones and laptops can then use the box away from home.'),
+			button: _('Turn on'),
+			action: async (password) => {
+				try {
+					return await setAway(true, password);
+				} catch (e) {
+					throw new Error(deviceWords(e));
+				}
+			},
+			done: () => void load(),
+			cancelled: () => redrawn++
+		});
+	}
+
+	async function turnOff(): Promise<void> {
 		try {
-			await setAway(on);
+			await setAway(false);
 		} catch (e) {
 			problem = deviceWords(e);
 		}
 		await load();
 	}
 
-	// The router's answers and the addresses change slowly.
+	// The home's addresses change slowly.
 	const tick = setInterval(() => shown && void load(), 30000);
 	onDestroy(() => clearInterval(tick));
 	void load();
@@ -84,17 +106,15 @@
 	{#if s && kase}
 		{#if kase === 'off'}
 			<StatusTile icon="box" title={_('At home only')} words={_('Paired phones and laptops reach the box on the home network only.')} state="info" />
-		{:else if kase === 'open'}
-			<StatusTile icon="shield" title={_('Reached directly from anywhere')} words={_('Your router opened a port. Phones and laptops connect at full speed.')} state="ok" />
 		{:else if kase === 'ipv6'}
 			<StatusTile icon="shield" title={_('Reached directly over IPv6')} words={_('Full speed on networks with IPv6; a few seconds slower elsewhere.')} state="ok" />
 		{:else}
 			<StatusTile icon="shield" title={_('Remote access works')} words={_('Connecting can take a few seconds.')} state="ok" />
 		{/if}
 
-		<Group title={_('Remote access')} icon="connect">
+		<Group>
 			<Row big icon="globe" title={_('Use the box away from home')}>
-				{#snippet ends()}<Switch on={s!.away} changed={(on) => void change(on)} label={_('Use the box away from home')} />{/snippet}
+				{#snippet ends()}{#key redrawn}<Switch on={s!.away} changed={change} label={_('Use the box away from home')} />{/key}{/snippet}
 			</Row>
 			{#if s.away && guest?.web_listening}
 				<Row icon="picture" title={_('Guest links')} sub={guest.web_introducers
@@ -115,21 +135,22 @@
 							? _n(own.certificate_days, 'Valid for {n} more day; renews automatically', 'Valid for {n} more days; renews automatically')
 							: _('Being requested')} />
 					{#if own.caa}
-						<Row icon="shield" title={_('Recommended: limit certificates to this box')}
-							sub={fill(_('Add this CAA record to {domain}:'), { domain: own.domain })} />
-						<div class="message">
-							<p><code>{own.caa}</code></p>
-							<button onclick={() => copy(own!.caa!)}>{_('Copy')}</button>
-						</div>
+						<ShowRow big={false} icon="shield" title={_('Recommended: limit certificates to this box')}>
+							{#snippet text()}
+								<span class="row-sub">{fill(_('Add this CAA record to {domain}:'), { domain: own?.domain ?? '' })}</span>
+								<div class="message">
+									<p><code>{own?.caa}</code></p>
+									<button onclick={() => copy(own!.caa!)}>{_('Copy')}</button>
+								</div>
+							{/snippet}
+						</ShowRow>
 					{/if}
 					{#if guest?.door}
 						<Row icon="picture" title={_('Guest links from outside')} sub={guest.door_reachable && guest.door_only_viewer !== false
 							? fill(_('Open, checked from outside {date}: guests see the album viewer only'), { date: guest.checked_at ? day(iso(guest.checked_at), true) : '' })
 							: guest.door_only_viewer === false
 								? _('More than the album viewer answers from outside. Open Support Center.')
-								: guest.door_mapped
-									? _('Opened; waiting for the certificate and a check')
-									: _('Not opened. Guests connect directly instead.')} />
+								: _('Not reachable from outside. Guests connect directly instead.')} />
 					{/if}
 					{#if own.strangers.length}
 						<Row icon="alert" title={_('Certificates this box did not ask for')}

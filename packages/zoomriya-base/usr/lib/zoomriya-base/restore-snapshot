@@ -5,7 +5,8 @@
 # (zoomriya-restore-cleanup.service); the restored OS runs from the next start.
 # Boot entries for kernels the restored OS doesn't have are removed, so the box
 # can't start a kernel without its modules. Never touches /data, the databases
-# or the app images: they aren't in @.
+# or the app images: they aren't in @. What they need from @ is kept as it is
+# now, unless everything is erased.
 #
 # Each package the restore took back is held at its restored version, so the
 # next night's security fixes don't install the same versions again (design
@@ -72,6 +73,16 @@ mv "$top/@" "$top/$replaced"
 if ! btrfs -q subvolume snapshot "$source" "$top/@"; then
     mv "$top/$replaced" "$top/@"
     echo "Couldn't restore $number; nothing was changed." >&2
+    exit 1
+fi
+# The data, the databases and the app images stay as they are now, so what
+# opens and starts them does too: the box keys, the list of apps, their
+# accounts (zoomriya-agent's carryover.go). Without them the family's data
+# couldn't be read, so then nothing changes at all.
+if [ "$erase" = no ] && ! /usr/lib/zoomriya-agent/zoomriya-agent carry-over "$top/$replaced" "$top/@"; then
+    btrfs -q subvolume delete "$top/@"
+    mv "$top/$replaced" "$top/@"
+    echo "Couldn't keep the apps through restoring $number; nothing was changed." >&2
     exit 1
 fi
 if [ "$reset" = no ]; then

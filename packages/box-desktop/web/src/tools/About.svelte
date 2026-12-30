@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Control Panel › System Info (control.py's cp_about): the box, General Settings'
+	// Control Panel › System info (control.py's cp_about): the box, General Settings'
 	// address to open on a phone, and what the box is made of and runs.
 	import { ask, get, type Answer } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
@@ -9,10 +9,12 @@
 	import Group from '../components/Group.svelte';
 	import Logo from '../components/Logo.svelte';
 	import Row from '../components/Row.svelte';
+	import ShowRow from '../components/ShowRow.svelte';
 	import { openElsewhere } from '../pages/elsewhere';
 
 	let { shown = true }: { shown?: boolean } = $props();
 	let listed = $state<[string, string, string][]>([]);
+	let hardware = $state<[string, string, string][]>([]);
 	let details = $state<[string, string, string][]>([]);
 	let problem = $state('');
 	// Where the box's own information comes from, said here once (the family
@@ -27,11 +29,12 @@
 		const disks = [fill(_('{size} for the box'), { size: size(storage.system?.size_bytes ?? 0) })];
 		if (storage.library?.size_bytes) disks.push(fill(_('{size} library'), { size: size(storage.library.size_bytes) }));
 		listed = [
-			[_('Name'), desk.boxName || _('Unknown'), 'tag'],
 			[_('Model'), status.model ?? '', 'box'],
 			[_('Serial number'), status.serial ?? '', 'barcode'],
-			[_('System'), `${status.os ?? ''} (${status.image_version ?? ''})`, 'layers'],
-			[_('Security fixes'), updatesUntil(status), 'updates'],
+			[_('System'), status.os ?? '', 'layers'],
+			[_('Security fixes'), updatesUntil(status), 'updates']
+		];
+		hardware = [
 			[_('Processor'), info.processor ?? '', 'cpu'],
 			[_('Memory'), total ? fill(_('{used} of {total} in use'), { used: size(used), total: size(total) }) : _('Unknown'), 'memory'],
 			[_('Disk'), disks.join(' + '), 'disk'],
@@ -48,6 +51,12 @@
 	void load().catch((e) => (problem = e.message));
 </script>
 
+{#snippet facts(of: [string, string, string][])}
+	{#each of.filter(([, said]) => said) as [caption, said, icon] (caption)}
+		<Row {icon} iconPx={26} title={caption}>{#snippet ends()}<span class="row-value">{said}</span>{/snippet}</Row>
+	{/each}
+{/snippet}
+
 <div class="settings">
 	<div style:display="flex" style:flex-direction="column" style:align-items="center" style:gap="8px">
 		<Logo mark height={52} />
@@ -63,15 +72,18 @@
 			{#each listed.filter(([, said]) => said) as [caption, said, icon] (caption)}
 				<Row big {icon} title={caption}>{#snippet ends()}<span class="row-value">{said}</span>{/snippet}</Row>
 			{/each}
-		</Group>
-		<Group title={_('Details')} icon="info">
-			{#each details as [caption, said, icon] (caption)}
-				<Row big {icon} title={caption}>{#snippet ends()}<span class="row-value">{said}</span>{/snippet}</Row>
-			{/each}
-		</Group>
-		<Group title={_('Data sources')} icon="info">
-			{#if credit}<Row big icon="weather-partly" title={_('Weather')} sub={credit} />{/if}
-			<Row big icon="pin" title={_('Town names')} sub={_('Place names from GeoNames (CC BY 4.0), shortened.')} />
+			<ShowRow icon="cpu" title={_('Hardware')}>
+				{#snippet listed()}{@render facts(hardware)}{/snippet}
+			</ShowRow>
+			<ShowRow icon="info" title={_('Details')}>
+				{#snippet listed()}{@render facts(details)}{/snippet}
+			</ShowRow>
+			<ShowRow icon="globe" title={_('Data sources')}>
+				{#snippet listed()}
+					{#if credit}<Row icon="weather-partly" iconPx={26} title={_('Weather')} sub={credit} />{/if}
+					<Row icon="pin" iconPx={26} title={_('Town names')} sub={_('Place names from GeoNames (CC BY 4.0), shortened.')} />
+				{/snippet}
+			</ShowRow>
 		</Group>
 	{/if}
 	{#if problem}<p class="error">{problem}</p>{/if}

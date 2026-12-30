@@ -4,7 +4,7 @@
 	// its edges and corners; its
 	// sections down the side, each drawn the first time it's shown and kept;
 	// or an app's pages, from the box's own address.
-	import { desk, DOCK_ROOM, SECTION_ICONS, sections, TOP_BAR, type Win } from '../lib/desk.svelte';
+	import { desk, DOCK_ROOM, grouped, SECTION_ICONS, sections, TOP_BAR, type Win } from '../lib/desk.svelte';
 	import { _, fill } from '../lib/i18n.svelte';
 	import { EDGES, type Box, type Edge } from '../lib/resize';
 	import AppTile from '../components/AppTile.svelte';
@@ -112,12 +112,17 @@
 		{:else}
 			{#if listed.length > 1}
 				<nav class="window-sidebar" aria-label={desk.title(win.kind)}>
-					{#each listed as [id, title] (id)}
-						<button class={{ chosen: win.section === id }} aria-current={win.section === id ? 'page' : undefined}
-							onclick={() => desk.showSection(win.kind, id)}>
-							{#if SECTION_ICONS[win.kind]?.[id]}<Badge name={SECTION_ICONS[win.kind][id]} px={22} />{/if}
-							<span class="name"><span>{_(title)}</span><span class="bold" aria-hidden="true">{_(title)}</span></span>
-						</button>
+					{#each grouped(win.kind, desk.hasSound) as group (group.title)}
+						<section aria-label={group.title ? _(group.title) : undefined}>
+							{#if group.title}<h2>{_(group.title)}</h2>{/if}
+							{#each group.items as [id, title] (id)}
+								<button class={{ chosen: win.section === id }} aria-current={win.section === id ? 'page' : undefined}
+									onclick={() => desk.showSection(win.kind, id)}>
+									{#if SECTION_ICONS[win.kind]?.[id]}<Badge name={SECTION_ICONS[win.kind][id]} px={22} />{/if}
+									<span class="name"><span>{_(title)}</span><span class="bold" aria-hidden="true">{_(title)}</span></span>
+								</button>
+							{/each}
+						</section>
 					{/each}
 				</nav>
 			{/if}

@@ -124,10 +124,7 @@ func (a *Agent) certificate(n Notifier) error {
 		n.Notify("secure", "info", "Secure connections at home work again.")
 	}
 	data, _ := json.Marshal(now)
-	if err := os.MkdirAll(filepath.Dir(a.path(tlsState)), 0o700); err != nil {
-		return err
-	}
-	if err := os.WriteFile(a.path(tlsState), data, 0o600); err != nil {
+	if err := writeFileAtomic(a.path(tlsState), data, 0o600); err != nil {
 		return err
 	}
 	if failed {
@@ -157,10 +154,13 @@ func (a *Agent) ownCertificate() *tlsProblem {
 	}
 
 	ca, caKey, err := a.loadCA()
-	if err != nil {
+	if errors.Is(err, errNoCA) {
 		if ca, caKey, err = a.makeCA(name, gid); err != nil {
 			return fail("make its certificate authority", err)
 		}
+	}
+	if err != nil {
+		return fail("read its certificate authority", err)
 	}
 	if a.ownCurrent(ca, name, ips) {
 		return nil
@@ -208,31 +208,54 @@ func (a *Agent) tlsGID() (int, error) {
 	return strconv.Atoi(g.Gid)
 }
 
+// errNoCA: there is no authority the box can use, so it makes one. Every
+// phone, laptop and browser then has to trust the box again, so nothing less
+// is a reason: a file that can't be read just now is another error.
+var errNoCA = errors.New("no certificate authority")
+
 func (a *Agent) loadCA() (*x509.Certificate, *ecdsa.PrivateKey, error) {
-	certPEM, err := os.ReadFile(a.path(tlsCACert))
-	if err != nil {
-		return nil, nil, err
+	var files [2][]byte
+	for i, name := range []string{tlsCACert, tlsCAKey} {
+		data, err := os.ReadFile(a.path(name))
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil, errNoCA
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		files[i] = data
 	}
-	keyPEM, err := os.ReadFile(a.path(tlsCAKey))
+	cert, err := firstCertificate(files[0])
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("%w: %v", errNoCA, err)
 	}
-	cert, err := firstCertificate(certPEM)
-	if err != nil {
-		return nil, nil, err
-	}
-	block, _ := pem.Decode(keyPEM)
+	block, _ := pem.Decode(files[1])
 	if block == nil {
-		return nil, nil, errors.New("no key")
+		return nil, nil, fmt.Errorf("%w: no key", errNoCA)
 	}
 	key, err := x509.ParseECPrivateKey(block.Bytes)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("%w: %v", errNoCA, err)
 	}
-	if !key.PublicKey.Equal(cert.PublicKey) || a.Now().After(cert.NotAfter) {
-		return nil, nil, errors.New("the authority doesn't match its key, or ran out")
+	if !key.PublicKey.Equal(cert.PublicKey) {
+		return nil, nil, fmt.Errorf("%w: it doesn't match its key", errNoCA)
+	}
+	// Run out, or made while the clock was ahead. A box that lost its clock
+	// must not take its authority for one of those.
+	if now := a.now(); (now.Before(cert.NotBefore) || now.After(cert.NotAfter)) && a.clockIsRight() {
+		return nil, nil, fmt.Errorf("%w: it isn't valid today", errNoCA)
 	}
 	return cert, key, nil
+}
+
+// clockIsRight: the clock is set from the internet, or an admin set it.
+func (a *Agent) clockIsRight() bool {
+	out, err := a.Run("timedatectl", "show", "--property=NTP", "--property=NTPSynchronized")
+	if err != nil {
+		return false
+	}
+	lines := strings.Fields(string(out))
+	return slices.Contains(lines, "NTPSynchronized=yes") || slices.Contains(lines, "NTP=no")
 }
 
 func (a *Agent) makeCA(name string, gid int) (*x509.Certificate, *ecdsa.PrivateKey, error) {
@@ -276,14 +299,15 @@ func (a *Agent) makeCA(name string, gid int) (*x509.Certificate, *ecdsa.PrivateK
 }
 
 // ownCurrent: the box's certificate is from this authority, for exactly this
-// name and these addresses, with more than a month left.
+// name and these addresses, valid already and with more than a month left (one
+// made while the clock was ahead isn't valid yet, for years perhaps).
 func (a *Agent) ownCurrent(ca *x509.Certificate, name string, ips []net.IP) bool {
 	data, err := os.ReadFile(a.path(tlsOwn))
 	if err != nil {
 		return false
 	}
 	cert, err := firstCertificate(data)
-	if err != nil || cert.CheckSignatureFrom(ca) != nil || cert.NotAfter.Sub(a.Now()) < ownRenew {
+	if err != nil || cert.CheckSignatureFrom(ca) != nil || a.now().Before(cert.NotBefore) || cert.NotAfter.Sub(a.Now()) < ownRenew {
 		return false
 	}
 	if !slices.Equal(cert.DNSNames, []string{name}) || len(cert.IPAddresses) != len(ips) {

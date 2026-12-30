@@ -152,7 +152,7 @@ func TestMyDevices(t *testing.T) {
 func TestAnEasyPasswordIsSaidByItsCode(t *testing.T) {
 	b, _ := boxWithID(t)
 	b.signIn()
-	fields := map[string]any{"fields": map[string]any{"password": "password1", "temporary": false}}
+	fields := map[string]any{"fields": map[string]any{"password": "password1", "temporary": false}, "password": "right"}
 	if _, a := b.do("PATCH", "/api/people/7", fields); a["code"] != "password_too_common" {
 		t.Errorf("%v", a)
 	}

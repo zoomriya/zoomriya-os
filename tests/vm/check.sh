@@ -600,6 +600,12 @@ avahi-browse -rpt _zoomriya._tcp 2>/dev/null | grep -q "^=;.*;_zoomriya\._tcp;lo
 # and a change to the OS after it, which the restore must undo.
 snapper -c root create -p --description "test restore point" > "$state/restore-point"
 uname -r > "$state/old-kernel"
+# What the apps need stays through a restore (design §4): a key and an app's
+# account, made after the point.
+install -d -m 0755 /etc/zoomriya
+echo "a key" > /etc/zoomriya/vmtest.key
+useradd --system --shell /usr/sbin/nologin zoomriya-vmtest
+id -u zoomriya-vmtest > "$state/app-account"
 touch /etc/zoomriya-test-after-restore-point
 
 # A kernel update, through apt as unattended-upgrades does it: dpkg, the
@@ -734,6 +740,8 @@ third_boot() {
 journalctl -q -b -1 -o cat SYSLOG_IDENTIFIER=zoomriya-agent ZOOMRIYA_OP=maintenance | grep -q 'restarting for restore point' \
     && pass "the maintenance hour restarted for the restore" || fail "the maintenance hour restarted for the restore" "$(journalctl -q -b -1 -o cat SYSLOG_IDENTIFIER=zoomriya-agent | tail -3)"
 [ ! -e /etc/zoomriya-test-after-restore-point ] && pass "OS restored" || fail "OS restored" "the change after the restore point is still there"
+check "an app's key stays through a restore" "a key" "$(cat /etc/zoomriya/vmtest.key 2>&1)"
+check "an app's account stays through a restore" "$(cat "$state/app-account")" "$(id -u zoomriya-vmtest 2>&1)"
 [ -e "$testdir/kept" ] && pass "/data untouched by restore" || fail "/data untouched by restore" "$testdir/kept is gone"
 check "/ is Btrfs subvolume @ after restore" "btrfs /@" "$(findmnt -no FSTYPE,FSROOT / | tr -s ' ')"
 btrfs subvolume list / | grep -q '@\.replaced-' && fail "replaced OS removed" "$(btrfs subvolume list / | grep '@\.replaced-')" || pass "replaced OS removed"

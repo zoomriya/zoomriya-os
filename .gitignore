@@ -1,3 +1,6 @@
 /build/
 /mkosi/*/mkosi.local.conf
 __pycache__/
+# Built by hand with `go build`.
+/packages/*/src/zoomriya-*
+!/packages/*/src/zoomriya-*/

@@ -5,10 +5,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // A pretend connectd on a Unix socket: answers every request with what it saw.
@@ -47,7 +49,7 @@ func TestConnectPassesOnToConnectd(t *testing.T) {
 	if w.Code != 200 || a["path"] != "/v1/status" {
 		t.Fatalf("status: %d %v", w.Code, a)
 	}
-	w, _ = b.do("POST", "/api/connect/v1/pairing", map[string]any{"name": "Anna's laptop", "laptop": true})
+	w, _ = b.do("POST", "/api/connect/v1/pairing", map[string]any{"name": "Anna's laptop", "laptop": true, "password": "right"})
 	if w.Code != 200 || !strings.Contains((*seen)[len(*seen)-1], `"laptop":true`) {
 		t.Fatalf("pairing: %d %v", w.Code, *seen)
 	}
@@ -103,6 +105,53 @@ func TestRemovingADeviceAsksThePassword(t *testing.T) {
 	if last := (*seen)[len(*seen)-1]; strings.Contains(last, "right") {
 		t.Fatalf("the password went on to connectd: %s", last)
 	}
+}
+
+func TestLettingDevicesInAsksThePassword(t *testing.T) {
+	b := newBox(t)
+	socket := filepath.Join(t.TempDir(), "c.sock")
+	b.srv.Cfg.Connect = socket
+	seen := fakeConnect(t, socket)
+	b.signIn()
+	for path, method := range map[string]string{"/api/connect/v1/pairing": "POST", "/api/connect/v1/away": "PUT"} {
+		if _, a := b.do(method, path, map[string]any{"on": true, "name": "x"}); a["code"] != "password_needed" {
+			t.Errorf("%s: %v", path, a)
+		}
+	}
+	if len(*seen) != 0 {
+		t.Fatalf("connectd was asked: %v", *seen)
+	}
+	if w, _ := b.do("PUT", "/api/connect/v1/away", map[string]any{"on": false}); w.Code != 200 {
+		t.Errorf("turning it off: %d", w.Code)
+	}
+	if w, _ := b.do("PUT", "/api/connect/v1/away", map[string]any{"on": true, "password": "right"}); w.Code != 200 {
+		t.Errorf("turning it on: %d", w.Code)
+	}
+}
+
+func TestAskingConnectdLeavesNothingOpen(t *testing.T) {
+	b := newBox(t)
+	socket := filepath.Join(t.TempDir(), "c.sock")
+	b.srv.Cfg.Connect = socket
+	fakeConnect(t, socket)
+	b.signIn()
+	open := func() int {
+		files, _ := os.ReadDir("/proc/self/fd")
+		return len(files)
+	}
+	before := open()
+	for range 100 {
+		if w, _ := b.do("GET", "/api/connect/v1/status", nil); w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+	}
+	for range 50 {
+		if open() < before+10 {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Errorf("%d files open more after 100 requests", open()-before)
 }
 
 func TestConnectNotRunning(t *testing.T) {

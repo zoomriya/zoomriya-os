@@ -29,6 +29,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -251,13 +252,15 @@ func modelFileOn(dir string, f modelFile) string {
 // can, checks its size and SHA-256, then puts it in place.
 func (a *Agent) keepModelFile(f modelFile, from func(offset int64) (io.ReadCloser, error)) error {
 	final := a.path(filepath.Join(modelDir, f.Name))
-	if info, err := os.Stat(final); err == nil && info.Size() == f.Size {
+	if info, err := os.Lstat(final); err == nil && info.Mode().IsRegular() && info.Size() == f.Size {
 		return nil
 	}
 	part := final + ".part"
 	hash := sha256.New()
 	var offset int64
-	if existing, err := os.Open(part); err == nil {
+	// The folder belongs to zoomriya-model-fetch, and a copy from a stick runs
+	// as root: a link there is never followed.
+	if existing, err := os.OpenFile(part, os.O_RDONLY|syscall.O_NOFOLLOW, 0); err == nil {
 		offset, _ = io.Copy(hash, existing)
 		existing.Close()
 	}
@@ -272,7 +275,7 @@ func (a *Agent) keepModelFile(f modelFile, from func(offset int64) (io.ReadClose
 			return err
 		}
 		defer body.Close()
-		out, err := os.OpenFile(part, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o644)
+		out, err := os.OpenFile(part, os.O_WRONLY|os.O_CREATE|os.O_APPEND|syscall.O_NOFOLLOW, 0o644)
 		if err != nil {
 			return err
 		}
@@ -284,7 +287,7 @@ func (a *Agent) keepModelFile(f modelFile, from func(offset int64) (io.ReadClose
 			return err
 		}
 	}
-	if info, err := os.Stat(part); err != nil || info.Size() != f.Size {
+	if info, err := os.Lstat(part); err != nil || !info.Mode().IsRegular() || info.Size() != f.Size {
 		return fmt.Errorf("%s stopped before the end", f.Name)
 	}
 	if hex.EncodeToString(hash.Sum(nil)) != f.SHA256 {
@@ -298,7 +301,7 @@ func (a *Agent) modelJob(v string, keep func(f modelFile) error) error {
 	os.Remove(a.path(filepath.Join(modelDir, ".failed")))
 	for _, f := range modelFiles[v] {
 		if err := keep(f); err != nil {
-			os.WriteFile(a.path(filepath.Join(modelDir, ".failed")), []byte(err.Error()+"\n"), 0o644)
+			_ = writeFileAtomic(a.path(filepath.Join(modelDir, ".failed")), []byte(err.Error()+"\n"), 0o644)
 			return err
 		}
 	}

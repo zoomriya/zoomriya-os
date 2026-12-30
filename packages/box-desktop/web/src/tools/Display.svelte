@@ -140,7 +140,7 @@
 	</Group>
 
 	{#if loaded && !outputs.length}
-		<Group title={_('Display')} icon="monitor">
+		<Group>
 			<Row title={_('No screen to set here')} sub={_('For a screen plugged into the box.')} />
 		</Group>
 	{/if}

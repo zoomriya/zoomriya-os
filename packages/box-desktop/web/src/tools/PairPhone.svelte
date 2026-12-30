@@ -5,11 +5,14 @@
 	import { onDestroy } from 'svelte';
 	import { _, _n, fill } from '../lib/i18n.svelte';
 	import QR from '../components/QR.svelte';
+	import Password from '../components/Password.svelte';
 	import Sheet from '../components/Sheet.svelte';
 	import { deviceWords, devices, pairing, stopPairing } from './devices';
 
 	let { done, close }: { done: () => void; close: () => void } = $props();
 	let name = $state('');
+	let password = $state('');
+	let busy = $state(false);
 	let url = $state('');
 	let left = $state(0);
 	let problem = $state('');
@@ -18,16 +21,21 @@
 	let tick: ReturnType<typeof setInterval> | undefined;
 
 	async function show(): Promise<void> {
+		if (busy) return;
+		busy = true;
 		problem = '';
 		try {
 			known = new Set((await devices()).map((d) => d.id));
-			const p = await pairing(name.trim());
+			const p = await pairing(name.trim(), password);
 			url = p.url;
 			left = p.expires_in;
 			clearInterval(tick);
 			tick = setInterval(watch, 2000);
 		} catch (e) {
 			problem = deviceWords(e);
+		} finally {
+			password = '';
+			busy = false;
 		}
 	}
 
@@ -74,8 +82,9 @@
 		<p class="lead">{_('Pair each phone once, here at home.')}</p>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input type="text" bind:value={name} placeholder={_("Phone's name, like Anna's phone")} aria-label={_("Phone's name, like Anna's phone")} autofocus />
+		<Password bind:value={password} placeholder={_('Your password')} enter={show} />
 		{#if problem}<p class="error" role="alert">{problem}</p>{/if}
-		<div class="row-end"><button class="primary" onclick={show}>{_('Show the code')}</button></div>
+		<div class="row-end"><button class="primary" onclick={show} disabled={busy}>{_('Show the code')}</button></div>
 	{/if}
 </Sheet>
 

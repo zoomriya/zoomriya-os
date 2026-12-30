@@ -1,5 +1,5 @@
 // os-update (design §6.8): ZOOMRIYA OS's own updates from apt.zoomriya.com,
-// only when an admin asks. Control Panel › OS Update asks for the state, a
+// only when an admin asks. Control Panel › OS update asks for the state, a
 // check, or the install of the update the check found; the check and the
 // install run as their own units (`zoomriya-agent os-update check|install`),
 // since the agent itself has no internet sockets and is replaced by the
@@ -252,14 +252,14 @@ func (a *Agent) installOSUpdate() error {
 		if err == nil {
 			err = fmt.Errorf("%s %s isn't installed", osPackage, release.Package)
 		}
-		a.notify("update", "error", "The update to ZOOMRIYA OS "+release.Version+" didn't install. Open OS Update.")
+		a.notify("update", "error", "The update to ZOOMRIYA OS "+release.Version+" didn't install. Open OS update.")
 		return err
 	}
 	s.Installed, s.Available, s.Problem = a.now().UTC().Format(time.RFC3339), nil, ""
 	if failed := a.stoppedServices(); len(failed) > 0 {
 		s.Problem = "unhealthy"
 		err = errors.Join(err, fmt.Errorf("not running after the update: %s", strings.Join(failed, ", ")))
-		a.notify("update", "error", "ZOOMRIYA OS was updated to "+release.Version+", but something isn't running. Open OS Update.")
+		a.notify("update", "error", "ZOOMRIYA OS was updated to "+release.Version+", but something isn't running. Open OS update.")
 	} else {
 		a.notify("update", "info", "ZOOMRIYA OS was updated to "+release.Version+".")
 	}

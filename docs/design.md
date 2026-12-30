@@ -212,7 +212,7 @@ sign in:
 
 | | What it does | What it keeps |
 | --- | --- | --- |
-| **Reset the system** | Restores `@` from the factory snapshot, then installs the latest security fixes; turns advanced access off and removes its keys ([§7.1](#71-advanced-access)) | Every app, account and photo |
+| **Reset the system** | Restores `@` from the factory snapshot, then installs the latest security fixes; turns advanced access off and removes its keys ([§7.1](#71-advanced-access)) | Every app, account and photo, with the apps' keys, settings and accounts ([below](#what-stays-through-a-reset)) |
 | **Erase everything** | Also deletes the app images, the databases and `/data`, and wipes the library drives | Nothing. Asks twice, then needs the setup code from the sticker |
 
 Both start from the factory restore point that the first start keeps. Erase
@@ -224,6 +224,25 @@ code stays on the EFI partition, so the box can be set up again.
 The remote access box key (connectd's) lives in `/data`, never on `@` and
 never in backups. Restore points and Reset the system keep it, so paired phones keep
 working; Erase everything removes it, and phones pair again.
+
+#### What stays through a reset
+
+A restore point and Reset the system put another `@` in place, while `/data`,
+the databases and the app images stay as they are now. What opens and starts
+those is on `@`, so `restore-snapshot` carries it over
+(`zoomriya-agent carry-over`) before the new `@` is used. If that fails,
+nothing changes. Erase everything carries nothing over.
+
+| Kept as it is now | Where |
+| --- | --- |
+| The apps' keys and settings | `/etc/zoomriya/*.key`, `*.env` |
+| The list of apps, their units, pages and routes | `/var/lib/zoomriya-agent/apps.json` and `apps/`, `/etc/systemd/system` |
+| The apps' accounts and groups, with the same numbers | `/etc/passwd`, `group`, `shadow`, `gshadow` |
+| The backup's drive and key | `/etc/zoomriya` |
+| The box's certificate authority | `/etc/zoomriya/tls` |
+| What may reach the internet | `/etc/zoomriya/internet.json` |
+
+When the list of apps itself is damaged, the restore point's own list is used.
 
 A factory-reset button would be simplest, but an off-the-shelf mini PC has
 none spare. How to reach the reset without signing in is OS-6.
@@ -436,7 +455,8 @@ sticker or the code written down, is the proof, as it is for Erase everything.
   start, which removes the old `@`. A restore point of the OS as it was is
   taken first, so a restore can be undone too. Boot entries for kernels the
   restored OS doesn't have are removed, so the box never starts a kernel
-  without its modules.
+  without its modules. The apps, their keys and their accounts stay as they
+  are now ([§4](#what-stays-through-a-reset)).
 - **A restore holds the bad update back.** Restoring to a point before an
   update would otherwise only last until the next run, which installs the
   same fix again. So the agent compares the packages in the restored point
@@ -445,7 +465,7 @@ sticker or the code written down, is the proof, as it is for Erase everything.
   Debian's security archive has a newer version than the one that was taken
   back, so a corrected fix still installs by itself (`zoomriya-agent
   release-holds`, just before the security fixes install). Box Desktop shows
-  the held packages on Restore & Reset ("Updates on Hold") with Update now
+  the held packages on OS update ("Updates on hold") with Update now
   for each: it lifts the hold and installs the security fixes at once (Check
   now's job). The admin action is in the audit log. Holds
   are kept on `@`, so restoring further back or Reset the system clears them;
@@ -457,7 +477,7 @@ sticker or the code written down, is the proof, as it is for Erase everything.
   that use an updated library; the app units are excluded, since their images
   don't use the host's libraries.
 - **Check now, never off.** An admin can start the same job at once with
-  Check now on Control Panel › OS Update, for news of a serious hole or a box
+  Check now on Control Panel › OS update, for news of a serious hole or a box
   that was off overnight (`security-check-now`, `zoomriya-security-now.service`:
   the package lists from Debian's sources, the holds let go, then
   unattended-upgrades with the same settings and restore points). There's no
@@ -489,8 +509,10 @@ Whether updates can also be scheduled is still an open decision (OS-12):
    `zoomriya-base` and every digest. Nothing unsigned is imported.
 2. **Check it fits:** the manifest's minimum ZOOMRIYA OS version, free space,
    and that the library drives are healthy.
-3. **Back up the databases the release migrates** (`pg_dump` per app database
-   into `@postgres`), because migrations can't always be undone.
+3. **Back up the databases the release migrates**, once the old release has
+   stopped (`pg_dump` per app database, in
+   `/var/lib/zoomriya-agent/update-dumps`, root and postgres only), because
+   migrations can't always be undone. If that fails, nothing is updated.
 4. **Import** the image (`machinectl import-tar`), next to the running one.
 5. **Migrate:** `zoomriya-<app>-migrate@<new>`.
 6. **Start the new release**, check its health (`/app/status`), then stop the
@@ -586,7 +608,7 @@ until about mid 2030. Nothing moves by itself, because the sources name Debian
 `os-release.in`) is the last day of security updates for this version:
 `2030-06-30` for ZOOMRIYA OS 1, Debian 13's LTS. The agent's `status`
 returns it, and Box Desktop shows "Security updates: Until June 30, 2030" in
-System Info and Support Center, saying the box moves to the next version
+System info and Support Center, saying the box moves to the next version
 before then. A box itself keeps getting updates through those moves
 ([§7.3](#73-who-gets-what)).
 
@@ -719,10 +741,11 @@ for Box Desktop to show:
    isn't on the box already; room in `/var/lib/machines`.
 3. Import the image as `zoomriya-<id>-<version>`, read-only; keep the units
    in `/var/lib/zoomriya-agent/apps/<id>/<version>/`.
-4. Stop the release running now, if any; put the units in place, migrate,
+4. Stop the release running now, if any; dump its databases when the new one
+   migrates; fill the firewall; put the units in place, migrate,
    start, and check they still run a few seconds later; enable them.
-5. **If it doesn't run:** stop it, start the release before again, remove the
-   new image. "Notes 1.3.0 didn't start, so the box went back to 1.2.0."
+5. **If it doesn't run:** stop it, put the databases back, start the release
+   before again, remove the new image. "Notes 1.3.0 didn't start, so the box went back to 1.2.0."
 6. Keep the new release and the one before; remove older ones.
 
 **One check** (decided 2026-12-15, changed 2026-12-30). The box installs a
@@ -812,7 +835,7 @@ was restored.
 an admin turns `zoomriya-backup.timer` on):
 
 1. The drive, found by its filesystem's UUID, is mounted
-   `nosuid,nodev,noexec` only while the backup runs.
+   `nosuid,nodev,noexec,nosymfollow` only while the backup runs.
 2. Each part in turn, ZOOMRIYA ID first, then each app an admin didn't leave
    out. A listed file is copied only when it changed; the copy before goes to
    Older versions, and a file gone from the box goes to Deleted. Each copy is
@@ -821,9 +844,12 @@ an admin turns `zoomriya-backup.timer` on):
 3. Databases are dumped (`pg_dump -Fc`) as `zoomriya-backup`, a role that
    reads every database and isn't a superuser, with row security on and
    `zoomriya.backup=on`: Family Chat's private chats are never in a backup.
-4. A part that fails is named, in the bell and in Backups; the others are
+4. The files are read from a read-only snapshot of `/data`, made for each
+   part, so an app can go on writing. A listed file deleted meanwhile is left
+   out. One whose drive isn't there fails the part, so its copies stay.
+5. A part that fails is named, in the bell and in Backups; the others are
    still backed up, and its earlier copies stay.
-5. Kept: every backup of the last 14 days and the first of each month for a
+6. Kept: every backup of the last 14 days and the first of each month for a
    year; Older versions and Deleted 30 days.
 
 **The backup key** is made when the drive is chosen: 15 random bytes, shown as
@@ -841,11 +867,13 @@ backup back. Choose the drive and a backup, type the backup key; Box Desktop
 shows each part: ready, not installed (App Center first) or from a newer
 version (update first). With the password again it runs as
 `zoomriya-restore`, ZOOMRIYA ID first: stop the part, open its archive, put
-its folder and its listed files back (each found by its SHA-256 in the copy,
-Older versions or Deleted), recreate its databases from the dumps (the extensions a database uses are made
-first, by PostgreSQL's own account, as an app's account may not), and start
-it (migrating, as an install does). A part's new folder is put together
-beside the old one and swapped in only once it all read back right.
+its folder and its listed files together (each found by its SHA-256 in the
+copy, Older versions or Deleted), load its databases from the dumps (the
+extensions a database uses are made first, by PostgreSQL's own account, as an
+app's account may not), and start it (migrating, as an install does). The new
+folder, databases and box key are put together beside the old ones and
+swapped in only once all of it read back right. If the part then doesn't
+start, the old ones are swapped back.
 
 **The accounts come back as they were:** every password, sign-in codes by email, the family's email account and
 signed-in device; the admin made at the first setup goes. An admin who
@@ -951,6 +979,8 @@ arbitrary commands:
 - It runs the long jobs (updates, upgrades, resets) as separate units, such as
   `zoomriya-agent-update@<release>.service`, so they finish even when Box
   Desktop or the gateway restarts during them.
+- Requests that only read are answered beside each other; changes run one at
+  a time. A USB stick or backup drive is open for one request at a time.
 - Every request goes into the admin's audit log, with who asked.
 - Updates, restarts and advanced access are shown in Box Desktop's background
   jobs and Log Center while they run and after.
@@ -1304,7 +1334,11 @@ app account.
 - **Shown:** each declared connection, allowed or blocked and why, beside the
   OS's own servers, what went out in the last week, and what was blocked.
 - `zoomriya-internet-apply.service` fills the chain at each start and each
-  firewall reload, as `zoomriya-ssh-apply` does for SSH.
+  firewall reload, as `zoomriya-ssh-apply` does for SSH; the agent fills it
+  again before an app's release starts and after an app is removed. It is
+  filled in one step, so it is never empty in between.
+- If the kept choice can't be read, nothing leaves the box until an admin
+  chooses again.
 
 ### 8.3 Sockets, not ports
 
@@ -1370,7 +1404,7 @@ installer's stick carries a copy of the same file for its summary; the tests
 and the VM check compare against it. Dropping "Alpha" at the first release is
 a change to that one file. A test fails if any screen's code writes a version
 itself. The packages' own versions start at 13.0.0, since dpkg would take
-1.0.0 as older; OS Update shows them as ours (13.0.1 is 1.0.1).
+1.0.0 as older; OS update shows them as ours (13.0.1 is 1.0.1).
 
 **`/usr/lib/os-release`**, replaced with `dpkg-divert` in `zoomriya-base` so
 Debian's `base-files` updates don't put Debian's back:
@@ -1396,7 +1430,7 @@ SUPPORT_URL="https://zoomriya.com/support"
 
 | Where | What |
 | --- | --- |
-| Box Desktop, Control Panel › System Info | System OS: "ZOOMRIYA OS 1 Alpha" (`PRETTY_NAME`), and under Details: "System release 13.2", `zoomriya-base`, the factory image, the serial |
+| Box Desktop, Control Panel › System info | System OS: "ZOOMRIYA OS 1 Alpha" (`PRETTY_NAME`), and under Details: "System release 13.2", `zoomriya-base`, the factory image, the serial |
 | Boot menu | `PRETTY_NAME` |
 | The router's device list | The DHCP host name, `zoomriya-<4 characters>` |
 | `/etc/issue`, `/etc/issue.net` | A warning banner, with the name |

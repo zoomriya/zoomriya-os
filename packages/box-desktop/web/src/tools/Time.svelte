@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Control Panel › Date and time (control.py's cp_time): the box's clock
+	// Control Panel › Date & time (control.py's cp_time): the box's clock
 	// (not this computer's), its time zone, and whether it is set from the
 	// internet or by hand.
 	import { onDestroy } from 'svelte';
@@ -68,7 +68,7 @@
 </script>
 
 <div class="settings">
-	<Group title={_('Date and time')} icon="clock">
+	<Group>
 		<Row big icon="clock" title={_('Current time')}>
 			{#snippet ends()}<span class="row-value" style:white-space="nowrap">{day(now, true)}</span>{/snippet}
 		</Row>

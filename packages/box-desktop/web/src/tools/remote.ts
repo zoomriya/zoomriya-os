@@ -10,12 +10,8 @@ import type { DevicesStatus } from './devices';
 export interface Reach {
 	/** The home's address as the internet sees it, if known. */
 	outside_ipv4: string | null;
-	/** The port the router opened for the box, if it did. */
-	port_mapped: string | null;
 	/** The box's own lasting IPv6 addresses. */
 	ipv6: string[];
-	/** Two routers in a row, or an address shared with other homes. */
-	double_nat: boolean | null;
 	/** The addresses paired devices find. */
 	published: string[];
 }
@@ -30,17 +26,14 @@ export interface RemoteStatus extends DevicesStatus {
 }
 
 /** The home's case, best first. */
-export type Case = 'off' | 'open' | 'ipv6' | 'double' | 'shared';
+export type Case = 'off' | 'ipv6' | 'ipv4';
 
 export function homeCase(s: RemoteStatus): Case {
 	if (!s.away) return 'off';
-	if (s.reach.port_mapped && !s.reach.double_nat) return 'open';
-	if (s.reach.ipv6.length) return 'ipv6';
-	if (s.reach.double_nat) return 'double';
-	return 'shared';
+	return s.reach.ipv6.length ? 'ipv6' : 'ipv4';
 }
 
-export const setAway = (on: boolean) => put('/api/connect/v1/away', { on });
+export const setAway = (on: boolean, password?: string) => put('/api/connect/v1/away', { on, password });
 
 /** The family's own name, as connectd reports it (never the key). */
 export interface NamesStatus {
@@ -68,7 +61,6 @@ export interface NamesSettings {
  * direct connection from their browser. */
 export interface GuestsStatus {
 	door: string | null;
-	door_mapped: boolean;
 	door_reachable: boolean | null;
 	door_only_viewer: boolean | null;
 	checked_at: number | null;

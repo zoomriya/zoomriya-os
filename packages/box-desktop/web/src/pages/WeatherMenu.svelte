@@ -53,7 +53,7 @@
 				</div>
 				{#if status === 'none'}
 					<button class="link widget-small" onclick={() => { open = false; desk.openTool('language'); }}>
-						{_('Choose your town in Control Panel › Language & Region to see the weather.')}
+						{_('Choose your town in Control Panel › Language & region to see the weather.')}
 					</button>
 				{:else if status === 'waiting'}
 					<span class="widget-small">{w.problem ? _("The weather service isn't answering yet.") : _('Getting the weather…')}</span>

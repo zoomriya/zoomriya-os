@@ -28,12 +28,12 @@ var boxPages = []boxPage{
 	{"control", "network", "Control Panel > Network"}, {"control", "devices", "Control Panel > Devices"},
 	{"control", "remote", "Control Panel > Remote access"}, {"control", "display", "Control Panel > Display"},
 	{"control", "appearance", "Control Panel > Appearance"}, {"control", "sound", "Control Panel > Sound"},
-	{"control", "keyboard", "Control Panel > Keyboard & Mouse"}, {"control", "language", "Control Panel > Language & Region"},
-	{"control", "time", "Control Panel > Date and time"}, {"control", "people", "Control Panel > People"},
+	{"control", "keyboard", "Control Panel > Keyboard & mouse"}, {"control", "language", "Control Panel > Language & region"},
+	{"control", "time", "Control Panel > Date & time"}, {"control", "people", "Control Panel > People"},
 	{"control", "notifications", "Control Panel > Notifications"}, {"control", "security", "Control Panel > Security"},
 	{"control", "codes", "Control Panel > Sign-in codes"}, {"control", "access", "Control Panel > Advanced access"},
-	{"control", "update", "Control Panel > OS Update"}, {"control", "restarts", "Control Panel > Restarts"}, {"control", "restore", "Control Panel > Restore & Reset"},
-	{"control", "about", "Control Panel > System Info"},
+	{"control", "update", "Control Panel > OS update"}, {"control", "restarts", "Control Panel > Restarts"}, {"control", "restore", "Control Panel > Restore & reset"},
+	{"control", "about", "Control Panel > System info"},
 	{"storage", "overview", "Storage Manager > Overview"}, {"storage", "drives", "Storage Manager > Drives"},
 	{"storage", "space", "Storage Manager > Space"}, {"storage", "backups", "Storage Manager > Backups"},
 	{"apps", "installed", "App Center > Installed"}, {"apps", "file", "App Center > Add from file"},
@@ -437,7 +437,7 @@ func setTown(s *Server, by string, args map[string]any) (any, error) {
 	asked := textArg(args, "town")
 	region := s.region(by)
 	if region == "" {
-		return nil, fmt.Errorf("choose the country first, in Control Panel > Language & Region")
+		return nil, fmt.Errorf("choose the country first, in Control Panel > Language & region")
 	}
 	// "Springfield, Ontario": the town, then which one.
 	name, place, _ := strings.Cut(asked, ",")
@@ -454,10 +454,10 @@ func setTown(s *Server, by string, args map[string]any) (any, error) {
 		same++
 	}
 	if found == nil {
-		return nil, fmt.Errorf("the box doesn't know a town called %q in its country; the list is in Control Panel > Language & Region", asked)
+		return nil, fmt.Errorf("the box doesn't know a town called %q in its country; the list is in Control Panel > Language & region", asked)
 	}
 	if same > 1 {
-		return nil, fmt.Errorf("there is more than one %s; choose it in Control Panel > Language & Region", found.Name)
+		return nil, fmt.Errorf("there is more than one %s; choose it in Control Panel > Language & region", found.Name)
 	}
 	if _, err := s.askAgent(by, "town-set", map[string]any{"town": found.ID}); err != nil {
 		return nil, err

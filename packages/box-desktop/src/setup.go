@@ -37,6 +37,10 @@ type setupProgress struct {
 func (p *setupProgress) load() map[string]any {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	return p.read()
+}
+
+func (p *setupProgress) read() map[string]any {
 	found := map[string]any{}
 	if raw, err := os.ReadFile(p.path); err == nil {
 		json.Unmarshal(raw, &found)
@@ -44,19 +48,23 @@ func (p *setupProgress) load() map[string]any {
 	return found
 }
 
-func (p *setupProgress) save(changes map[string]any) map[string]any {
-	found := p.load()
+func (p *setupProgress) save(changes map[string]any) (map[string]any, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	found := p.read()
 	for k, v := range changes {
 		if k == "language" || k == "keyboard" || k == "zone" {
 			found[k] = v
 		}
 	}
-	raw, _ := json.Marshal(found)
-	os.MkdirAll(filepath.Dir(p.path), 0o700)
-	os.WriteFile(p.path, raw, 0o600)
-	return found
+	raw, err := json.Marshal(found)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(filepath.Dir(p.path), 0o700); err != nil {
+		return nil, err
+	}
+	return found, writeWhole(p.path, raw)
 }
 
 // SetUp: the box is set up (the agent's setup-finish wrote the mark).
@@ -94,7 +102,12 @@ func (s *Server) setupProgressPost(w http.ResponseWriter, r *http.Request, l Lis
 		writeProblem(w, p)
 		return
 	}
-	writeJSON(w, http.StatusOK, s.Progress.save(b))
+	progress, err := s.Progress.save(b)
+	if err != nil {
+		writeProblem(w, problem(http.StatusInternalServerError, "not_saved"))
+		return
+	}
+	writeJSON(w, http.StatusOK, progress)
 }
 
 // setupAgent: one of the setup's requests to the agent, as first-setup.

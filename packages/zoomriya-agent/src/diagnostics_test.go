@@ -16,6 +16,14 @@ func TestRedact(t *testing.T) {
 		`Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.x`:                             `Authorization: Bearer [removed]`,
 		"-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl\n-----END OPENSSH PRIVATE KEY-----": "[private key removed]",
 		`setup_code=ABCD-EFGH`:                                                         `setup_code=[removed]`,
+		`{\"password\":\"hunter22\"}`:                                                  `{\"password\":\"[removed]\"}`,
+		`'password': 'two words'`:                                                      `'password': '[removed]'`,
+		`"db_password": "a \"b\" c", "x": 1`:                                           `"db_password": "[removed]", "x": 1`,
+		`Cookie: zoomriya_session=abcdef; a=b`:                                         `Cookie: [removed]`,
+		`authorization: Basic YWJjOmRlZg==`:                                            `authorization: Basic [removed]`,
+		`GET /x?token=abcdefgh1234&y=1`:                                                `GET /x?token=[removed]&y=1`,
+		`postgresql://photos:hunter22@/photos`:                                         `postgresql://photos:[removed]@/photos`,
+		`Basic setup finished, 3 sessions`:                                             `Basic setup finished, 3 sessions`,
 		`Started zoomriya-agent.service.`:                                              `Started zoomriya-agent.service.`,
 	} {
 		if got, _ := redact(in); got != want {
@@ -103,7 +111,7 @@ func TestDiagnostics(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(box.root, usbMount, "ZOOMRIYA", name)); err != nil {
 		t.Errorf("not on the stick: %v", err)
 	}
-	if !ranCommand(box, "mount -t vfat -o nosuid,nodev,noexec,noatime /dev/sdb1 "+filepath.Join(box.root, usbMount)) {
+	if !ranCommand(box, "mount -t vfat -o nosuid,nodev,noexec,noatime,nosymfollow /dev/sdb1 "+filepath.Join(box.root, usbMount)) {
 		t.Errorf("ran %v", box.ran)
 	}
 	if _, err := agent.Handle(Request{Op: "diagnostics", Action: str("export"), Name: str(name), Device: str("/dev/vda2")}); err == nil {

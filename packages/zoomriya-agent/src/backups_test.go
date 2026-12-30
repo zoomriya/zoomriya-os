@@ -6,10 +6,12 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -128,6 +130,8 @@ const backupLsblk = `{"blockdevices": [
    "children": [{"name": "/dev/sdb1", "type": "part", "tran": null, "fstype": "exfat", "label": "Family backup", "uuid": "AB12-CD34", "size": 2000000000000, "mountpoints": [null]}]}
 ]}`
 
+var databaseRename = regexp.MustCompile(`ALTER DATABASE "(\w+)" RENAME TO "(\w+)"`)
+
 type backupFake struct {
 	agent *Agent
 	box   *fakeBox
@@ -163,6 +167,22 @@ func newBackupFake(t *testing.T) *backupFake {
 			data, err := os.ReadFile(file)
 			f.databases[db] = string(data)
 			return nil, err
+		case strings.Contains(line, " dropdb "):
+			box.ran = append(box.ran, append([]string{name}, args...))
+			delete(f.databases, args[len(args)-1])
+			return nil, nil
+		case strings.Contains(line, " RENAME TO "):
+			box.ran = append(box.ran, append([]string{name}, args...))
+			for _, m := range databaseRename.FindAllStringSubmatch(line, -1) {
+				if _, there := f.databases[m[2]]; there {
+					return nil, errors.New("database " + m[2] + " already exists")
+				}
+				if data, there := f.databases[m[1]]; there {
+					f.databases[m[2]] = data
+					delete(f.databases, m[1])
+				}
+			}
+			return nil, nil
 		case strings.Contains(line, "pg_get_userbyid"):
 			return []byte("owner\n"), nil
 		case strings.Contains(line, "json_agg"):

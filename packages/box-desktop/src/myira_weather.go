@@ -61,7 +61,7 @@ func (s *Server) keptWeather() (*keptWeather, error) {
 	raw, err := os.ReadFile(s.Places.path(weatherFile))
 	var w keptWeather
 	if err != nil || json.Unmarshal(raw, &w) != nil || w.Town.Name == "" {
-		return nil, errors.New("No town is chosen yet, so there is no weather. Control Panel > Language & Region has the town.")
+		return nil, errors.New("No town is chosen yet, so there is no weather. Control Panel > Language & region has the town.")
 	}
 	return &w, nil
 }

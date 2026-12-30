@@ -1,8 +1,8 @@
 <script lang="ts">
-	// Control Panel › Restore & Reset (tools.py's restore_points): from the
-	// mildest fix to the most drastic: the OS as it was before an update,
-	// updates a restore holds back, the system as it left the factory, then
-	// erasing everything.
+	// Control Panel › Restore & reset (tools.py's restore_points): from the
+	// mildest fix to the most drastic: the OS as it was before an update, the
+	// system as it left the factory, then erasing everything. The updates a
+	// restore holds back are on OS update.
 	import { ask, type Answer } from '../lib/api';
 	import { desk } from '../lib/desk.svelte';
 	import { when } from '../lib/format';
@@ -13,7 +13,6 @@
 
 	let { shown = true }: { shown?: boolean } = $props();
 	let points = $state<Answer[]>([]);
-	let held = $state<Answer[]>([]);
 	let problem = $state('');
 	// How each kind of restore point is worded: its tag and what it's from.
 	const kinds = $derived<Record<string, [string, string]>>({
@@ -22,7 +21,6 @@
 	});
 
 	ask('restore-point-list').then((a) => (points = [...(a.restore_points ?? [])].reverse())).catch((e) => (problem = e.message));
-	ask('held').then((a) => (held = a.held ?? [])).catch(() => {});
 
 	function restore(point: Answer): void {
 		desk.confirm({
@@ -42,22 +40,6 @@
 			button: _('Delete'), password: false,
 			action: () => ask('restore-point-delete', { number: point.number }),
 			done: () => (points = points.filter((p) => p.number !== point.number))
-		});
-	}
-
-	function letUpdate(item: Answer): void {
-		desk.confirm({
-			title: _('Update now?'),
-			text: fill(_("{package} gets its latest fix now, even if it is {taken}."),
-				{ package: item.package ?? '', taken: item.taken_back ?? '' }),
-			button: _('Update now'),
-			action: async (password) => {
-				// Lifts the hold, then installs the security fixes at once.
-				const answer = await ask('held-release', { package: item.package }, password);
-				await ask('security-check-now').catch(() => {});
-				return answer;
-			},
-			done: () => (held = held.filter((h) => h !== item))
 		});
 	}
 
@@ -94,16 +76,6 @@
 		{/each}
 	</Group>
 	{#if problem}<p class="error">{problem}</p>{/if}
-	{#if held.length}
-		<Group title={_('Updates on hold')} icon="held">
-			{#each held as item (item.package)}
-				<Row big icon="package" title={item.package ?? ''}
-					sub={fill(_('On {version}. Skipping {taken}.'), { version: item.version ?? '', taken: item.taken_back ?? '' })}>
-					{#snippet ends()}<button onclick={() => letUpdate(item)}>{_('Update now')}</button>{/snippet}
-				</Row>
-			{/each}
-		</Group>
-	{/if}
 	<Group title={_('Reset')} icon="reset">
 		<Row big icon="reset" title={_('System reset')}
 			sub={_('Makes the OS like new, then updates it. Your data stays.')}>

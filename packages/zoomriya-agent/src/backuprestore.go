@@ -7,9 +7,10 @@
 // is installed (if not, App Center first) and new enough, and the admins in
 // it. "restore" (with the password again) runs as zoomriya-restore: for each
 // part, ZOOMRIYA ID first, stop it, open its archive, put its data folder and
-// its listed files back (each checked against its SHA-256, from the copy on
-// the drive, its older versions or Deleted), recreate its databases from the
-// dumps, and start it again.
+// its listed files together (each checked against its SHA-256, from the copy on
+// the drive, its older versions or Deleted), load its databases beside the
+// ones there now, and only when all of that worked, swap them in and start it
+// again. Anything that fails, up to its start, leaves the box with what it had.
 //
 // The accounts come back as they were: every password, second sign-in step
 // and signed-in device; the admin made at the first setup goes. An admin who
@@ -26,6 +27,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -78,9 +80,13 @@ func openSet(root, name string, key []byte) (BackupSet, error) {
 	return BackupSet{}, refuse("That backup isn't on the drive any more.")
 }
 
-func (a *Agent) restoreParts(set BackupSet) []RestorePart {
+func (a *Agent) restoreParts(set BackupSet) ([]RestorePart, error) {
 	apps := map[string]backupPart{}
-	for _, p := range a.backupApps() {
+	installed, err := a.backupApps()
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range installed {
 		apps[p.ID] = p
 	}
 	parts := []RestorePart{}
@@ -100,7 +106,7 @@ func (a *Agent) restoreParts(set BackupSet) []RestorePart {
 		}
 		parts = append(parts, rp)
 	}
-	return parts
+	return parts, nil
 }
 
 func (a *Agent) restoreCheck(device, name, typed string) (Response, error) {
@@ -131,7 +137,11 @@ func (a *Agent) restoreCheck(device, name, typed string) (Response, error) {
 				_ = json.Unmarshal(plain, &accounts)
 			}
 		}
-		resp = Response{"backup": set, "parts": a.restoreParts(set), "accounts": accounts,
+		parts, err := a.restoreParts(set)
+		if err != nil {
+			return err
+		}
+		resp = Response{"backup": set, "parts": parts, "accounts": accounts,
 			"same_box": set.Box != "" && set.Box == a.serial()}
 		return nil
 	})
@@ -345,9 +355,9 @@ func (a *Agent) idRun(input string, module string, args ...string) error {
 	return err
 }
 
-// restorePart brings one part back. Its data is put together beside the
-// current folder first; the databases and the swap come only once all of it
-// read back right.
+// restorePart brings one part back. Its folders, databases and box keys are
+// put together beside the current ones first, and swapped in only once all of
+// it read back right; if the part then doesn't start, they are swapped back.
 func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) error {
 	part, err := a.currentPart(p.ID)
 	if err != nil {
@@ -441,7 +451,7 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 					if !safeRelative(strings.TrimSuffix(rel, "/")) {
 						return refuse("its backup names a file outside its folder")
 					}
-					if err := extractEntry(tr, h, filepath.Join(f.fresh, filepath.FromSlash(rel)), mapOwner(h, f.topUID, f.topGID, f.owner)); err != nil {
+					if err := extractEntry(tr, h, f.fresh, filepath.Join(f.fresh, filepath.FromSlash(rel)), mapOwner(h, f.topUID, f.topGID, f.owner)); err != nil {
 						return err
 					}
 				}
@@ -471,6 +481,9 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 				continue
 			}
 		}
+		if !filepath.IsAbs(l.Path) && throughLink(folders[0].fresh, dest) {
+			return refuse("its backup names a file outside its folder")
+		}
 		owner := ownerOf(nearestFolder(filepath.Dir(dest)))
 		if !restoreCopy(root, l, dest) {
 			missing++
@@ -483,46 +496,110 @@ func (a *Agent) restorePart(p BackupSetPart, root, setDir string, key []byte) er
 		return refuse("%d of its files aren't on the drive any more", missing)
 	}
 
-	for name, data := range keys {
-		path := a.path(filepath.Join(boxKeysDir, name))
-		owner := ownerOf(path)
-		if _, err := os.Stat(path); err != nil {
-			owner = ownerOf(a.path(boxKeysDir))
-		}
-		if err := writeFileAtomic(path, data, 0o400); err != nil {
-			return refuse("its box key couldn't be restored")
-		}
-		_ = os.Chown(path, owner[0], owner[1])
-	}
+	// Loaded beside the databases there now: a damaged dump or a full disk
+	// stops here, with nothing changed.
 	for _, db := range part.Databases {
 		file, ok := dumps[db]
 		if !ok {
 			return refuse("its database %s isn't in the backup", db)
 		}
-		if err := a.restoreDatabase(db, file); err != nil {
+		defer a.dropDatabase(db + dbRestoring)
+		if err := a.loadDatabase(db, file); err != nil {
 			return err
 		}
+	}
+
+	// All of it is good: swapped in, each step with the way back.
+	var undo []func()
+	back := func() {
+		for _, step := range slices.Backward(undo) {
+			step()
+		}
+	}
+	for _, db := range part.Databases {
+		if err := a.swapDatabase(db); err != nil {
+			back()
+			return err
+		}
+		undo = append(undo, func() { a.unswapDatabase(db) })
 	}
 	for _, f := range folders {
 		before := f.target + ".before-restore"
 		_ = os.RemoveAll(before)
+		had := false
 		if _, err := os.Lstat(f.target); err == nil {
 			if err := os.Rename(f.target, before); err != nil {
+				back()
 				return err
 			}
+			had = true
 		}
+		undo = append(undo, func() {
+			_ = os.RemoveAll(f.target)
+			if had {
+				_ = os.Rename(before, f.target)
+			}
+		})
 		if err := os.Rename(f.fresh, f.target); err != nil {
-			_ = os.Rename(before, f.target)
+			back()
 			return err
 		}
 		_ = os.Chown(f.target, f.owner[0], f.owner[1])
-		defer os.RemoveAll(before)
+	}
+	// The box keys last: until here, the ones there open what is there.
+	for name, data := range keys {
+		undoKey, err := a.replaceKey(name, data)
+		if err != nil {
+			back()
+			return refuse("its box key couldn't be restored")
+		}
+		undo = append(undo, undoKey)
+	}
+	if err := a.startPart(part); err != nil {
+		a.stopPart(part)
+		back()
+		return refuse("it didn't start with the backup's data, so it has the data from before again")
 	}
 	started = true
-	if err := a.startPart(part); err != nil {
-		return refuse("it was restored but didn't start again")
+	for _, db := range part.Databases {
+		a.dropDatabase(db + dbBefore)
+	}
+	for _, f := range folders {
+		_ = os.RemoveAll(f.target + ".before-restore")
 	}
 	return nil
+}
+
+// replaceKey puts the backup's box key in the place of this box's, which it
+// can put back.
+func (a *Agent) replaceKey(name string, data []byte) (undo func(), err error) {
+	path := a.path(filepath.Join(boxKeysDir, name))
+	owner := ownerOf(path)
+	old, err := os.ReadFile(path)
+	missing := errors.Is(err, os.ErrNotExist)
+	if missing {
+		owner = ownerOf(a.path(boxKeysDir))
+	} else if err != nil {
+		return nil, err
+	}
+	put := func(data []byte) error {
+		if err := writeFileAtomic(path, data, 0o400); err != nil {
+			return err
+		}
+		return os.Chown(path, owner[0], owner[1])
+	}
+	undo = func() {
+		if missing {
+			_ = os.Remove(path)
+		} else {
+			_ = put(old)
+		}
+	}
+	if err := put(data); err != nil {
+		undo()
+		return nil, err
+	}
+	return undo, nil
 }
 
 // restoreFolder is one folder of a part coming back.
@@ -538,7 +615,11 @@ func (a *Agent) currentPart(id string) (backupPart, error) {
 	if id == idPart {
 		return backupPart{ID: idPart, Name: "ZOOMRIYA ID", Data: idDataDir, Databases: []string{idDatabase}}, nil
 	}
-	for _, part := range a.backupApps() {
+	installed, err := a.backupApps()
+	if err != nil {
+		return backupPart{}, err
+	}
+	for _, part := range installed {
 		if part.ID == id {
 			return part, nil
 		}
@@ -576,10 +657,73 @@ func (a *Agent) startPart(part backupPart) error {
 	return err
 }
 
-// restoreDatabase recreates a database from its dump, owned by the role that
-// owns it now. Its extensions (Photos' and Myira's vector) are made first, as
-// PostgreSQL's own account: only that may, and the dump is read as the owner.
+// Beside a database while it is brought back: the new one until all of it is
+// in, and the old one until the part runs again.
+const (
+	dbRestoring = "_restoring"
+	dbBefore    = "_before_restore"
+)
+
+// asPostgres runs one of PostgreSQL's programs as its own account.
+func (a *Agent) asPostgres(args ...string) error {
+	_, err := a.Run("runuser", append([]string{"-u", "postgres", "--"}, args...)...)
+	return err
+}
+
+func (a *Agent) dropDatabase(db string) {
+	_ = a.asPostgres("dropdb", "--if-exists", "--force", db)
+}
+
+func renameDatabase(from, to string) string {
+	return `ALTER DATABASE "` + from + `" RENAME TO "` + to + `"`
+}
+
+// swapDatabase puts the loaded database in the place of the one there now,
+// kept as <db>_before_restore: both renamed, or neither.
+func (a *Agent) swapDatabase(db string) error {
+	a.dropDatabase(db + dbBefore)
+	if err := a.renameDatabases(db, [2]string{db, db + dbBefore}, [2]string{db + dbRestoring, db}); err != nil {
+		return refuse("its database %s couldn't be put in place", db)
+	}
+	return nil
+}
+
+func (a *Agent) unswapDatabase(db string) {
+	_ = a.renameDatabases(db, [2]string{db, db + dbRestoring}, [2]string{db + dbBefore, db})
+}
+
+// renameDatabases renames in one transaction, once nobody is connected: a
+// connection left from the part just stopped would refuse it.
+func (a *Agent) renameDatabases(db string, names ...[2]string) error {
+	sql := "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('" + db + "', '" + db + dbRestoring + "', '" + db + dbBefore + "') AND pid <> pg_backend_pid()"
+	if err := a.asPostgres("psql", "-v", "ON_ERROR_STOP=1", "-qtAc", sql); err != nil {
+		return err
+	}
+	args := []string{"psql", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-q"}
+	for _, n := range names {
+		args = append(args, "-c", renameDatabase(n[0], n[1]))
+	}
+	return a.asPostgres(args...)
+}
+
+// restoreDatabase puts a dump in the place of a database: loaded first,
+// swapped after, so the one there now stays when the dump doesn't load.
 func (a *Agent) restoreDatabase(db, dump string) error {
+	defer a.dropDatabase(db + dbRestoring)
+	if err := a.loadDatabase(db, dump); err != nil {
+		return err
+	}
+	if err := a.swapDatabase(db); err != nil {
+		return err
+	}
+	a.dropDatabase(db + dbBefore)
+	return nil
+}
+
+// loadDatabase loads a dump into <db>_restoring, owned by the role that owns
+// <db> now. Its extensions (Photos' and Myira's vector) are made first, as
+// PostgreSQL's own account: only that may, and the dump is read as the owner.
+func (a *Agent) loadDatabase(db, dump string) error {
 	out, err := a.Run("runuser", "-u", "postgres", "--", "psql", "-qtAc",
 		"SELECT pg_catalog.pg_get_userbyid(datdba) FROM pg_database WHERE datname = '"+db+"'")
 	owner := strings.TrimSpace(string(out))
@@ -591,19 +735,20 @@ func (a *Agent) restoreDatabase(db, dump string) error {
 	if err != nil {
 		return refuse("its database %s couldn't be read", db)
 	}
+	fresh := db + dbRestoring
 	steps := [][]string{
-		{"dropdb", "--if-exists", "--force", db},
-		{"createdb", "-O", owner, db},
+		{"dropdb", "--if-exists", "--force", fresh},
+		{"createdb", "-O", owner, fresh},
 	}
 	for _, extension := range strings.Fields(string(out)) {
 		if extensionName.MatchString(extension) {
-			steps = append(steps, []string{"psql", "-d", db, "-v", "ON_ERROR_STOP=1", "-qc", `CREATE EXTENSION "` + extension + `"`})
+			steps = append(steps, []string{"psql", "-d", fresh, "-v", "ON_ERROR_STOP=1", "-qc", `CREATE EXTENSION "` + extension + `"`})
 		}
 	}
 	steps = append(steps, []string{"pg_restore", "--no-owner", "--no-comments", "--role=" + owner,
-		"--exit-on-error", "--single-transaction", "-d", db, dump})
+		"--exit-on-error", "--single-transaction", "-d", fresh, dump})
 	for _, args := range steps {
-		if _, err := a.Run("runuser", append([]string{"-u", "postgres", "--"}, args...)...); err != nil {
+		if err := a.asPostgres(args...); err != nil {
 			return refuse("its database %s couldn't be restored", db)
 		}
 	}
@@ -666,7 +811,21 @@ func mapOwner(h *tar.Header, topUID, topGID int, owner [2]int) [2]int {
 	return [2]int{uid, gid}
 }
 
-func extractEntry(tr *tar.Reader, h *tar.Header, dest string, owner [2]int) error {
+// throughLink: a folder on the way from root down to dest is a link. An entry
+// is never written through one: it could lead anywhere on the box.
+func throughLink(root, dest string) bool {
+	for dir := filepath.Dir(dest); len(dir) > len(root); dir = filepath.Dir(dir) {
+		if info, err := os.Lstat(dir); err == nil && info.Mode()&os.ModeSymlink != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func extractEntry(tr *tar.Reader, h *tar.Header, root, dest string, owner [2]int) error {
+	if throughLink(root, dest) {
+		return refuse("its backup names a file outside its folder")
+	}
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 		return err
 	}

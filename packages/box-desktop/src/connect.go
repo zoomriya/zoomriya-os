@@ -1,9 +1,9 @@
 // Control Panel › Devices and Remote access: the tools' requests go on to
 // connectd's own API, on its socket (/run/zoomriya-connect/api.sock), which
 // only box-desktopd's group may open. Only the routes the tools use pass,
-// and only for a signed-in admin, as everything in Box Desktop. Removing a
-// device and changing the family's own name ask for the admin's password
-// again. Each change goes in the journal's admin actions. No ZOOMRIYA server
+// and only for a signed-in admin, as everything in Box Desktop. Pairing or
+// removing a device, turning remote access on and changing the family's own
+// name ask for the admin's password again. Each change goes in the journal's admin actions. No ZOOMRIYA server
 // is involved (zoomriya-connect, docs/direct-plus.md §6, §8 A, §11).
 package main
 
@@ -60,6 +60,37 @@ func connectAction(method, path string, body []byte) (op, message string) {
 	return "", ""
 }
 
+// connectNeedsPassword: what gives someone a way in, or takes one away. An
+// open desktop nobody is at must not be enough for it.
+func connectNeedsPassword(method, path string, fields map[string]any) bool {
+	switch {
+	case method == "DELETE" && strings.HasPrefix(path, "/v1/devices/"):
+		return true // removing a device
+	case path == "/v1/names" && method != "GET":
+		return true // the family's DNS key
+	case path == "/v1/pairing" && method == "POST":
+		return true // a code that lets a new device in
+	case path == "/v1/away":
+		return fields["on"] != false // turning it off only closes the box
+	}
+	return false
+}
+
+// connectdClient asks connectd on its socket: one for all requests, with a
+// connection of its own for each, closed after it.
+func (s *Server) connectdClient() *http.Client {
+	return &http.Client{
+		Timeout: 60 * time.Second,
+		Transport: &http.Transport{
+			DisableKeepAlives: true,
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				var d net.Dialer
+				return d.DialContext(ctx, "unix", s.Cfg.Connect)
+			},
+		},
+	}
+}
+
 // connect passes /api/connect/... on to connectd.
 func (s *Server) connect(w http.ResponseWriter, r *http.Request, l Listener, se *Session) {
 	path := "/" + strings.TrimPrefix(r.PathValue("path"), "/")
@@ -79,11 +110,9 @@ func (s *Server) connect(w http.ResponseWriter, r *http.Request, l Listener, se 
 		writeProblem(w, problem(http.StatusBadRequest, "bad_request"))
 		return
 	}
-	// Removing a device, and the family's DNS key: the password again.
-	if (r.Method == "DELETE" && strings.HasPrefix(path, "/v1/devices/")) ||
-		(path == "/v1/names" && r.Method != "GET") {
-		var fields map[string]any
-		_ = json.Unmarshal(body, &fields)
+	var fields map[string]any
+	_ = json.Unmarshal(body, &fields)
+	if connectNeedsPassword(r.Method, path, fields) {
 		password, _ := fields["password"].(string)
 		if p := s.passwordAgain(se.Login(), &password); p != nil {
 			writeProblem(w, p)
@@ -95,20 +124,11 @@ func (s *Server) connect(w http.ResponseWriter, r *http.Request, l Listener, se 
 		}
 		body, _ = json.Marshal(fields)
 	}
-	client := &http.Client{
-		Timeout: 60 * time.Second,
-		Transport: &http.Transport{
-			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-				var d net.Dialer
-				return d.DialContext(ctx, "unix", s.Cfg.Connect)
-			},
-		},
-	}
 	req, _ := http.NewRequestWithContext(r.Context(), r.Method, "http://connectd"+path, bytes.NewReader(body))
 	if len(body) > 0 {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	res, err := client.Do(req)
+	res, err := s.connectd.Do(req)
 	if err != nil {
 		// connectd isn't running (starting, or stopped).
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"code": "connect_unavailable"})

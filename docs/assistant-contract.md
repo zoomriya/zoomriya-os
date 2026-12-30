@@ -74,7 +74,7 @@ if it is on this list, as the admin; a change only after the admin presses the c
 | `apps`, `remote_access`, `internet_access`, `advanced_access`, `region_and_time` | Reads | Installed apps, paired devices, what may leave the box, SSH, the region and clock |
 | `box_events`, `admin_actions`, `sign_ins`, `system_log`, `notifications` | Reads | Log Center's logs: the newest 25, times in the box's time zone |
 | `set_look`, `set_screen_times`, `set_notifications`, `set_launcher`, `set_mouse`, `set_keyboard_layout` | Changes | Appearance, when the screen locks and turns off, the bell, the dock, the mouse, the keyboard |
-| `set_language`, `set_region`, `set_town`, `set_time_zone`, `set_maintenance_hour` | Changes | Language & Region, the clock, the maintenance hour |
+| `set_language`, `set_region`, `set_town`, `set_time_zone`, `set_maintenance_hour` | Changes | Language & region, the clock, the maintenance hour |
 | `set_volume`, `set_muted` | Changes | The speakers |
 | `backup_now`, `check_updates_now`, `library_check` | Changes | Starts a backup, security fixes or the library's check |
 
