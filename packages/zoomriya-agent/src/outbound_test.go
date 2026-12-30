@@ -39,3 +39,28 @@ func TestOutboundWithNothingLogged(t *testing.T) {
 		t.Fatalf("resp = %v, %v", resp, err)
 	}
 }
+
+// An app's part with internet has an account of its own: shown by the name of
+// the connection it declares, never as an account.
+func TestOutboundNamesADeclaredAccount(t *testing.T) {
+	agent, box := newFakeBox(t)
+	box.write("etc/passwd", "zoomriya-mail-fetcher:x:991:991::/:/usr/sbin/nologin\n")
+	box.write(outboundDir+"/mail.json", `{"id":"mail","account":"zoomriya-mail-fetcher","name":"Mail"}`)
+	if got := agent.whoFor()["zoomriya-mail-fetcher"]; got != "Mail" {
+		t.Errorf("shown as %q", got)
+	}
+}
+
+// Removing an app takes its declared connection with it, and nothing beside it.
+func TestAnAppOwnsItsDeclaredConnection(t *testing.T) {
+	for path, want := range map[string]bool{
+		"/etc/zoomriya/outbound.d/mail.json":    true,
+		"/etc/zoomriya/outbound.d":              false,
+		"/etc/zoomriya/outbound.d/../id.env":    false,
+		"/etc/zoomriya/outbound.d/a/other.json": false,
+	} {
+		if got := ownable(path, appFilePath); got != want {
+			t.Errorf("%s: %v", path, got)
+		}
+	}
+}

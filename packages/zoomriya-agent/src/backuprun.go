@@ -53,13 +53,14 @@ const (
 // archive, so a new box can read what comes back.
 const boxKeysDir = "etc/zoomriya"
 
-// boxKeyNames: an app's box key files, by name: <id>.key, and Myira's
-// myira-app.key.
+// boxKeyNames: an app's box key files, by name: <id>.key, Myira's
+// myira-app.key, and <id>-fetcher.key, which seals the sign-ins of an app's
+// part with internet.
 func boxKeyNames(id string) []string {
 	if id == idPart {
 		return nil
 	}
-	return []string{id + ".key", id + "-app.key"}
+	return []string{id + ".key", id + "-app.key", id + "-fetcher.key"}
 }
 
 // A part of the box backed up on its own.

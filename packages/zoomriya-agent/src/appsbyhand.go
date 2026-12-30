@@ -49,6 +49,7 @@ var (
 	appFilePath = regexp.MustCompile(`^(/opt/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*` +
 		`|/var/lib/machines/zoomriya-[a-z0-9-]+` +
 		`|/etc/zoomriya/backup\.d/[a-z0-9-]+\.conf` +
+		`|/etc/zoomriya/outbound\.d/[a-z0-9-]+\.json` +
 		`|/etc/systemd/system/[A-Za-z0-9@_.:-]+\.(service|socket|timer)(\.d)?)$`)
 	appDataPath = regexp.MustCompile(`^(/data/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*` +
 		`|/opt/zoomriya/[A-Za-z0-9._-]+` +

@@ -42,8 +42,9 @@ var osAccounts = map[string]string{
 	"zoomriya-maps":    "Street map",
 }
 
-// whoFor names every account Box Desktop may show: the OS's own, and each
-// installed app's (zoomriya-<id> or zoomriya-<id>-app) by the app's name.
+// whoFor names every account Box Desktop may show: the OS's own, each
+// installed app's (zoomriya-<id> or zoomriya-<id>-app) by the app's name, and
+// any other that declares a connection by that connection's.
 func (a *Agent) whoFor() map[string]string {
 	names := maps.Clone(osAccounts)
 	add := func(id, name string) {
@@ -55,6 +56,11 @@ func (a *Agent) whoFor() map[string]string {
 	apps, _ := a.loadApps() // a damaged list: the accounts' own names show
 	for id, app := range apps {
 		add(id, app.Name)
+	}
+	for _, d := range a.declared(internetChoice{}) {
+		if names[d.Account] == "" {
+			names[d.Account] = d.Name
+		}
 	}
 	names["zoomriya"] = names["zoomriya-photos"] // Photos' workers' account
 	return names
