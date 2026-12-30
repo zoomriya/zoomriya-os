@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build our .deb packages from packages/<name>/ into build/packages/.
 # Packages with code are built first: the agent in Go, and ZOOMRIYA ID.
-# Usage: scripts/build-packages.sh
+# Usage: scripts/build-packages.sh [package...]
+# Without names: all of them. With names: only those; the others' files stay.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -12,12 +13,19 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 out="$root/build/packages"
 work="$root/build/package-trees"
 
-rm -rf "$out" "$work"
+rm -rf "$work"
+if [ $# -eq 0 ]; then
+    rm -rf "$out"
+    set -- $(cd "$root/packages" && ls)
+fi
 mkdir -p "$out" "$work"
 version=$("$root/scripts/version.sh" --package)
 
-for dir in "$root"/packages/*/; do
-    name=$(basename "$dir")
+built=""
+for name in "$@"; do
+    dir="$root/packages/$name/"
+    [ -d "$dir" ] || { echo "There is no package $name in packages/" >&2; exit 2; }
+    rm -f "$out/$name"_*.deb
     # Copy, so modes are set here and not by the checkout's or the build's
     # umask: readable by all, writable by root, executable where git (or the
     # build) made it executable.
@@ -53,10 +61,11 @@ for dir in "$root"/packages/*/; do
         exit 1
     fi
     dpkg-deb --root-owner-group -Zxz --build "$work/$name" "$out" >/dev/null
+    built="$built $(ls "$out/$name"_*.deb)"
 done
 
 # Each package names, in its Depends, the Debian package of every system
 # library its programs link to, so the box installs them every time.
-"$root/scripts/check-package-libraries.sh" "$out"/*.deb
+"$root/scripts/check-package-libraries.sh" $built
 
 ls -1 "$out"
