@@ -4,7 +4,7 @@
 # a Debian package that its Depends brings to the box. Fails and names what is
 # missing. Run by scripts/build-packages.sh on every package it builds.
 #
-#   scripts/check-package-libraries.sh build/packages/zoomriya-model_13.0.0_amd64.deb
+#   scripts/check-package-libraries.sh build/packages/zoomriya-model_*_amd64.deb
 #
 # Strict: the Debian package of every library it links to (found on this
 # computer, which must be Debian 13 like the box) is named in its own Depends

@@ -18,7 +18,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -33,7 +32,7 @@ const (
 
 // osRelease is an update the repository offers.
 type osRelease struct {
-	// Package is dpkg's version (13.0.1), Version the one people see (1.0.1).
+	// Package is dpkg's version (13.0.2.0), Version the one people see (0.2.0).
 	Package string   `json:"package"`
 	Version string   `json:"version"`
 	NotesEn []string `json:"notes_en"`
@@ -96,15 +95,14 @@ func (a *Agent) osPackageVersion() string {
 	return ""
 }
 
-// shownVersion: Debian's major, which dpkg's version starts with, is ours
-// plus twelve (13 is ZOOMRIYA OS 1, design §9): 13.0.1 is shown as 1.0.1.
+// shownVersion: ours, without Debian's major, which dpkg's version starts
+// with (design §9): 13.0.2.0 is shown as 0.2.0.
 func shownVersion(pkg string) string {
-	major, rest, found := strings.Cut(pkg, ".")
-	n, err := strconv.Atoi(major)
-	if !found || err != nil || n <= 12 {
+	_, ours, found := strings.Cut(pkg, ".")
+	if !found || strings.Count(ours, ".") != 2 {
 		return pkg
 	}
-	return strconv.Itoa(n-12) + "." + rest
+	return ours
 }
 
 func (a *Agent) osUpdate(action *string) (Response, error) {

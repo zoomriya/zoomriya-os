@@ -1,5 +1,5 @@
 Package: zoomriya-base
-Version: 13.0.0
+Version: @VERSION@
 Architecture: all
 Maintainer: ZOOMRIYA <os@zoomriya.com>
 Depends: aide, auditd, avahi-daemon, base-files, btrfs-progs, console-setup, initramfs-tools,

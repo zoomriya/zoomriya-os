@@ -14,6 +14,7 @@ work="$root/build/package-trees"
 
 rm -rf "$out" "$work"
 mkdir -p "$out" "$work"
+version=$("$root/scripts/version.sh" --package)
 
 for dir in "$root"/packages/*/; do
     name=$(basename "$dir")
@@ -21,10 +22,8 @@ for dir in "$root"/packages/*/; do
     # umask: readable by all, writable by root, executable where git (or the
     # build) made it executable.
     cp -a "$dir" "$work/$name"
-    # A release's packages all have its version (scripts/build-os-update.sh).
-    if [ -n "${ZOOMRIYA_PACKAGE_VERSION:-}" ]; then
-        sed -i "s/^Version: .*/Version: $ZOOMRIYA_PACKAGE_VERSION/" "$work/$name/DEBIAN/control"
-    fi
+    # All have ZOOMRIYA OS's version, written once (scripts/version.sh).
+    sed -i "s/^Version: @VERSION@$/Version: $version/" "$work/$name/DEBIAN/control"
     # A package with code to build has a build script and its source in src/;
     # neither goes into the package.
     if [ -x "$dir/build" ]; then

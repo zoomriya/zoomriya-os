@@ -4,21 +4,21 @@
 # and one more, zoomriya-os, needs exactly those and carries what's new.
 # Upload build/apt/ as it is: packages first, dists/ last.
 #
-# Usage: ZOOMRIYA_APT_KEY=<gpg key> scripts/build-os-update.sh VERSION NOTES
-#   VERSION  as dpkg orders it: 13.0.1, shown to people as 1.0.1
+# First: scripts/version.sh 0.3.0, committed.
+# Usage: ZOOMRIYA_APT_KEY=<gpg key> scripts/build-os-update.sh NOTES
 #   NOTES    a text file, one line each: "en: Restore points can be deleted."
 #            and the same in "fr: ...", and "debian: 13.9" when this release
 #            was tested with that Debian point release and brings it
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-version=${1:?which version? such as 13.0.1}
-notes=${2:?which notes file?}
+notes=${1:?which notes file?}
 key=${ZOOMRIYA_APT_KEY:?the signing key: ZOOMRIYA_APT_KEY=<gpg key>}
 repo="$root/build/apt"
-suite=13
+# As dpkg orders it: 13.0.3.0, shown to people as 0.3.0.
+version=$("$root/scripts/version.sh" --package)
+suite=${version%%.*}
 
-printf '%s' "$version" | grep -Eq "^$suite\.[0-9]+\.[0-9]+$" || { echo "The version must be $suite.x.y" >&2; exit 1; }
 for lang in en fr; do
     grep -q "^$lang: " "$notes" || { echo "$notes says nothing in $lang" >&2; exit 1; }
 done
@@ -28,7 +28,7 @@ if [ -e "$repo/pool/zoomriya-os_${version}_all.deb" ]; then
     exit 1
 fi
 
-ZOOMRIYA_PACKAGE_VERSION=$version "$root/scripts/build-packages.sh"
+"$root/scripts/build-packages.sh"
 
 mkdir -p "$repo/pool"
 needs=""

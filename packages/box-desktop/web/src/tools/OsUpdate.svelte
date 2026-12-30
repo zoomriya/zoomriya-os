@@ -108,7 +108,7 @@
 	{#if problem}<p class="error" role="alert">{problem}</p>{/if}
 	{#if update}
 		<Group>
-			<Row big icon="layers" title={[status?.os, update?.version ? `(${update.version})` : ''].filter(Boolean).join(' ')} sub={said}>
+			<Row big icon="layers" title={status?.os ?? ''} sub={said}>
 				{#snippet ends()}
 					{#if busy}<Spinner />{/if}
 					<button disabled={busy || waiting} onclick={() => start('os-update', { action: 'check' })}>{_('Check for updates')}</button>

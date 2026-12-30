@@ -588,7 +588,9 @@ func (a *Agent) installWith(m zapp.Manifest, w zapp.With, keys []ed25519.PublicK
 // canInstall: new to the box, or a release it hasn't got, on a ZOOMRIYA OS
 // new enough, with the room for it.
 func (a *Agent) canInstall(m zapp.Manifest) error {
-	if have, _ := strconv.Atoi(a.osRelease()["VERSION_ID"]); have > 0 && m.MinOS > have {
+	// Its first number (1 of 1.4.0). Before 1.0.0 every app may be tried.
+	major, _, _ := strings.Cut(a.osRelease()["VERSION_ID"], ".")
+	if have, _ := strconv.Atoi(major); have > 0 && m.MinOS > have {
 		return refuse("%s %s needs ZOOMRIYA OS %d or newer. Update the box first.", m.Name, m.Version, m.MinOS)
 	}
 	apps, err := a.loadApps()

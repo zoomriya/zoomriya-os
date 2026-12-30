@@ -7,21 +7,21 @@ import (
 )
 
 const releaseShown = `Package: zoomriya-os
-Version: 13.0.1
-Depends: zoomriya-base (= 13.0.1), zoomriya-agent (= 13.0.1)
+Version: 13.0.2.1
+Depends: zoomriya-base (= 13.0.2.1), zoomriya-agent (= 13.0.2.1)
 Filename: pool/zoomriya-os_13.0.1_all.deb
 Zoomriya-Notes-En: One. | Two: more.
 Zoomriya-Notes-Fr: Un. | Deux.
 Zoomriya-Debian: 13.9
 
 Package: zoomriya-os
-Version: 13.0.10
-Depends: zoomriya-base (= 13.0.10)
+Version: 13.0.2.10
+Depends: zoomriya-base (= 13.0.2.10)
 Filename: pool/zoomriya-os_13.0.10_all.deb
 Zoomriya-Notes-En: Newest.
 
 Package: zoomriya-os
-Version: 13.0.11
+Version: 13.0.2.11
 Status: install ok installed
 `
 
@@ -56,7 +56,7 @@ func updateBox(t *testing.T, installed, shown, fail, how string) (*Agent, *[]str
 func action(s string) *string { return &s }
 
 func TestShownVersion(t *testing.T) {
-	for pkg, want := range map[string]string{"13.0.1": "1.0.1", "14.2.0": "2.2.0", "": "", "odd": "odd"} {
+	for pkg, want := range map[string]string{"13.0.2.0": "0.2.0", "14.1.0.3": "1.0.3", "13.0.0": "13.0.0", "": "", "odd": "odd"} {
 		if got := shownVersion(pkg); got != want {
 			t.Errorf("%q is shown as %q, not %q", pkg, got, want)
 		}
@@ -65,7 +65,7 @@ func TestShownVersion(t *testing.T) {
 
 func TestNewestRelease(t *testing.T) {
 	r := newestRelease(releaseShown)
-	if r == nil || r.Package != "13.0.10" || r.Version != "1.0.10" || len(r.NotesEn) != 1 {
+	if r == nil || r.Package != "13.0.2.10" || r.Version != "0.2.10" || len(r.NotesEn) != 1 {
 		t.Fatalf("got %+v", r)
 	}
 	first := newestRelease(strings.SplitN(releaseShown, "\n\n", 2)[0])
@@ -76,11 +76,11 @@ func TestNewestRelease(t *testing.T) {
 }
 
 func TestOSUpdateCheck(t *testing.T) {
-	agent, ran, _ := updateBox(t, "13.0.0", releaseShown, "", "")
+	agent, ran, _ := updateBox(t, "13.0.2.0", releaseShown, "", "")
 	if err := agent.checkOSUpdate(); err != nil {
 		t.Fatal(err)
 	}
-	if s := agent.osUpdates(); s.Available == nil || s.Available.Version != "1.0.10" || s.Checked == "" || s.Problem != "" {
+	if s := agent.osUpdates(); s.Available == nil || s.Available.Version != "0.2.10" || s.Checked == "" || s.Problem != "" {
 		t.Errorf("found %+v", s)
 	}
 	// Our server alone: a check tells nobody else.
@@ -88,7 +88,7 @@ func TestOSUpdateCheck(t *testing.T) {
 		t.Errorf("ran %s", (*ran)[0])
 	}
 
-	agent, _, _ = updateBox(t, "13.0.10", releaseShown, "", "")
+	agent, _, _ = updateBox(t, "13.0.2.10", releaseShown, "", "")
 	if err := agent.checkOSUpdate(); err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestOSUpdateCheckFails(t *testing.T) {
 		"Could not resolve 'apt.zoomriya.com'":               "unreachable",
 		"The repository 'https://x InRelease' is not signed": "untrusted",
 	} {
-		agent, _, _ := updateBox(t, "13.0.0", "", "update", how)
+		agent, _, _ := updateBox(t, "13.0.2.0", "", "update", how)
 		if agent.checkOSUpdate() == nil {
 			t.Errorf("%s: no error", how)
 		}
@@ -113,7 +113,7 @@ func TestOSUpdateCheckFails(t *testing.T) {
 }
 
 func TestOSUpdateInstall(t *testing.T) {
-	agent, ran, said := updateBox(t, "13.0.0", releaseShown, "", "")
+	agent, ran, said := updateBox(t, "13.0.2.0", releaseShown, "", "")
 	if _, err := agent.osUpdate(action("install")); err == nil {
 		t.Error("installed before anything was found")
 	}
@@ -142,7 +142,7 @@ func TestOSUpdateInstall(t *testing.T) {
 }
 
 func TestOSUpdateInstallFails(t *testing.T) {
-	agent, ran, said := updateBox(t, "13.0.0", releaseShown, "install zoomriya-os=", "no space left")
+	agent, ran, said := updateBox(t, "13.0.2.0", releaseShown, "install zoomriya-os=", "no space left")
 	_ = agent.checkOSUpdate()
 	if agent.installOSUpdate() == nil {
 		t.Error("no error")

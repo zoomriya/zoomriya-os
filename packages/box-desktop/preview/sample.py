@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 import random
+import re
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -30,13 +31,29 @@ TEMPLATE = PACKAGES / "zoomriya-base/usr/share/zoomriya-base/os-release.in"
 ASSETS = PACKAGES / "box-desktop/web/public/backgrounds"
 
 
+def os_release(path: Path) -> dict[str, str]:
+    """os-release's fields; none of them where there is no file."""
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return {}
+    fields = (line.split("=", 1) for line in lines if "=" in line)
+    return {name: value.strip().strip('"') for name, value in fields}
+
+
 def os_name(path: Path) -> str:
     """The OS's name, as os-release gives it (its PRETTY_NAME)."""
-    try:
-        fields = dict(line.split("=", 1) for line in path.read_text().splitlines() if "=" in line)
-    except OSError:
-        return "ZOOMRIYA OS"
-    return fields.get("PRETTY_NAME", "").strip().strip('"') or "ZOOMRIYA OS"
+    return os_release(path).get("PRETTY_NAME") or "ZOOMRIYA OS"
+
+
+def os_version(path: Path) -> str:
+    return os_release(path).get("VERSION_ID", "")
+
+
+#: The base: this computer's own, as the box reads it.
+DEBIAN = Path("/etc/debian_version").read_text().strip()
+#: The update the preview offers: the next small one.
+NEXT = re.sub(r"\d+$", lambda last: str(int(last[0]) + 1), os_version(TEMPLATE))
 
 
 @dataclass
@@ -201,7 +218,7 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
                     "restart_reasons": ["update: linux-image-6.12.116+deb13.1-amd64"], "maintenance_hour": "03:30", "always_on": True,
                     "last_security_update": "2026-11-03T03:31:00Z",
                     "last_update_check": "2026-11-03T03:30:00Z", "model": "ASUS NUC 14 Pro",
-                    "serial": "G6RVH40712", "debian": "13.2", "base": "13.0.0",
+                    "serial": "G6RVH40712", "debian": DEBIAN, "base": f"{DEBIAN.split('.')[0]}.{os_version(TEMPLATE)}",
                     "kernel": "6.12.115+deb13.1-amd64",
                     "advanced_access": self.access_on or self.console["on"]}
         if op == "resources":
@@ -240,11 +257,11 @@ main{{padding:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(18
                 return {"started": True}
             did, until = self.os_update
             busy = time.time() < until
-            found = {"package": "13.0.1", "version": "1.0.1",
+            found = {"package": f"{DEBIAN.split('.')[0]}.{NEXT}", "version": NEXT,
                      "notes_en": ["Restore points can be deleted.", "Updates have a page of their own."],
                      "notes_fr": ["Les points de restauration peuvent être supprimés.",
                                   "Les mises à jour ont leur propre page."]}
-            return {"version": "1.0.1" if did == "install" and not busy else "1.0.0",
+            return {"version": NEXT if did == "install" and not busy else os_version(TEMPLATE),
                     "checking": busy and did == "check", "installing": busy and did == "install",
                     "checked": "2026-12-19T19:00:00Z" if did else "",
                     "available": found if (did == "check" and not busy) or (did == "install" and busy) else None,

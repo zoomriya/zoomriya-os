@@ -78,7 +78,7 @@ type Manifest struct {
 	Version     string `json:"version"`
 	Publisher   string `json:"publisher"`
 	Description string `json:"description"`
-	// The lowest ZOOMRIYA OS version (os-release's VERSION_ID) it runs on.
+	// The lowest ZOOMRIYA OS it runs on: VERSION_ID's first number.
 	MinOS int `json:"min_os"`
 	// The image, imported as zoomriya-<id>-<version>.
 	Image string `json:"image,omitempty"`

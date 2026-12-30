@@ -40,7 +40,7 @@ type fakeBox struct {
 func newFakeBox(t *testing.T) (*Agent, *fakeBox) {
 	t.Helper()
 	box := &fakeBox{t: t, root: t.TempDir()}
-	box.write("usr/lib/os-release", "NAME=\"ZOOMRIYA OS\"\nPRETTY_NAME=\"ZOOMRIYA OS 1 Alpha\"\nIMAGE_VERSION=2026.11.3\nSUPPORT_END=2030-06-30\n")
+	box.write("usr/lib/os-release", "NAME=\"ZOOMRIYA OS\"\nPRETTY_NAME=\"ZOOMRIYA OS 0.2.0\"\nIMAGE_VERSION=2026.11.3\nSUPPORT_END=2030-06-30\n")
 	box.write("etc/debian_version", "13.2\n")
 	box.write("proc/uptime", "93784.21 180000.00\n")
 	box.write("proc/sys/kernel/osrelease", "6.12.115+deb13.1-amd64\n")
@@ -71,7 +71,7 @@ func (b *fakeBox) run(name string, args ...string) ([]byte, error) {
 	case "snapper":
 		return []byte(snapperJSON), nil
 	case "dpkg-query":
-		return []byte("13.0.0"), nil
+		return []byte("13.0.2.0"), nil
 	case "lsblk":
 		if args[len(args)-1] == "/dev/disk/by-partlabel/system" {
 			return []byte("vda\n"), nil
@@ -100,11 +100,11 @@ func TestStatus(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]any{
-		"os":             "ZOOMRIYA OS 1 Alpha",
+		"os":             "ZOOMRIYA OS 0.2.0",
 		"image_version":  "2026.11.3",
 		"support_end":    "2030-06-30",
 		"debian":         "13.2",
-		"base":           "13.0.0",
+		"base":           "13.0.2.0",
 		"kernel":         "6.12.115+deb13.1-amd64",
 		"uptime_seconds": int64(93784),
 		"restart_needed": true,

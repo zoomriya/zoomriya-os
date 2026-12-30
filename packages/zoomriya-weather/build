@@ -105,7 +105,7 @@ PY
 
 lib="$1/usr/lib/zoomriya-weather"
 mkdir -p "$lib"
-version=$(sed -n 's/^Version: //p' "$here/DEBIAN/control")
+version=$("$here/../../scripts/version.sh")
 cd "$here/src"
 CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off go test ./...
 CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off \

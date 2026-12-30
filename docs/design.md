@@ -52,7 +52,7 @@ services.
 | Valkey (BSD-3-Clause, [Licences](licences.md)) is the shared key-value store | Leaning |
 | Debian's security fixes for the OS install by themselves, so we don't release anything for them ([§6.1](#61-debian-security-fixes)) | Decided (OS-2) |
 | The root filesystem stays writable (apt updates it) with Btrfs snapshots for rollback. A read-only A/B system is a later step, built from the same packages ([§6.7](#67-later-a-read-only-system)) | Decided (OS-1) |
-| ZOOMRIYA OS has its own numbers, one per Debian release: ZOOMRIYA OS 1 is built on Debian 13, 2 on Debian 14. "Alpha" until the first release. Each app keeps its own version ([§9](#9-names-and-versions)) | Decided 2026-11-10 |
+| ZOOMRIYA OS has its own number, whatever Debian's is: 0.2.0 now, 1.0.0 at the first release. Its base stays Debian 13 meanwhile. Each app keeps its own version ([§9](#9-names-and-versions)) | Decided 2026-12-30 |
 | The box is set up and runs over Ethernet; Wi-Fi stays off, shown turned off in Box Desktop on a box that has it ([§5.1](#51-wi-fi)) | Decided (OS-14) |
 | The box's name is `<name>.local`; a family with its own domain adds `home.<domain>`, with a real certificate (zoomriya-connect docs/sharing-and-names.md) | Decided (2026-11-23, Direct+) |
 | HTTPS at home from the first start, with the box's own certificate for `<name>.local` and its home addresses, made and watched by the agent; the own name's real certificate joins it when the family sets one ([§8.1](#81-secure-connections-at-home)) | Decided (2026-11-09) |
@@ -606,7 +606,7 @@ until about mid 2030. Nothing moves by itself, because the sources name Debian
 
 **The stated support period.** os-release's `SUPPORT_END` (`zoomriya-base`'s
 `os-release.in`) is the last day of security updates for this version:
-`2030-06-30` for ZOOMRIYA OS 1, Debian 13's LTS. The agent's `status`
+`2030-06-30`, Debian 13's LTS. The agent's `status`
 returns it, and Box Desktop shows "Security updates: Until June 30, 2030" in
 System info and Support Center, saying the box moves to the next version
 before then. A box itself keeps getting updates through those moves
@@ -1158,7 +1158,7 @@ build their own image; only the name and logo are ours
   the box for it.
 - **Security updates are a separate promise from the hardware's year,** and
   follow Debian's releases (decided 2026-11-08): each ZOOMRIYA OS version gets
-  them for as long as its Debian version does, LTS included (ZOOMRIYA OS 1, on Debian 13:
+  them for as long as its Debian version does, LTS included (on Debian 13:
   until 2030-06-30, os-release's `SUPPORT_END`, shown in Box Desktop), and
   every box moves to the next version before that ends
   ([§6.6](#66-moving-to-debian-14)). So a box gets updates for as long as it
@@ -1385,15 +1385,15 @@ or a phone opens listens on TCP.
 
 | What | Version | Example | Changes when |
 | --- | --- | --- | --- |
-| ZOOMRIYA OS | Ours, one per Debian release ("Alpha" until the first release) | 1 Alpha, then 1 | The box moves to the next Debian (2 is Debian 14) |
-| Debian point release | Debian's | 13.2 | Debian, by itself |
-| `zoomriya-base` | Debian major, then ours | 13.0.3 | We change a setting |
+| ZOOMRIYA OS | Ours, three numbers; below 1.0.0 until the first release | 0.2.0 | We release the OS (`scripts/version.sh`) |
+| Debian point release | Debian's | 13.8 | Debian, by itself |
+| Our packages, inside | Debian's major, then ZOOMRIYA OS's | 13.0.2.0 | With ZOOMRIYA OS |
 | Each app | Its own, semver | Photos 1.4.2 | Its release |
 | Factory image | Build date | 2026.11.2 | We make a new installer |
 
 An app release's manifest names the oldest ZOOMRIYA OS it runs on ("Photos 1.x
 runs on ZOOMRIYA OS 1 and later", `min_os` in its manifest); the agent checks it
-against `VERSION_ID` before importing.
+against `VERSION_ID`'s first number before importing. Before 1.0.0 it takes any.
 
 **The name and version are set in one place:** `zoomriya-base`'s
 `usr/share/zoomriya-base/os-release.in`. Everything else reads them from there:
@@ -1401,21 +1401,21 @@ against `VERSION_ID` before importing.
 (`/etc/motd`) and banner (`/etc/issue`) take `PRETTY_NAME` from it; the agent's
 `status` returns it; Box Desktop reads it (and the agent's answer); the
 installer's stick carries a copy of the same file for its summary; the tests
-and the VM check compare against it. Dropping "Alpha" at the first release is
-a change to that one file. A test fails if any screen's code writes a version
-itself. The packages' own versions start at 13.0.0, since dpkg would take
-1.0.0 as older; OS update shows them as ours (13.0.1 is 1.0.1).
+and the VM check compare against it. `scripts/version.sh` changes it,
+and the packages take theirs from it when they are built. A test fails if any screen's code writes a version
+itself. The packages have Debian's major in front, since dpkg would take 0.2.0
+as older than the first ones (13.0.0); OS update shows ours (13.0.2.0 is 0.2.0).
 
 **`/usr/lib/os-release`**, replaced with `dpkg-divert` in `zoomriya-base` so
 Debian's `base-files` updates don't put Debian's back:
 
 ```ini
 NAME="ZOOMRIYA OS"
-PRETTY_NAME="ZOOMRIYA OS 1 Alpha"
+PRETTY_NAME="ZOOMRIYA OS 0.2.0"
 ID=zoomriya
 ID_LIKE=debian
-VERSION="1 Alpha"
-VERSION_ID=1
+VERSION="0.2.0"
+VERSION_ID=0.2.0
 VERSION_CODENAME=<codename>     # Debian 13's
 IMAGE_ID=zoomriya
 IMAGE_VERSION=2026.11.2
@@ -1430,7 +1430,7 @@ SUPPORT_URL="https://zoomriya.com/support"
 
 | Where | What |
 | --- | --- |
-| Box Desktop, Control Panel › System info | System OS: "ZOOMRIYA OS 1 Alpha" (`PRETTY_NAME`), and under Details: "System release 13.2", `zoomriya-base`, the factory image, the serial |
+| Box Desktop, Control Panel › System info | System OS: "ZOOMRIYA OS 0.2.0" (`PRETTY_NAME`), and under Details: "Base: Debian 13.8", `zoomriya-base`, the factory image, the serial |
 | Boot menu | `PRETTY_NAME` |
 | The router's device list | The DHCP host name, `zoomriya-<4 characters>` |
 | `/etc/issue`, `/etc/issue.net` | A warning banner, with the name |
