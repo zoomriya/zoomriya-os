@@ -1,8 +1,7 @@
 # The app signing key
 
-Every app ZOOMRIYA releases is signed with one key. A box shows a package
-signed with it as "From ZOOMRIYA"; anything else installs after a "Not from
-ZOOMRIYA" warning ([design §6.9](design.md#69-app-center-apps-from-our-server)).
+Every app ZOOMRIYA releases is signed with one key. A box installs
+only packages signed with it and refuses anything else ([design §6.9](design.md#69-app-center-apps-from-our-server)).
 Whoever has the key and its password can make packages every box trusts, so
 it stays with ZOOMRIYA's owner and never goes on GitHub.
 
@@ -68,7 +67,7 @@ zapp verify -keys packages/zoomriya-base/usr/share/zoomriya-base/app-keys photos
 | Rebuild the release computer | Build `zapp` again, copy `zoomriya-apps.key` back from the USB stick, then `zapp key-check zoomriya-apps.key` |
 | Restore from paper | Type `ZAPP-KEY-1` and the 31 groups into a file named `zoomriya-apps.key` (lowercase, spaces or dashes are fine; 0, 1 and 8 count as O, I and B), then `zapp key-check zoomriya-apps.key` |
 | A copy lost, password still secret | Nothing breaks: the copy is useless without the password. Make a new copy from another |
-| The password may be known, or every copy is lost | Make a new key (`zapp keygen` under a new name), put its line in `app-keys` and remove the old one, then release an OS update. Until a box has that update, new packages show "Not from ZOOMRIYA" there; they still install |
+| The password may be known, or every copy is lost | Make a new key (`zapp keygen` under a new name), put its line in `app-keys` and remove the old one, then release an OS update. Until a box has that update, it refuses packages signed with the new key |
 
 | `zapp` says | Meaning |
 | --- | --- |

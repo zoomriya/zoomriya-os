@@ -664,7 +664,7 @@ Decided 2026-12-15, replacing the USB stick of 2026-11-08:
 | **Strict offline mode** | The box can't download, so the admin downloads the `.zapp` from zoomriya.com on another computer and adds it in App Center › Add from file, in Box Desktop in that computer's browser. The box checks it the same way |
 | **Add from file's upload** | Built 2026-12-16 (Box Desktop's `apps_upload.go`, App Center › Add from file; on the box's own screen, which has no files, it offers Box Desktop on a phone or computer). The file goes to `/data/zoomriya-uploads` (box-desktop's, 0700) under a random name; the install names it, the agent takes only a package's name in that folder, never a path, and deletes it after the install whatever happened; tmpfiles removes one never installed after a day. Decided 2026-12-15. One upload, laptop to box at home, written straight to disk (never held in memory; Box Desktop's 1 MB limit is for its JSON requests only). Free space is checked first; no size limit. A dropped connection or an incomplete file is deleted at once ("The upload stopped. Try again."); no resuming, since at home a few GB take minutes. Only a complete file is checked and offered for Install. Admins only, the password asked again before Install |
 | **USB stick** | None, like a phone's app store. The USB install of 2026-11-08 was removed on 16 December 2026, with Add from file |
-| **Apps not from ZOOMRIYA** | Admins may install them: it is their box and their choice. The signature only tells the box whether a package is ZOOMRIYA's. Others show "Not from ZOOMRIYA", and Install asks once: "Not from ZOOMRIYA. It can see your family's sign-ins and files." The diagnostics bundle lists them as not from ZOOMRIYA. They are added with Add from file |
+| **Only ZOOMRIYA's apps** | Every app on the box is made and signed by ZOOMRIYA; a package without its signature is refused. Apps from others are not planned (decided 2026-12-30, instead of the warning decided 2026-12-15). So the apps can share one address and one sign-in |
 | **Setting an app up** | The app creates its own database and writes its own settings when it first starts (its `migrate` unit). The agent adds it to ZOOMRIYA ID's `INSTALLED_APPS` and adds its gateway route, from manifest fields every app has (its route and whether members sign in to it). Each side touches only what it owns, so a new app needs no OS update |
 | **The gateway route** | Built 2026-12-16. For each app it installs, the agent writes `/etc/zoomriya/routes.d/<id>.json`: `{"id", "route", "pages", "api"}`, from the manifest. It removes the record first when it removes the app. The apps' gateway (zoomriya-apps, `platform/gateway/routes.py`) turns the records into its routes as it starts, and restarts when one changes. The OS serves none of them, and works without the gateway |
 | **Routes** | `/<id>/*`: the app's pages, from `/opt/zoomriya/<id>`. `/<id>/api/*`: its API, on `/run/zoomriya/<id>.sock`. `"route": "/"` in the manifest makes an app of pages only the box's front page: it takes every address no other route takes. Only one app may be the front page; installing a second is refused. App Center's routes come before the ones set up by hand, so an app App Center installs takes the place of a copy put on by hand |
@@ -698,7 +698,7 @@ Decided 2026-12-15, replacing the USB stick of 2026-11-08:
   it.
 - **The keys:** `zoomriya-base`'s `/usr/share/zoomriya-base/app-keys`
   (`ed25519 <base64> <name>` per line). Until ZOOMRIYA's key is there, every
-  package is "Not from ZOOMRIYA". The private key stays on ZOOMRIYA's release
+  package is refused. The private key stays on ZOOMRIYA's release
   machine.
 - **Making one:** `zapp keygen`, `zapp key-check`, `zapp key-lock`, `zapp
   pack` and `zapp verify` (`packages/zoomriya-agent/src/cmd/zapp`), for
@@ -706,16 +706,16 @@ Decided 2026-12-15, replacing the USB stick of 2026-11-08:
 
 **Installing** (Box Desktop: App Center › Install, with the password). Built
 from a file uploaded with Add from file (16 December 2026), and from the
-factory's packages. Downloading from our server, installing apps not from
-ZOOMRIYA (refused today: "isn't a ZOOMRIYA app"), and the app setup above
-are still to build (OS-22). Install runs as its own unit and writes each step
+factory's packages. A package ZOOMRIYA didn't sign is refused ("isn't
+a ZOOMRIYA app"). Downloading from our server and the app setup above are
+still to build (OS-22). Install runs as its own unit and writes each step
 for Box Desktop to show:
 
 1. Copy the package into the agent's own folder (from the upload, or the
    factory's folder; later downloaded from our server), so what's checked is
    what's installed.
 2. Check the signature and every file ([§6.2](#62-app-releases)'s "nothing
-   unsigned is imported" for ZOOMRIYA's apps); `min_os`; that this release
+   unsigned is imported"); `min_os`; that this release
    isn't on the box already; room in `/var/lib/machines`.
 3. Import the image as `zoomriya-<id>-<version>`, read-only; keep the units
    in `/var/lib/zoomriya-agent/apps/<id>/<version>/`.
@@ -725,9 +725,9 @@ for Box Desktop to show:
    new image. "Notes 1.3.0 didn't start, so the box went back to 1.2.0."
 6. Keep the new release and the one before; remove older ones.
 
-**One warning, nothing blocked** (decided 2026-12-15). The box's only check
-is whether a package is signed by ZOOMRIYA; a package that isn't gets the
-"Not from ZOOMRIYA" warning. Nothing about apps is fetched for the box's sake:
+**One check** (decided 2026-12-15, changed 2026-12-30). The box installs a
+package signed by ZOOMRIYA and refuses any other; it checks nothing else
+about where an app comes from. Nothing about apps is fetched for the box's sake:
 no revoked list from our server, for privacy. Refusing a package older than
 the newest release the box has had (`app-highest.json`) and `zoomriya-base`'s
 `app-revoked` list were removed on 16 December 2026; `appsafety.go` now only
@@ -735,7 +735,7 @@ reads `app-keys`. A ZOOMRIYA app with a known problem gets a new release,
 shown as "Update available" in App Center.
 
 **The signing key** (decided 2026-12-15). Whoever has it can make packages
-that every box shows as "From ZOOMRIYA", with no warning, so it never sits
+that every box installs, so it never sits
 unlocked or on GitHub. ZOOMRIYA's owner holds it; no hardware device and no PIN.
 
 | | Plan |
@@ -745,12 +745,11 @@ unlocked or on GitHub. ZOOMRIYA's owner holds it; no hardware device and no PIN.
 | **The password** | Kept apart from the copies; without it a copy is useless |
 | **Rebuilding the release computer** | Copy the key back from the stick, or type it in from paper; `zapp key-check` asks the password and prints the key's app-keys line, to compare with `zoomriya-base`'s |
 | **A changed password** | `zapp key-lock`, which also locks a key made before 2026-12-15; then replace the stick and paper copies |
-| **A lost or stolen copy** | Still locked by the password. If the password may be known too, make a new key: an OS update adds it to app-keys and removes the old one. Until a box has that update, new packages show "Not from ZOOMRIYA" there; they still install |
+| **A lost or stolen copy** | Still locked by the password. If the password may be known too, make a new key: an OS update adds it to app-keys and removes the old one. Until a box has that update, it refuses packages signed with the new key, so the OS update goes out first |
 | **The commands** | [The app signing key](app-signing-key.md): making it, signing, checking, changing the password, rebuilding the release computer, restoring from paper |
 | **Tests on the dev box and the prototype** | A separate key named `test`, added to that box's app-keys through advanced access; never the real key |
 
-Since admins may install apps not from ZOOMRIYA, they need no key of their
-own; a key added to app-keys through advanced access is put back by the next
+A key added to app-keys through advanced access is put back by the next
 OS update.
 
 **Restore previous version** swaps the two kept releases the same way.
@@ -873,7 +872,7 @@ Decided 2026-12-20. What families download, where, and how:
 | **ZOOMRIYA OS** (the USB installer) | Families who install it on their own PC; testers | `zoomriya.com/download/` | Download, write it to a USB stick ([install.md](install.md)), install. A ZOOMRIYA Box we ship has it already |
 | **OS updates** (our own packages) | Every box | `apt.zoomriya.com` ([§6.8](#68-our-apt-repository)) | Only when an admin presses Update. Debian's security fixes come by themselves ([§6.1](#61-debian-security-fixes)) |
 | **Apps** (`.zapp`) | Every box | `apps.zoomriya.com` ([§6.9](#69-app-center-apps-from-our-server)) | App Center lists them; the admin presses Install. A ZOOMRIYA Box we ship has them already |
-| **Apps, offline** | Boxes in strict offline mode, apps not from ZOOMRIYA | `zoomriya.com/download/` | Download the `.zapp` on a computer, then App Center › Add from file |
+| **Apps, offline** | Boxes in strict offline mode | `zoomriya.com/download/` | Download the `.zapp` on a computer, then App Center › Add from file |
 | **ZOOMRIYA Connect for laptops** (Mac, Windows, Linux) | Each member's laptop | **The box**, and `zoomriya.com/download/` | Box Desktop's Add a laptop offers the installer for that computer, from the box itself, then the pairing code: no website, no internet, and always the box's version. The website copy is for anyone who wants it before they have a box |
 | **ZOOMRIYA phone app** | Phones | App Store, Google Play | When the phone app ships |
 
@@ -1514,7 +1513,7 @@ tests/             VM tests: first boot, updates, rollback, fallback
 | OS-19 | Backup and restore on a real box ([§6.10](#610-backups)): the unit tests use a folder for the drive and stand-ins for `mount`, `pg_dump` and `pg_restore` | A VM test with a USB drive (exFAT, NTFS, ext4, FAT32 over 4 GiB), a real restore onto a fresh box, and printing the key from the box's own screen | Open. A database with an extension is backed up and restored in a test with the real PostgreSQL (2026-12-26); the rest needs a box |
 | OS-20 | Opening a member's Vault from the backup drive without a box ("Open Vault" reader) | A small reader on the drive or on zoomriya.com that opens `Vault/<member>/` with their PIN or recovery key | Later |
 | OS-21 | Myira's model on the box's graphics chip (Radeon 760M, Vulkan, built 22 November 2026; `ZOOMRIYA_MODEL_GPU_LAYERS`, 0 for the CPU), `--swa-full`, and two caches in one context (`--parallel 2 --kv-unified`, one answer at a time still); since 28 November 2026 six slots and up to 3 members at once ([model-faster.md](model-faster.md) §3) | Measured on a development PC's Intel graphics only: prompts read about twice as fast as on its CPU, the same answers' quality (8 of 10 rule checks either way); a reused prompt beginning cuts reading from about 6 s to 0.7 s, and a family question (tool choice, then answer) from about 5 s to 1.4 s with two caches; a 6,900-token prompt still fits. The Radeon 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware: redistributable, not open source): downloaded into the image at each build (`Repositories=non-free-firmware`), never kept in git; without a working graphics chip the box uses the CPU. On a real box: the reading and writing speed with 1, 5 and 10 people asking, the first answer after loading (shaders are prepared once, about 3 s), and whether the model's graphics memory counts towards the service's `MemoryMax=8G` (on the Intel PC the process showed 0.7 GB; the rest was graphics memory) | Measured on the M6 on 14 and 15 December 2026 ([real-box-test.md](real-box-test.md) step 9): all layers on the Radeon 760M, 21 to 26 pieces a second for one person (11.9 on the CPU alone), first words 0.67 s; 6 at once 19 to 26 each, the slowest first words about 3 s; 10 at once 19 each, the slowest 7.2 s; no failures. Shaders' first time about 3 s. Graphics memory: 1.9 GB of the 6 GB share used; the service itself 1.45 GB, so `MemoryMax=8G` holds (B-12, B-13 fixed). Slots 4, 6 and 8 nearly the same: 6 kept. 30 minutes of 3 or more askers: 70 °C steady on the 760M. The 760M needs AMD's firmware (`firmware-amd-graphics`, Debian's non-free-firmware, redistributable), downloaded into the image at each build, never kept in git; without it the box uses the CPU. Still to measure, both needing hands at the box: 32 GB dual channel (H-1, step 10); 72 hours on and power draw (step 11) | Measured; 32 GB and soak left 
-| OS-22 | Installing apps from signed packages (`.zapp`) on a real box (looked at 15 December 2026). Decided 2026-12-15 ([§6.9](#69-app-center-apps-from-our-server)): boxes we ship have the apps installed; App Center downloads apps and updates from our own server when an admin presses Install or Update, never GitHub; in strict offline mode, and for apps not from ZOOMRIYA, the admin downloads the file on another computer and adds it with App Center › Add from file; no USB; admins may install apps not from ZOOMRIYA after one warning; app setup is split, the app making its own database and settings, the agent adding ZOOMRIYA ID's `INSTALLED_APPS` and the gateway route. **App releases never need an OS update**: everything an app needs comes in its own package. The signing key: one key file locked with a password, held by ZOOMRIYA's owner, with a copy on a USB stick and one on paper ([§6.9](#69-app-center-apps-from-our-server)); a separate `test` key for the dev box and the prototype. Needed before the first family box; until then, the SSH quick install | Still open: (1) **The OS knows no app:** each app is one image in its own `.zapp`, carrying everything it needs; how an app builds its image is its own repository's business (zoomriya-apps: `platform/image/README.md`). (2) **To build:** the download from our server, Add from file (then removing the USB install, `app-highest.json` and `app-revoked`), installing apps not from ZOOMRIYA (`apps.go` refuses them today), the agent's ID step, and each app's own setup in `migrate`. Built 2026-12-16: Add from file, and the USB install, `app-highest.json` and `app-revoked` removed. Built: the app that comes with every app (`with`, `dock`, pages-only packages; General Settings), pages in every package, the gateway route, Remove for apps installed by hand, and the factory image with the apps (`--factory-apps`) (all 2026-12-16) | Open |
+| OS-22 | Installing apps from signed packages (`.zapp`) on a real box (looked at 15 December 2026). Decided 2026-12-15 ([§6.9](#69-app-center-apps-from-our-server)): boxes we ship have the apps installed; App Center downloads apps and updates from our own server when an admin presses Install or Update, never GitHub; in strict offline mode the admin downloads the file on another computer and adds it with App Center › Add from file; no USB; only apps signed by ZOOMRIYA install (2026-12-30); app setup is split, the app making its own database and settings, the agent adding ZOOMRIYA ID's `INSTALLED_APPS` and the gateway route. **App releases never need an OS update**: everything an app needs comes in its own package. The signing key: one key file locked with a password, held by ZOOMRIYA's owner, with a copy on a USB stick and one on paper ([§6.9](#69-app-center-apps-from-our-server)); a separate `test` key for the dev box and the prototype. Needed before the first family box; until then, the SSH quick install | Still open: (1) **The OS knows no app:** each app is one image in its own `.zapp`, carrying everything it needs; how an app builds its image is its own repository's business (zoomriya-apps: `platform/image/README.md`). (2) **To build:** the download from our server, Add from file (then removing the USB install, `app-highest.json` and `app-revoked`), the agent's ID step, and each app's own setup in `migrate`. Built 2026-12-16: Add from file, and the USB install, `app-highest.json` and `app-revoked` removed. Built: the app that comes with every app (`with`, `dock`, pages-only packages; General Settings), pages in every package, the gateway route, Remove for apps installed by hand, and the factory image with the apps (`--factory-apps`) (all 2026-12-16) | Open |
 
 ## 13. Plan
 

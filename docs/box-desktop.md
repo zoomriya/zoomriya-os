@@ -362,8 +362,7 @@ Photos' `storaged`, and the Replace a drive steps call it through the agent.
 Built today: apps from a USB stick, and only ZOOMRIYA's. Planned
 ([Design §6.9](design.md#69-app-center-apps-from-our-server), OS-22): the
 apps listed from our server with Install and Update; Add from file, for a box
-in strict offline mode and for apps not from ZOOMRIYA (marked "Not from
-ZOOMRIYA" and installed after one warning); no USB. Each package is checked
+in strict offline mode; no USB. Only apps signed by ZOOMRIYA install. Each package is checked
 against ZOOMRIYA's key before anything changes. Installing, restoring and
 removing ask for the password again. An app's own settings
 stay in the app. Later: Updates and History sections.

@@ -1,8 +1,8 @@
 package main
 
 // The keys App Center trusts (design §6.9): zoomriya-base's app-keys, one
-// "ed25519 <base64> <name>" a line. A package signed by one of them is "From
-// ZOOMRIYA". There is no revocation list and no record of releases the box
+// "ed25519 <base64> <name>" a line. Only a package signed by one of them
+// installs. There is no revocation list and no record of releases the box
 // has had (decided 15 December 2026): an app's problem is answered with a
 // newer release, and Restore goes back only to a release the box kept.
 
