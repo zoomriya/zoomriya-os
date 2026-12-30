@@ -125,3 +125,12 @@ func TestInternetRefusals(t *testing.T) {
 		}
 	}
 }
+
+// The agent as it runs on a box has everything its jobs call: the one-off
+// jobs (internet-apply and others) start from NewAgent too.
+func TestTheRealAgentIsComplete(t *testing.T) {
+	agent := NewAgent()
+	if agent.Run == nil || agent.RunInput == nil || agent.Now == nil || agent.Notes == nil {
+		t.Fatalf("NewAgent leaves something out: %+v", agent)
+	}
+}

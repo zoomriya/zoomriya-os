@@ -65,17 +65,13 @@ func (a *Agent) consoleTurnOn(req Request) (Response, error) {
 	if n := utf8.RuneCountInString(password); n < minPassword || n > 256 || strings.ContainsAny(password, "\r\n:") {
 		return nil, refuse("The terminal password must be %d to 256 characters, without a colon.", minPassword)
 	}
-	runInput := a.RunInput
-	if runInput == nil {
-		runInput = runWithInput
-	}
 	// On standard input, so the password never shows in the list of processes.
-	if _, err := runInput(accessUser+":"+password+"\n", "chpasswd"); err != nil {
+	if _, err := a.RunInput(accessUser+":"+password+"\n", "chpasswd"); err != nil {
 		return nil, err
 	}
 	hash, err := a.shadowHash()
 	if err != nil {
-		_, _ = runInput(accessUser+":"+lockedPassword+"\n", "chpasswd", "-e")
+		_, _ = a.RunInput(accessUser+":"+lockedPassword+"\n", "chpasswd", "-e")
 		return nil, err
 	}
 	on := consoleOn{Since: a.now().UTC().Format(time.RFC3339), By: req.By, Hash: hash}
@@ -126,11 +122,7 @@ func (a *Agent) shadowHash() (string, error) {
 
 // consoleOpen: admin's password from the kept hash.
 func (a *Agent) consoleOpen(on *consoleOn) error {
-	runInput := a.RunInput
-	if runInput == nil {
-		runInput = runWithInput
-	}
-	_, err := runInput(accessUser+":"+on.Hash+"\n", "chpasswd", "-e")
+	_, err := a.RunInput(accessUser+":"+on.Hash+"\n", "chpasswd", "-e")
 	return err
 }
 
@@ -139,11 +131,7 @@ func (a *Agent) consoleOpen(on *consoleOn) error {
 // before it fails. SSH's sessions, by key, are advanced access's. The
 // terminal windows are box-desktopd's to close.
 func (a *Agent) consoleClose() error {
-	runInput := a.RunInput
-	if runInput == nil {
-		runInput = runWithInput
-	}
-	_, first := runInput(accessUser+":"+lockedPassword+"\n", "chpasswd", "-e")
+	_, first := a.RunInput(accessUser+":"+lockedPassword+"\n", "chpasswd", "-e")
 	if _, err := a.Run("systemctl", "stop", consoleGetty); err != nil && first == nil {
 		first = err
 	}

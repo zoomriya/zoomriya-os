@@ -146,7 +146,7 @@ var readOnly = map[string]bool{
 var readOnlyAction = map[string]bool{"diagnostics": true, "advanced-access": true, "apps": true, "pictures": true, "backups": true, "model": true, "os-update": true}
 
 func NewAgent() *Agent {
-	return &Agent{Root: "/", Run: run, Now: time.Now, Notes: NewJournal()}
+	return &Agent{Root: "/", Run: run, RunInput: runWithInput, Now: time.Now, Notes: NewJournal()}
 }
 
 func run(name string, args ...string) ([]byte, error) {

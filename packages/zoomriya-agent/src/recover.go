@@ -82,13 +82,9 @@ func (a *Agent) adminRecover(code, username, password *string) (Response, error)
 	if n := utf8.RuneCountInString(*password); n < minPassword || n > 256 || strings.ContainsAny(*password, "\r\n") {
 		return nil, refuse("The password must be %d to 256 characters.", minPassword)
 	}
-	runInput := a.RunInput
-	if runInput == nil {
-		runInput = runWithInput
-	}
 	// As ZOOMRIYA ID's own account, as the first admin is made; the password on
 	// standard input, never in the list of processes.
-	_, err := runInput(*password, "systemd-run", "--quiet", "--pipe", "--wait", "--collect",
+	_, err := a.RunInput(*password, "systemd-run", "--quiet", "--pipe", "--wait", "--collect",
 		"--property=User=zoomriya-id", "--property=EnvironmentFile=/etc/zoomriya/id.env",
 		"--property=WorkingDirectory=/opt/zoomriya/id/backend",
 		"--", idPython, "-m", "app.recover_admin", name)

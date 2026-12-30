@@ -344,11 +344,7 @@ func (a *Agent) runRestore() error {
 // idRun runs one of ZOOMRIYA ID's commands as its own account, with input on
 // standard input (a password never shows in the list of processes).
 func (a *Agent) idRun(input string, module string, args ...string) error {
-	runInput := a.RunInput
-	if runInput == nil {
-		runInput = runWithInput
-	}
-	_, err := runInput(input, "systemd-run", append([]string{"--quiet", "--pipe", "--wait", "--collect",
+	_, err := a.RunInput(input, "systemd-run", append([]string{"--quiet", "--pipe", "--wait", "--collect",
 		"--property=User=zoomriya-id", "--property=EnvironmentFile=/etc/zoomriya/id.env",
 		"--property=WorkingDirectory=/opt/zoomriya/id/backend",
 		"--", idPython, "-m", module}, args...)...)
