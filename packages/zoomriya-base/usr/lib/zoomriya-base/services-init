@@ -42,6 +42,11 @@ for conf in /etc/postgresql/*/main; do
     install -d -m 0755 -o postgres -g postgres "$conf/conf.d"
     put "$conf/conf.d/50-zoomriya.conf" "# ZOOMRIYA OS (zoomriya-services-init): no TCP port, the socket only.
 listen_addresses = ''" postgres:postgres 0644 && changed=yes
+    # In a file of its own: the apps' installer writes the one above too.
+    put "$conf/conf.d/60-zoomriya-connections.conf" "# ZOOMRIYA OS (zoomriya-services-init): room for every app at its busiest, 315
+# together: Family Photos 180 (six processes, 30 each), ZOOMRIYA ID 30, the
+# seven other apps 15 each. PostgreSQL's own 100 ran out with many pages open.
+max_connections = 350" postgres:postgres 0644 && changed=yes
     put "$conf/pg_hba.conf" "# ZOOMRIYA OS (zoomriya-services-init): written at every start.
 # PostgreSQL has no TCP port; everyone signs in on its socket.
 # TYPE  DATABASE  USER             METHOD

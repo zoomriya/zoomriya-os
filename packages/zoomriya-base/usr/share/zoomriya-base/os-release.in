@@ -3,11 +3,11 @@ NAME="ZOOMRIYA OS"
 # message, the boot menu). Our own number, whatever Debian's is; below 1.0.0
 # until the first release. This is the one place it is written:
 # scripts/version.sh changes it, and the packages take theirs from it.
-PRETTY_NAME="ZOOMRIYA OS 0.1.7"
+PRETTY_NAME="ZOOMRIYA OS 0.1.8"
 ID=zoomriya
 ID_LIKE=debian
-VERSION="0.1.7"
-VERSION_ID=0.1.7
+VERSION="0.1.8"
+VERSION_ID=0.1.8
 VERSION_CODENAME=@CODENAME@
 IMAGE_ID=zoomriya
 HOME_URL="https://zoomriya.com"

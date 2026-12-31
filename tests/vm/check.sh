@@ -158,6 +158,7 @@ PY
 socket_checks() {
 check "no TCP port for PostgreSQL, Valkey, ZOOMRIYA ID or the model service" "" \
     "$(ss -ltnH '( sport = :5432 or sport = :6379 or sport = :8050 or sport = :8070 or sport = :8071 )' | awk '{print $4}' | tr '\n' ' ' | sed 's/ $//')"
+check "PostgreSQL has room for every app at its busiest" 350 "$(runuser -u postgres -- psql -qtA -c 'SHOW max_connections' 2>&1)"
 check "PostgreSQL on its socket" yes "$([ -S /run/postgresql/.s.PGSQL.5432 ] && echo yes)"
 check "Valkey on its socket" PONG "$(valkey-cli -s /run/valkey/valkey-server.sock ping 2>&1)"
 }

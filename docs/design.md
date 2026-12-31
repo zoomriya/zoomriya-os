@@ -1372,7 +1372,8 @@ or a phone opens listens on TCP.
   waits instead of failing. The services have no network at all where they
   need none (`IPAddressDeny=any`, the model service `AF_UNIX` only).
 - **At every start** (`zoomriya-services-init`): PostgreSQL gets
-  `listen_addresses = ''` and the table's sign-in rules, Valkey `port 0` and
+  `listen_addresses = ''`, room for 350 connections (the apps together can use
+  315) and the table's sign-in rules, Valkey `port 0` and
   its socket, and ZOOMRIYA ID's settings from before are moved to the
   sockets. The apps' installer moves theirs (zoomriya-apps'
   `platform/sockets/setup.sh`).
